@@ -32,6 +32,7 @@
       --shadow: #264673;
       --accent: #F28482;
       --accent-soft: #FDE7E6;
+      --accent-strong: #E46969;
       --yellow: #F6BD60;
       --yellow-soft: #FEF5E3;
       --sage: #6B9E93;
@@ -42,6 +43,8 @@
       --danger-soft: #FCE8E8;
       --ok: #3B8C6E;
       --ok-soft: #E3F5EE;
+      --prn-dot: #D96B27;
+      --cond-dot: #3B8C6E;
       --header-bg: #FFF9EC;
       --room-top: #F2E9D8;
       --room-wall: #E9DEC9;
@@ -59,6 +62,7 @@
       --shadow: #0F111E;
       --accent: #F4978E;
       --accent-soft: #432B38;
+      --accent-strong: #F4978E;
       --yellow: #F6C86E;
       --yellow-soft: #3D3526;
       --sage: #86C0B4;
@@ -69,6 +73,8 @@
       --danger-soft: #4A242D;
       --ok: #6AD2A7;
       --ok-soft: #1E3D34;
+      --prn-dot: #FFAE6B;
+      --cond-dot: #6AD2A7;
       --header-bg: #22253B;
       --room-top: #262942;
       --room-wall: #2B2F4A;
@@ -266,6 +272,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-sub {
@@ -310,7 +317,9 @@
     .chip.warn { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
     .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
     .chip.accent { background: var(--accent); color: #fff; }
+    .chip.soft-pink { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
     .chip.low { background: var(--yellow); color: #264673; }
+    .chip.clickable { cursor: pointer; }
 
     .gauge-row {
       display: flex;
@@ -361,6 +370,7 @@
     .btn.yellow { background: var(--yellow); color: #264673; }
     .btn.sage { background: var(--sage); color: #fff; }
     .btn.ghost { box-shadow: none; background: var(--surface-2); border-width: 1.5px; }
+    .btn.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); box-shadow: none; }
     .btn.sm { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
@@ -393,6 +403,238 @@
     .list-row strong { display: block; font-size: 13px; }
     .empty-msg { font-size: 12.5px; color: var(--ink-soft); padding: 10px 2px; text-align: center; }
 
+    /* ====== Phase 3A: 生理管理カレンダー ====== */
+    .p-summary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .p-cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .p-month-label {
+      font-family: 'DM Sans', 'Zen Maru Gothic', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .p-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .p-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .p-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1.5px solid var(--border);
+    }
+    .p-swatch.period { background: var(--accent-soft); border-color: var(--accent-strong); }
+    .p-swatch.pred { background: transparent; border: 1.5px dashed var(--accent-strong); }
+    .p-swatch.pms { background: var(--yellow-soft); border-color: var(--yellow); }
+
+    .p-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .p-dot.cond { background: var(--cond-dot); }
+    .p-dot.prn { background: var(--prn-dot); }
+
+    .p-cal-dow {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    .p-cal-dow span:first-child { color: var(--danger); }
+    .p-cal-dow span:last-child { color: var(--blue); }
+
+    .p-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .p-cal-cell {
+      min-width: 0;
+      min-height: 52px;
+      padding: 4px 3px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(38, 70, 115, 0.22);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.12s;
+      position: relative;
+      text-align: center;
+    }
+    [data-theme="night"] .p-cal-cell {
+      border-color: rgba(174, 181, 209, 0.24);
+    }
+    .p-cal-cell:active { transform: scale(0.96); }
+    .p-cal-cell.is-empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+    .p-cal-cell.is-pms {
+      background: var(--yellow-soft);
+      border-color: rgba(246, 189, 96, 0.75);
+    }
+    .p-cal-cell.is-predicted {
+      border: 1.8px dashed var(--accent-strong);
+      background: transparent;
+    }
+    .p-cal-cell.is-period-span {
+      background: var(--accent-soft);
+      border-color: rgba(242, 132, 130, 0.65);
+    }
+    .p-cal-cell.is-period {
+      background: var(--accent-soft);
+      border-color: var(--accent-strong);
+      border-width: 2px;
+    }
+    .p-cal-cell.is-selected {
+      outline: 2.5px solid var(--ink);
+      outline-offset: -1px;
+      box-shadow: 0 2px 6px rgba(38, 70, 115, 0.18);
+      z-index: 2;
+    }
+
+    .p-day-num {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 999px;
+    }
+    .p-cal-cell.is-today .p-day-num {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .p-cal-mid {
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      min-height: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .p-mini-tag {
+      background: var(--accent-strong);
+      color: #fff;
+      border-radius: 4px;
+      padding: 0 3px;
+      font-size: 9px;
+    }
+
+    .p-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 8px;
+    }
+
+    .p-editor {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .p-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .p-health-overlay {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 10px;
+      align-items: center;
+    }
+
+    .p-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .p-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .p-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .p-pill.sym.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    @media (min-width: 640px) {
+      .p-cal-cell { min-height: 62px; padding: 5px 4px; }
+      .p-day-num { font-size: 12.5px; }
+      .p-cal-mid { font-size: 10.5px; }
+    }
+
+    /* ====== AIパートナー・ドロワー ====== */
     .partner-pane {
       position: fixed;
       left: 0;
@@ -987,6 +1229,117 @@
       <section class="section-view" id="view-life">
         <h2 class="view-heading"><span>💊 生活・お金</span></h2>
         <div class="card-grid">
+          <!-- Phase 3A: 生理管理カレンダー -->
+          <div class="card span-2" id="card-period-calendar">
+            <div class="card-title">
+              <span>🌸 生理管理カレンダー</span>
+              <span class="card-sub">※予測は過去記録からの目安</span>
+            </div>
+
+            <div class="p-summary-row" id="p-summary-row"></div>
+
+            <div class="p-cal-head">
+              <div class="btn-row">
+                <button type="button" class="btn sm ghost" id="btn-p-prev">‹ 前月</button>
+                <button type="button" class="btn sm ghost" id="btn-p-today">今日</button>
+                <button type="button" class="btn sm ghost" id="btn-p-next">翌月 ›</button>
+              </div>
+              <span class="p-month-label" id="p-month-label">—</span>
+            </div>
+
+            <div class="p-legend">
+              <span class="p-legend-item"><span class="p-swatch period"></span>実績</span>
+              <span class="p-legend-item"><span class="p-swatch pred"></span>予測目安</span>
+              <span class="p-legend-item"><span class="p-swatch pms"></span>ゆらぎ目安</span>
+              <span class="p-legend-item"><span class="p-dot cond"></span>体調ログ</span>
+              <span class="p-legend-item"><span class="p-dot prn"></span>頓服ログ</span>
+            </div>
+
+            <div class="p-cal-dow">
+              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
+            </div>
+            <div class="p-cal-grid" id="p-cal-grid"></div>
+
+            <!-- 選択日の詳細＆記録フォーム -->
+            <div class="p-editor" id="p-editor">
+              <div class="p-editor-head">
+                <span id="p-selected-label">—</span>
+                <span class="card-sub" id="p-selected-status-hint">未記録</span>
+              </div>
+
+              <div class="p-health-overlay" id="p-health-overlay">
+                <span class="card-sub">この日の体調・頓服ログはありません</span>
+              </div>
+
+              <form id="form-period">
+                <div class="field">
+                  <label>状態</label>
+                  <div class="p-pill-group" id="p-status-pills">
+                    <button type="button" class="p-pill" data-p-status="">メモのみ</button>
+                    <button type="button" class="p-pill" data-p-status="start">🩸 開始</button>
+                    <button type="button" class="p-pill" data-p-status="period">生理中</button>
+                    <button type="button" class="p-pill" data-p-status="end">✓ 終了</button>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field">
+                    <label>量</label>
+                    <div class="p-pill-group" id="p-flow-pills">
+                      <button type="button" class="p-pill" data-p-flow="">なし</button>
+                      <button type="button" class="p-pill" data-p-flow="spotting">ごく少量</button>
+                      <button type="button" class="p-pill" data-p-flow="light">少ない</button>
+                      <button type="button" class="p-pill" data-p-flow="normal">ふつう</button>
+                      <button type="button" class="p-pill" data-p-flow="heavy">多い</button>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label>痛み・だるさ（0〜3）</label>
+                    <div class="p-pill-group" id="p-pain-pills">
+                      <button type="button" class="p-pill" data-p-pain="0">0 なし</button>
+                      <button type="button" class="p-pill" data-p-pain="1">1 軽い</button>
+                      <button type="button" class="p-pill" data-p-pain="2">2 中</button>
+                      <button type="button" class="p-pill" data-p-pain="3">3 強い</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>症状メモ（タップで選択＋自由入力）</label>
+                  <div class="p-pill-group" id="p-sym-pills" style="margin-bottom:6px;">
+                    <button type="button" class="p-pill sym" data-p-sym="腹痛">腹痛</button>
+                    <button type="button" class="p-pill sym" data-p-sym="腰痛">腰痛</button>
+                    <button type="button" class="p-pill sym" data-p-sym="頭痛">頭痛</button>
+                    <button type="button" class="p-pill sym" data-p-sym="眠気">眠気</button>
+                    <button type="button" class="p-pill sym" data-p-sym="だるさ">だるさ</button>
+                    <button type="button" class="p-pill sym" data-p-sym="イライラ">イライラ</button>
+                    <button type="button" class="p-pill sym" data-p-sym="むくみ">むくみ</button>
+                    <button type="button" class="p-pill sym" data-p-sym="吐き気">吐き気</button>
+                    <button type="button" class="p-pill sym" data-p-sym="食欲増">食欲増</button>
+                  </div>
+                  <input type="text" class="input" id="p-symptoms-extra" placeholder="その他の症状（例：寒気、めまい）">
+                </div>
+
+                <div class="field">
+                  <label>自由メモ</label>
+                  <input type="text" class="input" id="p-memo" placeholder="気づいたことや体調変化など">
+                </div>
+
+                <div class="btn-row" style="justify-content:space-between;">
+                  <button type="button" class="btn danger sm" id="btn-p-delete" style="display:none;">🗑 この日の記録を削除</button>
+                  <button type="submit" class="btn primary" id="btn-p-save">保存する</button>
+                </div>
+              </form>
+            </div>
+
+            <div style="margin-top:12px;">
+              <div class="card-sub" style="font-weight:700;margin-bottom:6px;">直近の記録履歴</div>
+              <div class="item-list" id="p-recent-list">
+                <div class="empty-msg">まだ記録はありません</div>
+              </div>
+            </div>
+          </div>
+
           <div class="card coral">
             <div class="card-title"><span>💊 お薬の在庫状況</span></div>
             <div class="item-list" id="life-med-list">
@@ -1030,7 +1383,7 @@
           </div>
 
           <div class="card span-2">
-            <div class="card-title"><span>🧩 拡張スロット（Phase 3 準備中）</span></div>
+            <div class="card-title"><span>🧩 拡張スロット（Phase 3B 準備中）</span></div>
             <div class="card-sub">共通 <code>Collections</code> シートに本・ゲーム・コスメ・ネイル・服・取扱説明書を順次接続予定です。</div>
           </div>
         </div>
@@ -1141,6 +1494,23 @@
           <label>天気地域コード（気象庁JSON用）</label>
           <input type="text" class="input" id="pref-area-code" value="016000">
         </div>
+        <hr style="border:none;border-top:1px dashed var(--border);margin:10px 0;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">🌸 生理管理カレンダー設定</div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);">
+            <input type="checkbox" id="pref-show-period-home"> ホーム画面に控えめな周期チップ（例：周期 D12）を表示する
+          </label>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>初期平均周期（日）</label>
+            <input type="number" class="input" id="pref-period-cycle" min="20" max="45" value="28">
+          </div>
+          <div class="field">
+            <label>初期生理期間（日）</label>
+            <input type="number" class="input" id="pref-period-duration" min="2" max="10" value="5">
+          </div>
+        </div>
         <button type="submit" class="btn yellow sm">通知・環境設定を保存</button>
       </form>
     </div>
@@ -1211,7 +1581,7 @@
         <button class="btn ghost sm" data-close-modal="modal-search">✕</button>
       </div>
       <div class="field">
-        <input type="search" class="input" id="search-input" placeholder="簿記ログ・単元・苦手質問・リマインダー・配信・お金...">
+        <input type="search" class="input" id="search-input" placeholder="簿記ログ・単元・苦手質問・リマインダー・体調メモ・配信・お金...">
       </div>
       <div class="item-list" id="search-results">
         <div class="empty-msg">キーワードを入力してください</div>
@@ -1225,14 +1595,36 @@
     import { apiCall, enableWebPush } from './push-client.js';
 
     const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game' };
+    const KNOWN_SYMPTOMS = ['腹痛', '腰痛', '頭痛', '眠気', 'だるさ', 'イライラ', 'むくみ', '吐き気', '食欲増'];
+    const FLOW_LABEL = { '': 'なし', spotting: 'ごく少量', light: '少ない', normal: 'ふつう', heavy: '多い' };
+    const FLOW_ICON = { '': '', spotting: '·', light: '💧', normal: '💧💧', heavy: '💧💧💧' };
+    const STATUS_LABEL = { '': 'メモのみ', start: '開始', period: '生理中', end: '終了' };
+    const todayInit = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+    const localPeriodPrefs = loadLocalJson('mydays_period_prefs', {});
+
     const state = {
       connected: false,
       activeTab: 'home',
-      today: new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' }),
-      settings: { partnerName: 'パートナー', userCallName: 'あなた', theme: 'day', quietStart: '23:30', quietEnd: '07:00', weatherAreaCode: '016000' },
+      today: todayInit,
+      settings: {
+        partnerName: 'パートナー',
+        userCallName: 'あなた',
+        theme: 'day',
+        quietStart: '23:30',
+        quietEnd: '07:00',
+        weatherAreaCode: '016000',
+        showPeriodOnHome: localPeriodPrefs.showPeriodOnHome !== undefined ? Boolean(localPeriodPrefs.showPeriodOnHome) : true,
+        periodCycleDays: Number(localPeriodPrefs.periodCycleDays || 28),
+        periodDurationDays: Number(localPeriodPrefs.periodDurationDays || 5)
+      },
       partner: { exp: 0, level: 1, coins: 0, mode: 'normal' },
       boki: { connected: false, settings: { weekdayGoalMin: 45, weekendGoalMin: 90, lowEnergyDays: [2, 4, 5], examDateTrial: '', examDateMain: '' }, syncState: {}, recentLogs: [], units: [] },
       healthToday: [],
+      healthHistory: [],
+      periodLogs: [],
+      periodSummary: null,
+      periodViewMonth: todayInit.slice(0, 7),
+      selectedPeriodDate: todayInit,
       medications: [],
       reminders: [],
       weakPoints: [],
@@ -1246,6 +1638,8 @@
       chatMessages: loadLocalJson('mydays_chat_history', []),
       customAvatar: localStorage.getItem('mydays_custom_avatar') || ''
     };
+
+    const pForm = { status: '', flow: '', pain: 0, symptoms: new Set() };
 
     let timerId = null;
     let timerRunning = false;
@@ -1287,6 +1681,16 @@
       } catch {}
     }
 
+    function saveLocalPeriodPrefs() {
+      try {
+        localStorage.setItem('mydays_period_prefs', JSON.stringify({
+          showPeriodOnHome: Boolean(state.settings.showPeriodOnHome),
+          periodCycleDays: Number(state.settings.periodCycleDays || 28),
+          periodDurationDays: Number(state.settings.periodDurationDays || 5)
+        }));
+      } catch {}
+    }
+
     function toast(msg, isErr = false) {
       const el = document.createElement('div');
       el.className = 'toast' + (isErr ? ' err' : '');
@@ -1310,16 +1714,125 @@
       return isIos && !isStandalone;
     }
 
+    // タイムゾーン非依存の YYYY-MM-DD 計算
+    function parseYmdUtc(ymd) {
+      const [y, m, d] = String(ymd || state.today).slice(0, 10).split('-').map(Number);
+      return new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
+    }
+
+    function formatYmdUtc(dt) {
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysYmd(ymd, delta) {
+      const dt = parseYmdUtc(ymd);
+      dt.setUTCDate(dt.getUTCDate() + delta);
+      return formatYmdUtc(dt);
+    }
+
+    function diffDaysYmd(a, b) {
+      return Math.round((parseYmdUtc(b) - parseYmdUtc(a)) / 86400000);
+    }
+
+    function shiftMonth(ym, delta) {
+      const [y, m] = String(ym).split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
     function daysUntil(dateStr) {
       if (!dateStr) return null;
-      const t = new Date(state.today + 'T00:00:00+09:00');
-      const d = new Date(String(dateStr).slice(0, 10) + 'T00:00:00+09:00');
-      if (isNaN(d.getTime())) return null;
-      return Math.ceil((d - t) / 86400000);
+      const diff = diffDaysYmd(state.today, String(dateStr).slice(0, 10));
+      return isNaN(diff) ? null : diff;
     }
 
     function hasConnConfig() {
       return Boolean(localStorage.getItem('mydays_api_url') && localStorage.getItem('mydays_app_token'));
+    }
+
+    function computePeriodSummaryLocal() {
+      const logs = [...state.periodLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const defaultCycle = Math.max(20, Math.min(45, Number(state.settings.periodCycleDays || 28)));
+      const defaultDuration = Math.max(2, Math.min(10, Number(state.settings.periodDurationDays || 5)));
+      const periodDays = logs.filter(l => l.status === 'start' || l.status === 'period' || l.status === 'end');
+
+      let starts = periodDays.filter(l => l.status === 'start').map(l => l.date);
+      if (!starts.length && periodDays.length) {
+        periodDays.forEach((row, idx) => {
+          if (idx === 0 || diffDaysYmd(periodDays[idx - 1].date, row.date) >= 10) {
+            starts.push(row.date);
+          }
+        });
+      }
+      starts = Array.from(new Set(starts)).sort();
+
+      const cycleDiffs = [];
+      for (let i = 1; i < starts.length; i++) {
+        const diff = diffDaysYmd(starts[i - 1], starts[i]);
+        if (diff >= 15 && diff <= 60) cycleDiffs.push(diff);
+      }
+      const avgCycle = cycleDiffs.length
+        ? Math.max(20, Math.min(45, Math.round(cycleDiffs.reduce((s, n) => s + n, 0) / cycleDiffs.length)))
+        : defaultCycle;
+
+      const endDates = periodDays.filter(l => l.status === 'end').map(l => l.date).sort();
+      const durSamples = [];
+      for (let i = 0; i < starts.length; i++) {
+        const s = starts[i];
+        const nextS = starts[i + 1] || '9999-12-31';
+        const e = endDates.find(ed => ed >= s && ed < nextS && diffDaysYmd(s, ed) <= 10);
+        if (e) durSamples.push(diffDaysYmd(s, e) + 1);
+      }
+      const avgDuration = durSamples.length
+        ? Math.max(2, Math.min(10, Math.round(durSamples.reduce((s, n) => s + n, 0) / durSamples.length)))
+        : defaultDuration;
+
+      // 開始日〜終了日（または開始から推定期間）の自動塗り範囲
+      const spanSet = new Set();
+      starts.forEach((s, i) => {
+        const nextS = starts[i + 1] || '9999-12-31';
+        const e = endDates.find(ed => ed >= s && ed < nextS && diffDaysYmd(s, ed) <= 12);
+        const endDate = e || (i === starts.length - 1
+          ? (state.today >= s ? (diffDaysYmd(s, state.today) < avgDuration ? state.today : addDaysYmd(s, avgDuration - 1)) : s)
+          : s);
+        const len = Math.min(12, Math.max(0, diffDaysYmd(s, endDate)));
+        for (let d = 0; d <= len; d++) {
+          spanSet.add(addDaysYmd(s, d));
+        }
+      });
+
+      const lastStart = starts.length ? starts[starts.length - 1] : '';
+      let currentDay = null;
+      let nextPredictedStart = '';
+      const predictedDates = [];
+      const pmsDates = [];
+      let isInPeriod = false;
+
+      if (lastStart) {
+        const cd = diffDaysYmd(lastStart, state.today) + 1;
+        if (cd >= 1) currentDay = cd;
+        nextPredictedStart = addDaysYmd(lastStart, avgCycle);
+        for (let i = 0; i < avgDuration; i++) predictedDates.push(addDaysYmd(nextPredictedStart, i));
+        for (let i = 5; i >= 1; i--) pmsDates.push(addDaysYmd(nextPredictedStart, -i));
+        isInPeriod = spanSet.has(state.today);
+      }
+
+      return {
+        avgCycle,
+        avgDuration,
+        sampleCycles: cycleDiffs.length,
+        isBasedOnDefault: cycleDiffs.length === 0,
+        lastStart,
+        currentDay,
+        isInPeriod,
+        nextPredictedStart,
+        predictedDates,
+        pmsDates,
+        spanSet
+      };
     }
 
     function renderAvatarSvg(mode = 'normal', faceOnly = false) {
@@ -1505,6 +2018,15 @@
       if (state.weather && state.weather.ok) {
         chips.push(`<span class="chip">🌤 ${escapeHtml(state.weather.areaName)}：${escapeHtml(state.weather.telop)} ${escapeHtml(state.weather.temps || '')}</span>`);
       }
+
+      // 控えめな周期チップ（設定でON/OFF切替）
+      if (state.settings.showPeriodOnHome) {
+        const ps = computePeriodSummaryLocal();
+        if (ps.currentDay) {
+          chips.push(`<span class="chip soft-pink clickable" data-jump-tab="life" data-jump-type="log_period" title="生活タブのカレンダーを開く">周期 D${ps.currentDay}</span>`);
+        }
+      }
+
       $('hero-chips').innerHTML = chips.join('');
 
       const todayLogs = state.boki.recentLogs.filter(l => String(l.date).slice(0, 10) === state.today);
@@ -1653,7 +2175,187 @@
         : '<div class="empty-msg">未完了のリマインダーはありません</div>';
     }
 
+    // ====== Phase 3A: 生理管理カレンダー描画 ======
+    function buildHealthByDateMap() {
+      const map = new Map();
+      const source = state.healthHistory.length ? state.healthHistory : state.healthToday.map(h => ({
+        date: String(h.date || h.created_at || state.today).slice(0, 10),
+        type: h.type,
+        value: h.value,
+        memo: h.memo || '',
+        created_at: h.created_at || ''
+      }));
+      source.forEach(h => {
+        const d = String(h.date || '').slice(0, 10);
+        if (!d) return;
+        if (!map.has(d)) map.set(d, []);
+        map.get(d).push(h);
+      });
+      return map;
+    }
+
+    function syncPeriodFormState() {
+      document.querySelectorAll('#p-status-pills .p-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pStatus === pForm.status);
+      });
+      document.querySelectorAll('#p-flow-pills .p-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pFlow === pForm.flow);
+      });
+      document.querySelectorAll('#p-pain-pills .p-pill').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.pPain) === Number(pForm.pain));
+      });
+      document.querySelectorAll('#p-sym-pills .p-pill').forEach(btn => {
+        btn.classList.toggle('active', pForm.symptoms.has(btn.dataset.pSym));
+      });
+    }
+
+    function loadSelectedDateIntoPeriodForm(ymd) {
+      const rec = state.periodLogs.find(l => l.date === ymd);
+      const dt = parseYmdUtc(ymd);
+      const wd = ['日', '月', '火', '水', '木', '金', '土'][dt.getUTCDay()];
+      $('p-selected-label').textContent = `${ymd} (${wd})`;
+
+      if (rec) {
+        const parts = [
+          STATUS_LABEL[rec.status] || '',
+          rec.flow ? `量:${FLOW_LABEL[rec.flow] || rec.flow}` : '',
+          rec.pain > 0 ? `痛み:${rec.pain}` : ''
+        ].filter(Boolean);
+        $('p-selected-status-hint').textContent = parts.length ? parts.join(' ／ ') : '記録あり';
+        pForm.status = rec.status || '';
+        pForm.flow = rec.flow || '';
+        pForm.pain = Number(rec.pain || 0);
+        pForm.symptoms = new Set();
+        const extra = [];
+        String(rec.symptoms || '').split(/[、,／/]/).map(s => s.trim()).filter(Boolean).forEach(s => {
+          if (KNOWN_SYMPTOMS.includes(s)) pForm.symptoms.add(s);
+          else extra.push(s);
+        });
+        $('p-symptoms-extra').value = extra.join(', ');
+        $('p-memo').value = rec.memo || '';
+        $('btn-p-delete').style.display = 'inline-flex';
+      } else {
+        $('p-selected-status-hint').textContent = '新規入力';
+        pForm.status = '';
+        pForm.flow = '';
+        pForm.pain = 0;
+        pForm.symptoms = new Set();
+        $('p-symptoms-extra').value = '';
+        $('p-memo').value = '';
+        $('btn-p-delete').style.display = 'none';
+      }
+      syncPeriodFormState();
+
+      // 選択日の HealthLogs オーバーレイ表示
+      const healthMap = buildHealthByDateMap();
+      const hItems = healthMap.get(ymd) || [];
+      if (hItems.length) {
+        $('p-health-overlay').innerHTML = `<span class="card-sub" style="font-weight:700;">HealthLogs：</span>`
+          + hItems.map(h => {
+            const label = { wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' }[h.type] || h.type;
+            const dotCls = h.type === 'prn' ? 'prn' : (h.type === 'condition' ? 'cond' : '');
+            return `<span class="chip">${dotCls ? `<span class="p-dot ${dotCls}"></span>` : ''}${escapeHtml(label)}: ${escapeHtml(h.value)}</span>`;
+          }).join('');
+      } else {
+        $('p-health-overlay').innerHTML = '<span class="card-sub">この日の体調・頓服ログはありません</span>';
+      }
+    }
+
+    function renderPeriodCalendar() {
+      const summary = computePeriodSummaryLocal();
+      const chips = [];
+      chips.push(`<span class="chip">平均周期 ${summary.avgCycle}日${summary.isBasedOnDefault ? '（初期値）' : ''}</span>`);
+      chips.push(`<span class="chip">平均期間 ${summary.avgDuration}日</span>`);
+      if (summary.currentDay) {
+        chips.push(`<span class="chip soft-pink">周期 D${summary.currentDay}</span>`);
+      }
+      if (summary.nextPredictedStart) {
+        const diff = diffDaysYmd(state.today, summary.nextPredictedStart);
+        const tail = diff > 0 ? `あと${diff}日` : (diff === 0 ? '本日目安' : `目安+${Math.abs(diff)}日`);
+        chips.push(`<span class="chip accent">次回目安 ${summary.nextPredictedStart.slice(5)}（${tail}）</span>`);
+      }
+      $('p-summary-row').innerHTML = chips.join('');
+
+      const [yr, mo] = state.periodViewMonth.split('-').map(Number);
+      $('p-month-label').textContent = `${yr}年 ${mo}月`;
+
+      const firstDow = new Date(Date.UTC(yr, mo - 1, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+
+      const logMap = new Map(state.periodLogs.map(l => [l.date, l]));
+      const predSet = new Set(summary.predictedDates);
+      const pmsSet = new Set(summary.pmsDates);
+      const healthMap = buildHealthByDateMap();
+
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) {
+        cells.push('<div class="p-cal-cell is-empty"></div>');
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rec = logMap.get(ymd);
+        const hList = healthMap.get(ymd) || [];
+        const hasCond = hList.some(h => h.type === 'condition');
+        const hasPrn = hList.some(h => h.type === 'prn');
+        const isLoggedPeriod = rec && (rec.status === 'start' || rec.status === 'period' || rec.status === 'end');
+
+        const classes = ['p-cal-cell'];
+        if (isLoggedPeriod) classes.push('is-period');
+        else if (summary.spanSet.has(ymd)) classes.push('is-period-span');
+        else if (predSet.has(ymd)) classes.push('is-predicted');
+        else if (pmsSet.has(ymd)) classes.push('is-pms');
+        if (ymd === state.today) classes.push('is-today');
+        if (ymd === state.selectedPeriodDate) classes.push('is-selected');
+
+        let mid = '';
+        if (rec) {
+          const badge = rec.status === 'start' ? '<span class="p-mini-tag">始</span>'
+            : (rec.status === 'end' ? '<span class="p-mini-tag">終</span>' : '');
+          const flow = FLOW_ICON[rec.flow] || '';
+          mid = `${badge}${flow}`;
+        }
+
+        const dots = [];
+        if (hasCond) dots.push('<span class="p-dot cond" title="体調ログあり"></span>');
+        if (hasPrn) dots.push('<span class="p-dot prn" title="頓服ログあり"></span>');
+
+        cells.push(`
+          <button type="button" class="${classes.join(' ')}" data-p-date="${ymd}" aria-label="${ymd}">
+            <span class="p-day-num">${day}</span>
+            <span class="p-cal-mid">${mid}</span>
+            <span class="p-dots">${dots.join('')}</span>
+          </button>`);
+      }
+
+      $('p-cal-grid').innerHTML = cells.join('');
+      loadSelectedDateIntoPeriodForm(state.selectedPeriodDate);
+
+      // 直近履歴（最新6件）
+      const recent = [...state.periodLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+      $('p-recent-list').innerHTML = recent.length
+        ? recent.map(r => {
+            const detail = [
+              r.flow ? `量:${FLOW_LABEL[r.flow] || r.flow}` : '',
+              r.pain > 0 ? `痛み:${r.pain}` : '',
+              r.symptoms || '',
+              r.memo || ''
+            ].filter(Boolean).join(' ／ ');
+            return `
+              <div class="list-row" style="cursor:pointer;" data-p-jump="${escapeHtml(r.date)}">
+                <div>
+                  <strong>${escapeHtml(r.date)} ${escapeHtml(STATUS_LABEL[r.status] || 'メモ')}</strong>
+                  <span class="card-sub">${escapeHtml(detail || '—')}</span>
+                </div>
+                <span class="chip ${r.status === 'start' ? 'accent' : ''}">${escapeHtml(STATUS_LABEL[r.status] || 'メモ')}</span>
+              </div>`;
+          }).join('')
+        : '<div class="empty-msg">カレンダーの日付をタップして記録を始められます</div>';
+    }
+
     function renderLife() {
+      renderPeriodCalendar();
+
       $('life-med-list').innerHTML = state.medications.length
         ? state.medications.map(m => {
             const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
@@ -1682,7 +2384,7 @@
     function renderChat() {
       const box = $('chat-scroll');
       if (!state.chatMessages.length) {
-        box.innerHTML = `<div class="msg-bubble ai">${escapeHtml(state.settings.partnerName || 'パートナー')}だよ！\n「簿記30分やった」「頓服飲んだ」「おはよう」「リップ欲しい 3500円」みたいに話しかけると、裏で記録してホームにも反映するね。</div>`;
+        box.innerHTML = `<div class="msg-bubble ai">${escapeHtml(state.settings.partnerName || 'パートナー')}だよ！\n「簿記30分やった」「頓服飲んだ」「おはよう」「今日生理きた」みたいに話しかけると、裏で記録してホームにも反映するね。</div>`;
         return;
       }
       box.innerHTML = state.chatMessages.map(m => {
@@ -1761,6 +2463,7 @@
         add_boki_log: 'card-boki-today',
         save_boki_question: 'card-weakpoints',
         log_health: 'card-health-today',
+        log_period: 'card-period-calendar',
         add_reminder: 'card-reminders',
         delete_reminder: 'card-reminders',
         add_money_item: 'card-money',
@@ -1789,10 +2492,25 @@
         if (!res.ok) throw new Error(res.error || 'bootstrap失敗');
         state.connected = true;
         state.today = res.today || state.today;
-        state.settings = { ...state.settings, ...(res.settings || {}) };
+
+        const rs = res.settings || {};
+        const localP = loadLocalJson('mydays_period_prefs', {});
+        state.settings = {
+          ...state.settings,
+          ...rs,
+          showPeriodOnHome: rs.showPeriodOnHome !== undefined && rs.showPeriodOnHome !== ''
+            ? (String(rs.showPeriodOnHome).toLowerCase() !== 'false' && rs.showPeriodOnHome !== false)
+            : (localP.showPeriodOnHome !== undefined ? Boolean(localP.showPeriodOnHome) : state.settings.showPeriodOnHome),
+          periodCycleDays: rs.periodCycleDays ? Number(rs.periodCycleDays) : Number(localP.periodCycleDays || state.settings.periodCycleDays || 28),
+          periodDurationDays: rs.periodDurationDays ? Number(rs.periodDurationDays) : Number(localP.periodDurationDays || state.settings.periodDurationDays || 5)
+        };
+
         state.partner = res.partner || state.partner;
         state.boki = res.boki || state.boki;
         state.healthToday = res.healthToday || [];
+        state.healthHistory = res.healthHistory || [];
+        state.periodLogs = res.periodLogs || [];
+        state.periodSummary = res.periodSummary || null;
         state.medications = res.medications || [];
         state.reminders = res.reminders || [];
         state.weakPoints = res.weakPoints || [];
@@ -1945,6 +2663,11 @@
       state.calendarEvents.forEach(ev => {
         if (`${ev.title} ${ev.location}`.toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'カレンダー', title: ev.title, sub: String(ev.start || '').replace('T', ' ').slice(0, 16) });
       });
+      state.periodLogs.forEach(p => {
+        if (`${p.date} ${STATUS_LABEL[p.status] || ''} ${FLOW_LABEL[p.flow] || ''} ${p.symptoms} ${p.memo}`.toLowerCase().includes(q)) {
+          hits.push({ tab: 'life', tag: '体調記録', title: `${p.date} ${STATUS_LABEL[p.status] || 'メモ'}`, sub: `${p.symptoms} ${p.memo}`.trim() });
+        }
+      });
       state.moneyItems.forEach(m => {
         if (`${m.title} ${m.category} ${m.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: 'お金', title: m.title, sub: `¥${Number(m.amount || 0).toLocaleString()}` });
       });
@@ -1969,6 +2692,42 @@
 
       const overlay = e.target.classList.contains('modal-overlay') ? e.target : null;
       if (overlay) { overlay.classList.remove('open'); return; }
+
+      // Phase 3A: カレンダー操作
+      const pDateBtn = e.target.closest('[data-p-date]');
+      if (pDateBtn) {
+        state.selectedPeriodDate = pDateBtn.dataset.pDate;
+        renderPeriodCalendar();
+        return;
+      }
+
+      const pJumpBtn = e.target.closest('[data-p-jump]');
+      if (pJumpBtn) {
+        const ymd = pJumpBtn.dataset.pJump;
+        state.selectedPeriodDate = ymd;
+        state.periodViewMonth = ymd.slice(0, 7);
+        renderPeriodCalendar();
+        $('p-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+
+      const pStatusBtn = e.target.closest('[data-p-status]');
+      if (pStatusBtn) { pForm.status = pStatusBtn.dataset.pStatus; syncPeriodFormState(); return; }
+
+      const pFlowBtn = e.target.closest('[data-p-flow]');
+      if (pFlowBtn) { pForm.flow = pFlowBtn.dataset.pFlow; syncPeriodFormState(); return; }
+
+      const pPainBtn = e.target.closest('[data-p-pain]');
+      if (pPainBtn) { pForm.pain = Number(pPainBtn.dataset.pPain); syncPeriodFormState(); return; }
+
+      const pSymBtn = e.target.closest('[data-p-sym]');
+      if (pSymBtn) {
+        const sym = pSymBtn.dataset.pSym;
+        if (pForm.symptoms.has(sym)) pForm.symptoms.delete(sym);
+        else pForm.symptoms.add(sym);
+        syncPeriodFormState();
+        return;
+      }
 
       const healthBtn = e.target.closest('[data-health]');
       if (healthBtn) {
@@ -2057,6 +2816,72 @@
       }
     });
 
+    // Phase 3A: カレンダー月移動・保存・削除
+    $('btn-p-prev').addEventListener('click', () => {
+      state.periodViewMonth = shiftMonth(state.periodViewMonth, -1);
+      renderPeriodCalendar();
+    });
+    $('btn-p-next').addEventListener('click', () => {
+      state.periodViewMonth = shiftMonth(state.periodViewMonth, 1);
+      renderPeriodCalendar();
+    });
+    $('btn-p-today').addEventListener('click', () => {
+      state.periodViewMonth = state.today.slice(0, 7);
+      state.selectedPeriodDate = state.today;
+      renderPeriodCalendar();
+    });
+
+    $('form-period').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('btn-p-save');
+      if (btn.disabled) return;
+      if (!hasConnConfig()) {
+        toast('先に ⚙ 設定から GAS URL と APP_TOKEN を登録してください', true);
+        return;
+      }
+      const extra = $('p-symptoms-extra').value
+        .split(/[、,／/]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const symptoms = Array.from(new Set([...Array.from(pForm.symptoms), ...extra])).join(', ');
+      const payload = {
+        date: state.selectedPeriodDate,
+        status: pForm.status,
+        flow: pForm.flow,
+        pain: Number(pForm.pain || 0),
+        symptoms,
+        memo: $('p-memo').value.trim()
+      };
+      btn.disabled = true;
+      try {
+        const res = await apiCall('upsert_period', payload);
+        if (!res.ok) throw new Error(res.error || '保存エラー');
+        toast(`${state.selectedPeriodDate} の記録を保存しました`);
+        await bootstrap(true);
+      } catch (err) {
+        toast('保存エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-p-delete').addEventListener('click', async () => {
+      const btn = $('btn-p-delete');
+      if (btn.disabled) return;
+      if (!confirm(`${state.selectedPeriodDate} の記録を削除しますか？`)) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('delete_period', { date: state.selectedPeriodDate });
+        if (!res.ok) throw new Error(res.error || '削除エラー');
+        toast(`${state.selectedPeriodDate} の記録を削除しました`);
+        await bootstrap(true);
+      } catch (err) {
+        toast('削除エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     $('btn-toggle-theme').addEventListener('click', async () => {
       const next = state.settings.theme === 'night' ? 'day' : 'night';
       applyTheme(next);
@@ -2074,6 +2899,9 @@
       $('pref-quiet-start').value = state.settings.quietStart || '23:30';
       $('pref-quiet-end').value = state.settings.quietEnd || '07:00';
       $('pref-area-code').value = state.settings.weatherAreaCode || '016000';
+      $('pref-show-period-home').checked = Boolean(state.settings.showPeriodOnHome);
+      $('pref-period-cycle').value = String(state.settings.periodCycleDays || 28);
+      $('pref-period-duration').value = String(state.settings.periodDurationDays || 5);
       if (isIosBrowserNotStandalone()) {
         $('push-status-text').textContent = '⚠ 現在は通常Safariタブです。共有ボタン→「ホーム画面に追加」から起動したアプリ内で通知をオンにしてください。';
       } else {
@@ -2295,14 +3123,29 @@
 
     $('form-app-prefs').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const patch = {
+        quietStart: $('pref-quiet-start').value,
+        quietEnd: $('pref-quiet-end').value,
+        weatherAreaCode: $('pref-area-code').value.trim() || '016000',
+        showPeriodOnHome: $('pref-show-period-home').checked,
+        periodCycleDays: Math.max(20, Math.min(45, Number($('pref-period-cycle').value || 28))),
+        periodDurationDays: Math.max(2, Math.min(10, Number($('pref-period-duration').value || 5)))
+      };
+      state.settings = { ...state.settings, ...patch };
+      saveLocalPeriodPrefs();
+      renderHome();
+      renderPeriodCalendar();
+
       try {
         const res = await apiCall('save_settings', {
-          quietStart: $('pref-quiet-start').value,
-          quietEnd: $('pref-quiet-end').value,
-          weatherAreaCode: $('pref-area-code').value.trim() || '016000'
+          quietStart: patch.quietStart,
+          quietEnd: patch.quietEnd,
+          weatherAreaCode: patch.weatherAreaCode,
+          showPeriodOnHome: String(patch.showPeriodOnHome),
+          periodCycleDays: String(patch.periodCycleDays),
+          periodDurationDays: String(patch.periodDurationDays)
         });
         if (!res.ok) throw new Error(res.error || '保存エラー');
-        state.settings = { ...state.settings, ...(res.settings || {}) };
         toast('通知・環境設定を保存しました');
       } catch (err) {
         toast('保存エラー: ' + err.message, true);
