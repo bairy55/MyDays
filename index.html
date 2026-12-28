@@ -720,13 +720,13 @@
         <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">🌸 生理・ピル設定</div>
         <div class="field"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="pref-show-period-home"> ホームに控えめな周期・休薬チップを表示</label></div>
         <div class="form-grid">
-          <div class="field"><label>初期平均周期（日）</label><input type="number" class="input" id="pref-period-cycle" min="20" max="45" value="28"></div>
-          <div class="field"><label>初期生理期間（日）</label><input type="number" class="input" id="pref-period-duration" min="2" max="10" value="5"></div>
+          <div class="field"><label>初期平均周期（日）</label><input type="number" class="input" id="pref-period-cycle" min="20" max="120" value="60"><
+          <div class="field"><label>初期生理期間（日）</label><input type="number" class="input" id="pref-period-duration" min="2" max="14" value="10"></div>
         </div>
         <div class="field"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="pref-pill-enabled"> ピル管理チップ・休薬目安を常時表示</label></div>
         <div class="form-grid">
-          <div class="field"><label>実薬日数（例：21）</label><input type="number" class="input" id="pref-pill-active" min="14" max="84" value="21"></div>
-          <div class="field"><label>休薬・偽薬日数（例：7）</label><input type="number" class="input" id="pref-pill-break" min="0" max="14" value="7"></div>
+          <div class="field"><label>実薬日数（例：21）</label><input type="number" class="input" id="pref-pill-active" min="14" max="120" value="60"></div>
+          <div class="field"><label>休薬・偽薬日数（例：7）</label><input type="number" class="input" id="pref-pill-break" min="0" max="4" value="4"></div>
         </div>
         <button type="submit" class="btn yellow sm">通知・環境設定を保存</button>
       </form>
