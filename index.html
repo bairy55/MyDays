@@ -149,7 +149,7 @@
     .list-row strong { display: block; font-size: 13px; }
     .empty-msg { font-size: 12.5px; color: var(--ink-soft); padding: 10px 2px; text-align: center; }
 
-    /* ====== 生理・ピル休薬カレンダー ====== */
+    /* 生理・ピル休薬カレンダー */
     .p-summary-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .p-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .p-month-label { font-family: 'DM Sans', 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 15px; }
@@ -199,7 +199,7 @@
     .p-pill.sym.active { background: var(--ink); color: var(--bg); }
     @media (min-width: 640px) { .p-cal-cell { min-height: 64px; padding: 5px 4px; } .p-day-num { font-size: 12.5px; } }
 
-    /* ====== AIパートナー・ドロワー ====== */
+    /* AIパートナー */
     .partner-pane {
       position: fixed; left: 0; right: 0; bottom: 0; height: 86dvh; background: var(--surface);
       border-top: 2.5px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,0.18);
@@ -595,7 +595,6 @@
             <div class="item-list" id="money-items-list"><div class="empty-msg">データはありません</div></div>
           </div>
 
-          <!-- Phase 3B: 取扱説明書・保証管理 -->
           <div class="card span-2 yellow" id="card-manuals">
             <div class="card-title">
               <span>📄 取扱説明書・保証管理（Manuals）</span>
@@ -621,7 +620,6 @@
             <div class="item-list" id="hobby-stream-list"><div class="empty-msg">配信予定はまだありません</div></div>
           </div>
 
-          <!-- Phase 3B: 共通コレクション -->
           <div class="card span-2 pill-tint" id="card-collections">
             <div class="card-title">
               <span>🧩 コレクション（本・ゲーム・コスメ・ネイル・服）</span>
@@ -742,4 +740,1222 @@
       <form id="form-partner">
         <div class="form-grid">
           <div class="field"><label>パートナーの名前</label><input type="text" class="input" id="partner-name-input"></div>
-          <div class="field"><label>
+          <div class="field"><label>あなたの呼び方</label><input type="text" class="input" id="user-call-input"></div>
+        </div>
+        <div class="field">
+          <label>テーマ（ドット手帳）</label>
+          <select class="select" id="partner-theme-select">
+            <option value="day">ドット手帳（昼モード）</option>
+            <option value="night">ドット手帳ナイト（夜モード）</option>
+          </select>
+        </div>
+        <button type="submit" class="btn primary">名前・テーマを保存</button>
+      </form>
+      <hr style="border:none;border-top:1.5px dashed var(--border);margin:14px 0;">
+      <div class="field">
+        <label>立ち絵の透過PNG差し替え（この端末に保存）</label>
+        <input type="file" accept="image/png,image/webp,image/gif" class="input" id="avatar-upload">
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn ghost sm" id="btn-reset-avatar">SVG立ち絵に戻す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル：同期・エラーログ -->
+  <div class="modal-overlay" id="modal-sync">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🔄 同期・エラー確認</span>
+        <div class="btn-row">
+          <button class="btn sm primary" id="btn-sync-from-modal">↻ Notion/Docs同期</button>
+          <button class="btn sm" id="btn-reload-synclogs">↻ 更新</button>
+          <button class="btn ghost sm" data-close-modal="modal-sync">✕</button>
+        </div>
+      </div>
+      <div class="card-sub" id="sync-meta-text" style="margin-bottom:10px;"></div>
+      <div class="item-list" id="sync-logs-list"><div class="empty-msg">同期ログはありません</div></div>
+    </div>
+  </div>
+
+  <!-- モーダル：横断検索 -->
+  <div class="modal-overlay" id="modal-search">
+    <div class="modal-box">
+      <div class="modal-head"><span>🔍 横断検索</span><button class="btn ghost sm" data-close-modal="modal-search">✕</button></div>
+      <div class="field"><input type="search" class="input" id="search-input" placeholder="簿記・単元・苦手・予定・体調・お金・コレクション・取説..."></div>
+      <div class="item-list" id="search-results"><div class="empty-msg">キーワードを入力してください</div></div>
+    </div>
+  </div>
+
+  <!-- モーダル：お薬編集 -->
+  <div class="modal-overlay" id="modal-med">
+    <div class="modal-box">
+      <div class="modal-head"><span id="modal-med-title">💊 お薬を追加</span><button class="btn ghost sm" data-close-modal="modal-med">✕</button></div>
+      <form id="form-med">
+        <input type="hidden" id="med-id">
+        <div class="field"><label>お薬名</label><input type="text" class="input" id="med-name" required placeholder="例：ロキソニン / 頓服薬"></div>
+        <div class="form-grid">
+          <div class="field"><label>現在の在庫数</label><input type="number" class="input" id="med-stock" min="0" value="10"></div>
+          <div class="field"><label>単位</label><input type="text" class="input" id="med-unit" value="錠"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>残少アラート基準</label><input type="number" class="input" id="med-threshold" min="0" value="3"></div>
+          <div class="field" style="display:flex;align-items:flex-end;padding-bottom:6px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="med-is-prn"> 頓服薬として扱う</label>
+          </div>
+        </div>
+        <div class="field"><label>メモ</label><input type="text" class="input" id="med-memo" placeholder="食後・1日1回など"></div>
+        <button type="submit" class="btn primary">保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル：お金・欲しいもの編集 -->
+  <div class="modal-overlay" id="modal-money">
+    <div class="modal-box">
+      <div class="modal-head"><span id="modal-money-title">💰 お金・欲しいものを追加</span><button class="btn ghost sm" data-close-modal="modal-money">✕</button></div>
+      <form id="form-money">
+        <input type="hidden" id="money-id">
+        <div class="form-grid">
+          <div class="field">
+            <label>種別</label>
+            <select class="select" id="money-type">
+              <option value="wishlist">欲しいもの</option>
+              <option value="sub">サブスク・固定費</option>
+              <option value="purchase">購入済記録</option>
+            </select>
+          </div>
+          <div class="field"><label>カテゴリ</label><input type="text" class="input" id="money-category" placeholder="コスメ / サブスク / 本 など"></div>
+        </div>
+        <div class="field"><label>タイトル</label><input type="text" class="input" id="money-title" required></div>
+        <div class="form-grid">
+          <div class="field"><label>金額（円）</label><input type="number" class="input" id="money-amount" min="0" value="0"></div>
+          <div class="field">
+            <label>周期</label>
+            <select class="select" id="money-cycle">
+              <option value="once">単発</option>
+              <option value="monthly">毎月</option>
+              <option value="yearly">毎年</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>更新日・予定日</label><input type="date" class="input" id="money-next-date"></div>
+          <div class="field"><label>URL（任意）</label><input type="url" class="input" id="money-url"></div>
+        </div>
+        <div class="field"><label>メモ</label><input type="text" class="input" id="money-memo"></div>
+        <button type="submit" class="btn primary">保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル：コレクション編集 -->
+  <div class="modal-overlay" id="modal-collection">
+    <div class="modal-box">
+      <div class="modal-head"><span id="modal-col-title">🧩 コレクションを追加</span><button class="btn ghost sm" data-close-modal="modal-collection">✕</button></div>
+      <form id="form-collection">
+        <input type="hidden" id="col-id">
+        <div class="form-grid">
+          <div class="field">
+            <label>カテゴリ</label>
+            <select class="select" id="col-category">
+              <option value="book">本</option>
+              <option value="game">ゲーム</option>
+              <option value="cosme">コスメ</option>
+              <option value="nail">ネイル</option>
+              <option value="clothes">服</option>
+              <option value="other">その他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ステータス</label>
+            <select class="select" id="col-status">
+              <option value="want">気になる・欲しい</option>
+              <option value="active">進行中・使用中</option>
+              <option value="done">完了・お気に入り</option>
+              <option value="dropped">保留・見送り</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>タイトル・商品名</label><input type="text" class="input" id="col-title" required></div>
+        <div class="form-grid">
+          <div class="field"><label>著者・ブランド・機種</label><input type="text" class="input" id="col-brand"></div>
+          <div class="field"><label>評価（0〜5）</label><input type="number" class="input" id="col-rating" min="0" max="5" value="0"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>価格（円・任意）</label><input type="number" class="input" id="col-price" min="0"></div>
+          <div class="field"><label>タグ（カンマ区切り）</label><input type="text" class="input" id="col-tags"></div>
+        </div>
+        <div class="field"><label>URL（任意）</label><input type="url" class="input" id="col-url"></div>
+        <div class="field"><label>メモ</label><input type="text" class="input" id="col-memo"></div>
+        <button type="submit" class="btn primary">保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル：取扱説明書・保証編集 -->
+  <div class="modal-overlay" id="modal-manual">
+    <div class="modal-box">
+      <div class="modal-head"><span id="modal-manual-title">📄 取扱説明書・保証を追加</span><button class="btn ghost sm" data-close-modal="modal-manual">✕</button></div>
+      <form id="form-manual">
+        <input type="hidden" id="manual-id">
+        <div class="form-grid">
+          <div class="field"><label>製品名</label><input type="text" class="input" id="manual-title" required></div>
+          <div class="field"><label>カテゴリ</label><input type="text" class="input" id="manual-category" placeholder="PC・周辺機器 / 家電 など"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>型番</label><input type="text" class="input" id="manual-model"></div>
+          <div class="field"><label>タグ</label><input type="text" class="input" id="manual-tags"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>購入日</label><input type="date" class="input" id="manual-purchase"></div>
+          <div class="field"><label>保証期限</label><input type="date" class="input" id="manual-warranty"></div>
+        </div>
+        <div class="field"><label>説明書・保証書URL（Googleドライブ等）</label><input type="url" class="input" id="manual-url"></div>
+        <div class="field"><label>メモ</label><input type="text" class="input" id="manual-memo"></div>
+        <button type="submit" class="btn primary">保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { apiCall, enableWebPush } from './push-client.js';
+
+    const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game' };
+    const KNOWN_SYMPTOMS = ['腹痛', '腰痛', '頭痛', '眠気', 'だるさ', 'イライラ', 'むくみ', '吐き気', '食欲増'];
+    const FLOW_LABEL = { '': 'なし', spotting: 'ごく少量', light: '少ない', normal: 'ふつう', heavy: '多い' };
+    const FLOW_ICON = { '': '', spotting: '·', light: '💧', normal: '💧💧', heavy: '💧💧💧' };
+    const STATUS_LABEL = { '': 'メモのみ', start: '開始', period: '生理中', end: '終了' };
+    const PILL_LABEL = { '': 'なし', active: '実薬', break_start: '休薬開始', break: '休薬中', restart: '新シート' };
+    const COL_CAT_LABEL = { book: '本', game: 'ゲーム', cosme: 'コスメ', nail: 'ネイル', clothes: '服', other: 'その他' };
+    const COL_STATUS_LABEL = { want: '気になる', active: '進行中', done: '完了', dropped: '保留' };
+    const MONEY_TYPE_LABEL = { wishlist: '欲しいもの', sub: 'サブスク', purchase: '購入済' };
+
+    const todayInit = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+    const localPeriodPrefs = loadLocalJson('mydays_period_prefs', {});
+
+    const state = {
+      connected: false,
+      activeTab: 'home',
+      today: todayInit,
+      settings: {
+        partnerName: 'パートナー',
+        userCallName: 'あなた',
+        theme: 'day',
+        quietStart: '23:30',
+        quietEnd: '07:00',
+        weatherAreaCode: '016000',
+        showPeriodOnHome: localPeriodPrefs.showPeriodOnHome !== undefined ? Boolean(localPeriodPrefs.showPeriodOnHome) : true,
+        periodCycleDays: Number(localPeriodPrefs.periodCycleDays || 28),
+        periodDurationDays: Number(localPeriodPrefs.periodDurationDays || 5),
+        pillEnabled: Boolean(localPeriodPrefs.pillEnabled),
+        pillActiveDays: Number(localPeriodPrefs.pillActiveDays || 21),
+        pillBreakDays: Number(localPeriodPrefs.pillBreakDays || 7)
+      },
+      partner: { exp: 0, level: 1, coins: 0, mode: 'normal' },
+      boki: { connected: false, settings: { weekdayGoalMin: 45, weekendGoalMin: 90, lowEnergyDays: [2, 4, 5], examDateTrial: '', examDateMain: '' }, syncState: {}, recentLogs: [], units: [], unsyncedNotionCount: 0, unsyncedDocCount: 0 },
+      healthToday: [],
+      healthHistory: [],
+      periodLogs: [],
+      periodSummary: null,
+      periodViewMonth: todayInit.slice(0, 7),
+      selectedPeriodDate: todayInit,
+      medications: [],
+      reminders: [],
+      weakPoints: [],
+      moneyItems: [],
+      streams: [],
+      collections: [],
+      manuals: [],
+      colCatFilter: 'all',
+      streamUnwatchedOnly: false,
+      syncLogs: [],
+      errorCount: 0,
+      pushCount: 0,
+      weather: null,
+      calendarEvents: [],
+      chatMessages: loadLocalJson('mydays_chat_history', []),
+      customAvatar: localStorage.getItem('mydays_custom_avatar') || ''
+    };
+
+    const pForm = { pill_status: '', status: '', flow: '', pain: 0, symptoms: new Set() };
+    let timerId = null, timerRunning = false, timerSeconds = 0;
+
+    function $(id) { return document.getElementById(id); }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(raw) {
+      if (!raw) return '';
+      try {
+        const u = new URL(String(raw), window.location.origin);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch { return ''; }
+    }
+
+    function loadLocalJson(key, fallback) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; }
+      catch { return fallback; }
+    }
+
+    function saveChatHistory() {
+      try { localStorage.setItem('mydays_chat_history', JSON.stringify(state.chatMessages.slice(-30))); } catch {}
+    }
+
+    function saveLocalPeriodPrefs() {
+      try {
+        localStorage.setItem('mydays_period_prefs', JSON.stringify({
+          showPeriodOnHome: Boolean(state.settings.showPeriodOnHome),
+          periodCycleDays: Number(state.settings.periodCycleDays || 28),
+          periodDurationDays: Number(state.settings.periodDurationDays || 5),
+          pillEnabled: Boolean(state.settings.pillEnabled),
+          pillActiveDays: Number(state.settings.pillActiveDays || 21),
+          pillBreakDays: Number(state.settings.pillBreakDays || 7)
+        }));
+      } catch {}
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.createElement('div');
+      el.className = 'toast' + (isErr ? ' err' : '');
+      el.textContent = msg;
+      $('toast-wrap').appendChild(el);
+      setTimeout(() => el.remove(), isErr ? 4500 : 2800);
+    }
+
+    function detectDeviceLabel() {
+      const ua = navigator.userAgent || '';
+      if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+      if (/iPhone/i.test(ua)) return 'iPhone';
+      if (/Windows/i.test(ua)) return 'Windows11';
+      return 'Browser';
+    }
+
+    function isIosBrowserNotStandalone() {
+      const ua = navigator.userAgent || '';
+      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      return isIos && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+    }
+
+    function parseYmdUtc(ymd) {
+      const [y, m, d] = String(ymd || state.today).slice(0, 10).split('-').map(Number);
+      return new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
+    }
+    function formatYmdUtc(dt) {
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function addDaysYmd(ymd, delta) { const dt = parseYmdUtc(ymd); dt.setUTCDate(dt.getUTCDate() + delta); return formatYmdUtc(dt); }
+    function diffDaysYmd(a, b) { return Math.round((parseYmdUtc(b) - parseYmdUtc(a)) / 86400000); }
+    function shiftMonth(ym, delta) {
+      const [y, m] = String(ym).split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const diff = diffDaysYmd(state.today, String(dateStr).slice(0, 10));
+      return isNaN(diff) ? null : diff;
+    }
+    function hasConnConfig() { return Boolean(localStorage.getItem('mydays_api_url') && localStorage.getItem('mydays_app_token')); }
+
+    function computePeriodSummaryLocal() {
+      const logs = [...state.periodLogs].sort((a, b) => a.date.localeCompare(b.date));
+      const defC = Math.max(20, Math.min(45, Number(state.settings.periodCycleDays || 28)));
+      const defD = Math.max(2, Math.min(10, Number(state.settings.periodDurationDays || 5)));
+      const actD = Math.max(14, Math.min(84, Number(state.settings.pillActiveDays || 21)));
+      const brkD = Math.max(0, Math.min(14, Number(state.settings.pillBreakDays || 7)));
+
+      const pDays = logs.filter(l => l.status === 'start' || l.status === 'period' || l.status === 'end');
+      let starts = pDays.filter(l => l.status === 'start').map(l => l.date);
+      if (!starts.length && pDays.length) {
+        pDays.forEach((r, i) => { if (i === 0 || diffDaysYmd(pDays[i - 1].date, r.date) >= 10) starts.push(r.date); });
+      }
+      starts = Array.from(new Set(starts)).sort();
+      const cDiffs = [];
+      for (let i = 1; i < starts.length; i++) {
+        const df = diffDaysYmd(starts[i - 1], starts[i]);
+        if (df >= 15 && df <= 60) cDiffs.push(df);
+      }
+      const avgCycle = cDiffs.length ? Math.max(20, Math.min(45, Math.round(cDiffs.reduce((s, n) => s + n, 0) / cDiffs.length))) : defC;
+      const ends = pDays.filter(l => l.status === 'end').map(l => l.date).sort(), dSamp = [];
+      starts.forEach((s, i) => {
+        const e = ends.find(ed => ed >= s && ed < (starts[i + 1] || '9999-12-31') && diffDaysYmd(s, ed) <= 10);
+        if (e) dSamp.push(diffDaysYmd(s, e) + 1);
+      });
+      const avgDuration = dSamp.length ? Math.max(2, Math.min(10, Math.round(dSamp.reduce((s, n) => s + n, 0) / dSamp.length))) : defD;
+
+      const spanSet = new Set();
+      starts.forEach((s, i) => {
+        const nextS = starts[i + 1] || '9999-12-31';
+        const e = ends.find(ed => ed >= s && ed < nextS && diffDaysYmd(s, ed) <= 12);
+        const endDate = e || (i === starts.length - 1 ? (state.today >= s ? (diffDaysYmd(s, state.today) < avgDuration ? state.today : addDaysYmd(s, avgDuration - 1)) : s) : s);
+        const len = Math.min(12, Math.max(0, diffDaysYmd(s, endDate)));
+        for (let d = 0; d <= len; d++) spanSet.add(addDaysYmd(s, d));
+      });
+
+      const lastStart = starts[starts.length - 1] || '', pred = [], pms = [];
+      let currentDay = null, nextPredictedStart = '';
+      if (lastStart) {
+        const cd = diffDaysYmd(lastStart, state.today) + 1;
+        if (cd >= 1) currentDay = cd;
+        nextPredictedStart = addDaysYmd(lastStart, avgCycle);
+        for (let i = 0; i < avgDuration; i++) pred.push(addDaysYmd(nextPredictedStart, i));
+        for (let i = 5; i >= 1; i--) pms.push(addDaysYmd(nextPredictedStart, -i));
+      }
+
+      // ピル休薬・実薬
+      const pillLogs = logs.filter(l => l.pill_status);
+      const pillActive = Boolean(state.settings.pillEnabled) || pillLogs.length > 0;
+      let bStarts = pillLogs.filter(l => l.pill_status === 'break_start').map(l => l.date);
+      const bOnly = pillLogs.filter(l => l.pill_status === 'break').map(l => l.date);
+      bOnly.forEach((bd, i) => {
+        if (!bStarts.some(bs => bs <= bd && diffDaysYmd(bs, bd) <= brkD) && (i === 0 || diffDaysYmd(bOnly[i - 1], bd) >= 5)) bStarts.push(bd);
+      });
+      bStarts = Array.from(new Set(bStarts)).sort();
+      const restarts = Array.from(new Set(pillLogs.filter(l => l.pill_status === 'restart').map(l => l.date))).sort();
+      const breakSet = new Set(pillLogs.filter(l => l.pill_status === 'break_start' || l.pill_status === 'break').map(l => l.date));
+      const predBreakSet = new Set();
+
+      const lastBS = bStarts[bStarts.length - 1] || '', lastRS = restarts[restarts.length - 1] || '';
+      let pillPhase = '', pillDay = null, nextBreakStart = '', nextRestartDate = '';
+      if (pillActive && brkD > 0) {
+        if (lastRS && (!lastBS || lastRS > lastBS)) {
+          const sd = diffDaysYmd(lastRS, state.today) + 1;
+          nextBreakStart = addDaysYmd(lastRS, actD);
+          nextRestartDate = addDaysYmd(nextBreakStart, brkD);
+          for (let i = 0; i < brkD; i++) predBreakSet.add(addDaysYmd(nextBreakStart, i));
+          if (sd >= 1 && sd <= actD) { pillPhase = 'active'; pillDay = sd; }
+          else if (sd > actD && sd <= actD + brkD) { pillPhase = 'break'; pillDay = sd - actD; }
+        } else if (lastBS) {
+          const bd = diffDaysYmd(lastBS, state.today) + 1;
+          nextRestartDate = addDaysYmd(lastBS, brkD);
+          nextBreakStart = addDaysYmd(nextRestartDate, actD);
+          for (let i = 0; i < brkD; i++) predBreakSet.add(addDaysYmd(nextBreakStart, i));
+          if (bd >= 1 && bd <= brkD) { pillPhase = 'break'; pillDay = bd; }
+        }
+      }
+
+      return {
+        avgCycle, avgDuration, isBasedOnDefault: !cDiffs.length, lastStart, currentDay,
+        nextPredictedStart, predictedDates: pred, pmsDates: pms, spanSet,
+        pillActive, pillPhase, pillDay, nextBreakStart, nextRestartDate, breakSet, predBreakSet
+      };
+    }
+
+    function renderAvatarSvg(mode = 'normal', faceOnly = false) {
+      const vb = faceOnly ? '38 14 144 128' : '0 0 220 228';
+      const halo = `<g transform="translate(110 66)" stroke="#555B6E" stroke-width="4" fill="none" stroke-linecap="round"><circle r="48" opacity="0.72"/>${Array.from({ length: 12 }, (_, i) => { const a = (i * 30 - 90) * Math.PI / 180; return `<line x1="${(Math.cos(a) * 46).toFixed(1)}" y1="${(Math.sin(a) * 46).toFixed(1)}" x2="${(Math.cos(a) * 60).toFixed(1)}" y2="${(Math.sin(a) * 60).toFixed(1)}"/>`; }).join('')}</g>`;
+      const backHair = `<path d="M58 70 C50 116 56 150 68 172 C84 180 136 180 152 172 C164 150 170 116 162 70 Z" fill="#6E2120" stroke="#3A1414" stroke-width="3"/><path d="M62 88 C52 126 58 158 72 174 M158 88 C168 126 162 158 148 174" stroke="#A63A32" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.65"/>`;
+      const bow = mode === 'game' ? '' : `<g transform="translate(110 34)"><path d="M-4 4 C-22 -14 -40 -6 -30 12 C-20 20 -6 10 -2 6 Z" fill="#3B3D4A" stroke="#22232C" stroke-width="2.5"/><path d="M4 4 C22 -14 40 -6 30 12 C20 20 6 10 2 6 Z" fill="#3B3D4A" stroke="#22232C" stroke-width="2.5"/><circle r="7" fill="#4E5163" stroke="#22232C" stroke-width="2.5"/></g>`;
+      const headphones = mode !== 'game' ? '' : `<g><path d="M62 86 C62 32 158 32 158 86" fill="none" stroke="#F4A6BE" stroke-width="8" stroke-linecap="round"/><rect x="52" y="76" width="16" height="32" rx="7" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/><rect x="152" y="76" width="16" height="32" rx="7" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/></g>`;
+      const face = `<g><ellipse cx="66" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/><ellipse cx="154" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/><ellipse cx="110" cy="92" rx="43" ry="38" fill="#FDE4D6" stroke="#3A1414" stroke-width="3"/><path d="M67 84 C70 50 100 44 110 52 C120 44 150 50 153 84 C144 68 130 58 110 60 C90 58 76 68 67 84 Z" fill="#7D2422" stroke="#3A1414" stroke-width="2.5"/><ellipse cx="80" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/><ellipse cx="140" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/><ellipse cx="92" cy="95" rx="8.5" ry="9.5" fill="#464455"/><ellipse cx="128" cy="95" rx="8.5" ry="9.5" fill="#464455"/><circle cx="95" cy="91" r="3" fill="#fff"/><circle cx="131" cy="91" r="3" fill="#fff"/><rect x="76" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/><rect x="115" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/><line x1="105" y1="93" x2="115" y2="93" stroke="#5B3A2E" stroke-width="3"/>${mode === 'study' ? '<path d="M104 114 Q110 118 116 114" fill="none" stroke="#5B3A2E" stroke-width="2.5" stroke-linecap="round"/>' : '<path d="M103 112 Q110 120 117 112 Z" fill="#F28482" stroke="#5B3A2E" stroke-width="2"/>'}</g>`;
+      let outfit = '';
+      if (!faceOnly) {
+        if (mode === 'study') outfit = `<path d="M80 132 L140 132 L146 184 L74 184 Z" fill="#E8D7B9" stroke="#3A1414" stroke-width="2.8"/><path d="M97 132 L110 150 L123 132 Z" fill="#fff" stroke="#3A1414" stroke-width="2"/><rect x="38" y="176" width="144" height="14" rx="5" fill="#D5B28D" stroke="#3A1414" stroke-width="2.5"/><rect x="128" y="148" width="38" height="32" rx="4" fill="#8B72B3" stroke="#3A1414" stroke-width="2.2"/><text x="147" y="168" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">簿記</text>`;
+        else if (mode === 'relax') outfit = `<path d="M74 134 C82 128 138 128 146 134 L152 178 L68 178 Z" fill="#E7CFAF" stroke="#3A1414" stroke-width="2.8"/><rect x="82" y="176" width="56" height="18" rx="4" fill="#6F89AC" stroke="#3A1414" stroke-width="2.5"/>`;
+        else if (mode === 'game') outfit = `<path d="M74 134 C82 128 138 128 146 134 L154 186 L66 186 Z" fill="#A999C8" stroke="#3A1414" stroke-width="2.8"/><rect x="80" y="162" width="60" height="28" rx="12" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/>`;
+        else outfit = `<rect x="88" y="132" width="44" height="36" rx="6" fill="#2A2B36" stroke="#181920" stroke-width="2"/><path d="M70 136 C78 129 90 130 92 136 L92 174 L68 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/><path d="M150 136 C142 129 130 130 128 136 L128 174 L152 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/><path d="M84 166 L136 166 L134 184 L86 184 Z" fill="#5D88B8" stroke="#264673" stroke-width="2.5"/>`;
+      }
+      return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${halo}${backHair}${outfit}${face}${bow}${headphones}</svg>`;
+    }
+
+    function renderDotGauge(ratio, color = 'var(--accent)') {
+      const clamped = Math.max(0, Math.min(1, Number(ratio || 0))), total = 24, lit = Math.round(clamped * total);
+      const dots = Array.from({ length: total }, (_, i) => {
+        const a = (i / total) * Math.PI * 2 - Math.PI / 2;
+        return `<circle cx="${(44 + Math.cos(a) * 33).toFixed(1)}" cy="${(44 + Math.sin(a) * 33).toFixed(1)}" r="${i < lit ? 3.5 : 2.5}" fill="${i < lit ? color : 'var(--dot)'}"/>`;
+      }).join('');
+      return `<svg class="dot-gauge" viewBox="0 0 88 88">${dots}<text x="44" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="DM Sans, sans-serif" fill="var(--ink)">${Math.round(clamped * 100)}%</text></svg>`;
+    }
+
+    function applyTheme(theme) {
+      const t = theme === 'night' ? 'night' : 'day';
+      state.settings.theme = t;
+      document.body.setAttribute('data-theme', t);
+      $('btn-toggle-theme').textContent = t === 'night' ? '☀' : '🌙';
+      $('partner-theme-select').value = t;
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'night' ? '#1B1D2E' : '#264673');
+    }
+
+    function renderPartner() {
+      const name = state.settings.partnerName || 'パートナー';
+      const exp = Number(state.partner.exp || 0), lv = Number(state.partner.level || Math.floor(exp / 500) + 1), inLv = exp % 500;
+      const mode = TAB_TO_MODE[state.activeTab] || 'normal';
+      $('partner-name-label').textContent = name;
+      $('partner-lv-label').textContent = `Lv.${lv}`;
+      $('partner-exp-label').textContent = `${inLv} / 500`;
+      $('partner-exp-fill').style.width = `${Math.min(100, (inLv / 500) * 100)}%`;
+      if (state.customAvatar) {
+        $('avatar-box').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
+        $('partner-fab').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
+      } else {
+        $('avatar-box').innerHTML = renderAvatarSvg(mode, false);
+        $('partner-fab').innerHTML = renderAvatarSvg(mode, true);
+      }
+    }
+
+    function renderSyncBadge() {
+      const badge = $('btn-open-sync');
+      if (!state.connected && !hasConnConfig()) { badge.className = 'pill-btn sync-badge offline'; badge.textContent = '未接続'; }
+      else if (state.errorCount > 0) { badge.className = 'pill-btn sync-badge warn'; badge.textContent = `⚠ 要確認 ${state.errorCount}`; }
+      else { badge.className = 'pill-btn sync-badge ok'; badge.textContent = '✓ 同期正常'; }
+      $('unconfigured-banner').style.display = hasConnConfig() ? 'none' : 'flex';
+    }
+
+    function renderHome() {
+      const now = new Date(), wd = ['日', '月', '火', '水', '木', '金', '土'][now.getDay()];
+      $('hero-date').textContent = `${state.today} (${wd})`;
+      const call = state.settings.userCallName || 'あなた';
+      const isLow = (state.boki.settings.lowEnergyDays || []).includes(now.getDay());
+      $('hero-greet').textContent = isLow ? `${call}、今日は予定多めの日。低燃費モードでもOKだよ！` : `${call}、おかえり！今日もペースに合わせて進めよう`;
+
+      const chips = [];
+      const td = daysUntil(state.boki.settings.examDateTrial), md = daysUntil(state.boki.settings.examDateMain);
+      if (td !== null && td >= 0) chips.push(`<span class="chip">第1回試験まで ${td}日</span>`);
+      if (md !== null && md >= 0) chips.push(`<span class="chip accent">本命まで ${md}日</span>`);
+      if (isLow) chips.push(`<span class="chip low">低燃費デー</span>`);
+      if (state.pushCount > 0) chips.push(`<span class="chip ok">通知 ${state.pushCount}端末</span>`);
+      if (state.weather && state.weather.ok) chips.push(`<span class="chip">🌤 ${escapeHtml(state.weather.areaName)}：${escapeHtml(state.weather.telop)} ${escapeHtml(state.weather.temps || '')}</span>`);
+      if (state.settings.showPeriodOnHome) {
+        const ps = computePeriodSummaryLocal();
+        if (ps.currentDay) chips.push(`<span class="chip soft-pink clickable" data-jump-tab="life" data-jump-type="log_period">周期 D${ps.currentDay}</span>`);
+        if (ps.pillActive && ps.pillPhase === 'break' && ps.pillDay) chips.push(`<span class="chip pill-chip clickable" data-jump-tab="life" data-jump-type="log_period">休薬 ${ps.pillDay}日目</span>`);
+        else if (ps.pillActive && ps.pillPhase === 'active' && ps.pillDay) chips.push(`<span class="chip pill-chip clickable" data-jump-tab="life" data-jump-type="log_period">実薬 ${ps.pillDay}日目</span>`);
+      }
+      $('hero-chips').innerHTML = chips.join('');
+
+      const todayLogs = state.boki.recentLogs.filter(l => String(l.date).slice(0, 10) === state.today);
+      const todayMin = todayLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
+      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+      const goal = isWeekend ? Number(state.boki.settings.weekendGoalMin || 90) : Number(state.boki.settings.weekdayGoalMin || 45);
+      $('boki-goal-label').textContent = `${isWeekend ? '休日' : '平日'}目標 ${goal}分`;
+      $('boki-today-min').textContent = String(todayMin);
+      $('gauge-boki').innerHTML = renderDotGauge(goal > 0 ? todayMin / goal : 0, 'var(--blue)');
+      $('boki-latest-text').textContent = todayLogs.length ? `直近：${todayLogs[0].title}` : (state.boki.recentLogs[0] ? `前回：${String(state.boki.recentLogs[0].date).slice(5, 10)} ${state.boki.recentLogs[0].title}` : '今日の記録はまだありません');
+
+      const wake = [...state.healthToday].reverse().find(h => h.type === 'wake');
+      const cond = [...state.healthToday].reverse().find(h => h.type === 'condition');
+      $('health-summary-chip').textContent = cond ? cond.value : (wake ? `起床 ${wake.value}` : '未記録');
+      $('health-today-list').textContent = state.healthToday.length
+        ? state.healthToday.slice(-3).map(h => `${({ wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' })[h.type] || h.type}: ${h.value}`).join(' ／ ')
+        : '上のボタンかチャットでサッと記録できます';
+
+      const lowMeds = state.medications.filter(m => Number(m.stock_count) <= Number(m.alert_threshold || 0));
+      $('med-alert-badge').innerHTML = lowMeds.length ? `<span class="chip warn">残少 ${lowMeds.length}</span>` : '';
+      $('home-med-list').innerHTML = state.medications.length
+        ? state.medications.map(m => {
+            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
+            return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${m.is_prn === 'true' || m.is_prn === true ? '頓服' : '定期'}</span></div><div class="row-side"><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">生活タブからお薬を登録できます</div>';
+
+      $('home-reminder-list').innerHTML = state.reminders.length ? state.reminders.slice(0, 4).map(renderReminderRow).join('') : '<div class="empty-msg">未完了のリマインダーはありません</div>';
+      $('home-stream-list').innerHTML = state.streams.length ? state.streams.slice(0, 3).map(s => renderStreamRow(s, true)).join('') : '<div class="empty-msg">配信予定はまだありません</div>';
+    }
+
+    function renderReminderRow(r) {
+      return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(r.title)}</strong><span class="card-sub">${escapeHtml(String(r.due_at || '').replace('T', ' ').slice(0, 16))}</span></div><div class="row-side"><button class="btn sage sm" data-toggle-reminder="${escapeHtml(r.id)}">完了</button><button class="btn danger xs" data-delete-reminder="${escapeHtml(r.id)}">削除</button></div></div>`;
+    }
+
+    function renderStreamRow(s, compact = false) {
+      const href = safeUrl(s.url);
+      const watched = s.status === 'watched';
+      return `
+        <div class="list-row" style="${watched ? 'opacity:0.65;' : ''}">
+          <div class="row-main">
+            <strong>${s.platform === 'x' ? '𝕏' : '▶'} ${escapeHtml(s.title)}</strong>
+            <span class="card-sub">${escapeHtml(s.channel_name || '')} ${escapeHtml(String(s.start_at || '').replace('T', ' ').slice(0, 16))}</span>
+          </div>
+          <div class="row-side">
+            ${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">開く↗</a>` : ''}
+            ${compact ? '' : `<button class="btn xs ${watched ? 'ghost' : 'sage'}" data-stream-toggle="${escapeHtml(s.id)}" data-stream-next="${watched ? 'upcoming' : 'watched'}">${watched ? '戻す' : '視聴済'}</button><button class="btn xs danger" data-stream-del="${escapeHtml(s.id)}">削除</button>`}
+          </div>
+        </div>`;
+    }
+
+    function renderStudy() {
+      $('boki-conn-label').textContent = state.boki.connected ? '簿記ログ_DB 接続中' : '簿記ログ_DB 未接続';
+      if (!$('boki-date').value) $('boki-date').value = state.today;
+
+      const ss = state.boki.syncState || {};
+      const unN = Number(state.boki.unsyncedNotionCount || 0);
+      const unD = Number(state.boki.unsyncedDocCount || 0);
+      $('study-sync-chips').innerHTML = [
+        `<span class="chip ${unN > 0 ? 'warn' : 'ok'}">Notion未同期 ${unN}件</span>`,
+        `<span class="chip ${unD > 0 ? 'warn' : 'ok'}">Docs未同期 ${unD}件</span>`
+      ].join('');
+      $('study-sync-meta').textContent = `Notion最終: ${ss.NOTION_LAST_SYNC || '未取得'} ／ Docs最終: ${ss.DOC_LAST_SYNC || '未取得'}`;
+      const errs = [];
+      if (ss.LAST_NOTION_ERROR && ss.LAST_NOTION_ERROR !== 'なし') errs.push(`Notion: ${ss.LAST_NOTION_ERROR}`);
+      if (ss.LAST_DOC_ERROR && ss.LAST_DOC_ERROR !== 'なし') errs.push(`Docs: ${ss.LAST_DOC_ERROR}`);
+      $('study-sync-errors').innerHTML = errs.length ? `<div class="sync-err-box">${errs.map(escapeHtml).join('<br>')}</div>` : '';
+
+      $('weakpoints-list').innerHTML = state.weakPoints.length
+        ? state.weakPoints.map(w => {
+            const done = w.review_status === 'done';
+            return `<div class="list-row" style="${done ? 'opacity:0.65;' : ''}"><div class="row-main"><strong>${escapeHtml(w.question)}</strong><div class="card-sub">${escapeHtml(w.answer_summary)}</div></div><div class="row-side"><span class="chip ${done ? 'ok' : ''}">${done ? '済' : escapeHtml(String(w.next_review_date || '').slice(5, 10)) + '復習'}</span><button class="btn xs ${done ? 'ghost' : 'sage'}" data-wp-toggle="${escapeHtml(w.id)}" data-wp-next="${done ? 'open' : 'done'}">${done ? '再開' : '完了'}</button><button class="btn xs ghost" data-wp-snooze="${escapeHtml(w.id)}">+7日</button><button class="btn xs danger" data-wp-del="${escapeHtml(w.id)}">削除</button></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">チャットで簿記の質問をすると自動でここに保存されます</div>';
+
+      $('boki-logs-list').innerHTML = state.boki.recentLogs.length
+        ? state.boki.recentLogs.map(l => `<div class="list-row"><div class="row-main"><strong>${escapeHtml(l.title)}</strong><span class="card-sub">${escapeHtml(String(l.date).slice(0, 10))} ／ ${escapeHtml(l.subject)} ${l.memo ? '／ ' + escapeHtml(l.memo) : ''}</span></div><div class="row-side">${l.notion_page_id ? '<span class="chip ok">Notion済</span>' : ''}${String(l.doc_synced).toLowerCase() === 'yes' ? '<span class="chip ok">Doc済</span>' : ''}${l.weak === true || String(l.weak).toUpperCase() === 'TRUE' ? '<span class="chip warn">苦手</span>' : ''}<span class="chip">${escapeHtml(l.minutes)}分</span></div></div>`).join('')
+        : '<div class="empty-msg">接続後に直近ログが表示されます</div>';
+
+      renderUnits();
+    }
+
+    function renderUnits() {
+      const q = ($('unit-filter').value || '').trim().toLowerCase();
+      const filtered = state.boki.units.filter(u => !q || `${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)).slice(0, 40);
+      $('units-list').innerHTML = filtered.length
+        ? filtered.map(u => {
+            const done = u.completed === true || String(u.completed).toUpperCase() === 'TRUE';
+            const weak = u.weak === true || String(u.weak).toUpperCase() === 'TRUE';
+            return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(u.book_name)} ${escapeHtml(u.chapter)} ${escapeHtml(u.title)}</strong><span class="card-sub">${escapeHtml(u.memo || (u.last_studied ? '最終: ' + String(u.last_studied).slice(0, 10) : '未着手'))}</span></div><div class="row-side">${weak ? '<span class="chip warn">苦手</span>' : ''}<span class="chip ${done ? 'ok' : ''}">${done ? '済' : '未'}</span></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">該当する単元はありません</div>';
+    }
+
+    function renderSchedule() {
+      if (!$('reminder-due-at').value) {
+        const d = new Date(Date.now() + 3600000);
+        $('reminder-due-at').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+      const bySub = {}; let total = 0;
+      state.boki.recentLogs.forEach(l => { const m = Number(l.minutes || 0); total += m; bySub[l.subject || 'その他'] = (bySub[l.subject || 'その他'] || 0) + m; });
+      $('study-summary-box').innerHTML = state.boki.recentLogs.length
+        ? `<div class="list-row"><strong>直近${state.boki.recentLogs.length}件の合計</strong><span class="chip accent">${total}分 (${(total / 60).toFixed(1)}h)</span></div>` + Object.entries(bySub).map(([k, v]) => `<div class="list-row"><span>${escapeHtml(k)}</span><span class="chip">${v}分</span></div>`).join('')
+        : '<div class="empty-msg">接続後に直近ログを集計します</div>';
+      $('schedule-calendar-list').innerHTML = state.calendarEvents.length
+        ? state.calendarEvents.map(ev => `<div class="list-row"><div class="row-main"><strong>${escapeHtml(ev.title)}</strong><span class="card-sub">${ev.isAllDay ? escapeHtml(String(ev.start).slice(0, 10)) + '（終日）' : escapeHtml(String(ev.start).replace('T', ' ').slice(5, 16))} ${ev.location ? '／ ' + escapeHtml(ev.location) : ''}</span></div></div>`).join('')
+        : '<div class="empty-msg">今後7日間の予定はありません</div>';
+      $('schedule-reminder-list').innerHTML = state.reminders.length ? state.reminders.map(renderReminderRow).join('') : '<div class="empty-msg">未完了のリマインダーはありません</div>';
+    }
+
+    // 生理・ピル休薬カレンダー
+    function buildHealthByDateMap() {
+      const map = new Map();
+      const src = state.healthHistory.length ? state.healthHistory : state.healthToday.map(h => ({ date: String(h.date || h.created_at || state.today).slice(0, 10), type: h.type, value: h.value, memo: h.memo || '' }));
+      src.forEach(h => { const d = String(h.date || '').slice(0, 10); if (!d) return; if (!map.has(d)) map.set(d, []); map.get(d).push(h); });
+      return map;
+    }
+    function syncPeriodFormState() {
+      document.querySelectorAll('#p-pill-status-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.pPill === pForm.pill_status));
+      document.querySelectorAll('#p-status-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.pStatus === pForm.status));
+      document.querySelectorAll('#p-flow-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.pFlow === pForm.flow));
+      document.querySelectorAll('#p-pain-pills .p-pill').forEach(b => b.classList.toggle('active', Number(b.dataset.pPain) === Number(pForm.pain)));
+      document.querySelectorAll('#p-sym-pills .p-pill').forEach(b => b.classList.toggle('active', pForm.symptoms.has(btnSym(b))));
+    }
+    function btnSym(b) { return b.dataset.pSym; }
+
+    function loadSelectedDateIntoPeriodForm(ymd) {
+      const rec = state.periodLogs.find(l => l.date === ymd);
+      const wd = ['日', '月', '火', '水', '木', '金', '土'][parseYmdUtc(ymd).getUTCDay()];
+      $('p-selected-label').textContent = `${ymd} (${wd})`;
+      if (rec) {
+        const parts = [rec.pill_status ? PILL_LABEL[rec.pill_status] : '', STATUS_LABEL[rec.status] || '', rec.flow ? `量:${FLOW_LABEL[rec.flow] || rec.flow}` : '', rec.pain > 0 ? `痛み:${rec.pain}` : ''].filter(Boolean);
+        $('p-selected-status-hint').textContent = parts.length ? parts.join(' ／ ') : '記録あり';
+        pForm.pill_status = rec.pill_status || ''; pForm.status = rec.status || ''; pForm.flow = rec.flow || ''; pForm.pain = Number(rec.pain || 0);
+        pForm.symptoms = new Set();
+        const extra = [];
+        String(rec.symptoms || '').split(/[、,／/]/).map(s => s.trim()).filter(Boolean).forEach(s => { if (KNOWN_SYMPTOMS.includes(s)) pForm.symptoms.add(s); else extra.push(s); });
+        $('p-symptoms-extra').value = extra.join(', ');
+        $('p-memo').value = rec.memo || '';
+        $('btn-p-delete').style.display = 'inline-flex';
+      } else {
+        $('p-selected-status-hint').textContent = '新規入力';
+        pForm.pill_status = ''; pForm.status = ''; pForm.flow = ''; pForm.pain = 0; pForm.symptoms = new Set();
+        $('p-symptoms-extra').value = ''; $('p-memo').value = ''; $('btn-p-delete').style.display = 'none';
+      }
+      syncPeriodFormState();
+      const hItems = buildHealthByDateMap().get(ymd) || [];
+      $('p-health-overlay').innerHTML = hItems.length
+        ? `<span class="card-sub" style="font-weight:700;">HealthLogs：</span>` + hItems.map(h => {
+            const label = { wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' }[h.type] || h.type;
+            const dotCls = h.type === 'prn' ? 'prn' : (h.type === 'condition' ? 'cond' : '');
+            return `<span class="chip">${dotCls ? `<span class="p-dot ${dotCls}"></span>` : ''}${escapeHtml(label)}: ${escapeHtml(h.value)}</span>`;
+          }).join('')
+        : '<span class="card-sub">この日の体調・頓服ログはありません</span>';
+    }
+
+    function renderPeriodCalendar() {
+      const s = computePeriodSummaryLocal();
+      const chips = [`<span class="chip">平均周期 ${s.avgCycle}日${s.isBasedOnDefault ? '（初期値）' : ''}</span>`, `<span class="chip">平均期間 ${s.avgDuration}日</span>`];
+      if (s.currentDay) chips.push(`<span class="chip soft-pink">周期 D${s.currentDay}</span>`);
+      if (s.nextPredictedStart) {
+        const diff = diffDaysYmd(state.today, s.nextPredictedStart);
+        chips.push(`<span class="chip accent">次回目安 ${s.nextPredictedStart.slice(5)}（${diff > 0 ? `あと${diff}日` : (diff === 0 ? '本日目安' : `目安+${Math.abs(diff)}日`)}）</span>`);
+      }
+      if (s.pillActive) {
+        if (s.pillPhase === 'break' && s.pillDay) chips.push(`<span class="chip pill-chip">休薬 ${s.pillDay}日目</span>`);
+        else if (s.pillPhase === 'active' && s.pillDay) chips.push(`<span class="chip pill-chip">実薬 ${s.pillDay}日目</span>`);
+        if (s.nextBreakStart) chips.push(`<span class="chip pill-chip">休薬目安 ${s.nextBreakStart.slice(5)}</span>`);
+        if (s.nextRestartDate && s.pillPhase === 'break') chips.push(`<span class="chip pill-chip">新シート目安 ${s.nextRestartDate.slice(5)}</span>`);
+      }
+      $('p-summary-row').innerHTML = chips.join('');
+
+      const [yr, mo] = state.periodViewMonth.split('-').map(Number);
+      $('p-month-label').textContent = `${yr}年 ${mo}月`;
+      const firstDow = new Date(Date.UTC(yr, mo - 1, 1)).getUTCDay();
+      const daysInMonth = new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+      const logMap = new Map(state.periodLogs.map(l => [l.date, l]));
+      const predSet = new Set(s.predictedDates), pmsSet = new Set(s.pmsDates), healthMap = buildHealthByDateMap();
+
+      const cells = [];
+      for (let i = 0; i < firstDow; i++) cells.push('<div class="p-cal-cell is-empty"></div>');
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const rec = logMap.get(ymd), hList = healthMap.get(ymd) || [];
+        const hasCond = hList.some(h => h.type === 'condition'), hasPrn = hList.some(h => h.type === 'prn');
+        const isLoggedPeriod = rec && (rec.status === 'start' || rec.status === 'period' || rec.status === 'end');
+        const cls = ['p-cal-cell'];
+        if (isLoggedPeriod) cls.push('is-period');
+        else if (s.spanSet.has(ymd)) cls.push('is-period-span');
+        else if (predSet.has(ymd)) cls.push('is-predicted');
+        else if (pmsSet.has(ymd)) cls.push('is-pms');
+        if (s.breakSet.has(ymd)) cls.push('is-pill-break');
+        else if (s.predBreakSet.has(ymd)) cls.push('is-pill-break-pred');
+        if (ymd === state.today) cls.push('is-today');
+        if (ymd === state.selectedPeriodDate) cls.push('is-selected');
+
+        const mid = [];
+        if (rec) {
+          if (rec.status === 'start') mid.push('<span class="p-mini-tag">始</span>');
+          else if (rec.status === 'end') mid.push('<span class="p-mini-tag">終</span>');
+          if (rec.pill_status === 'break_start') mid.push('<span class="p-mini-tag pill">休始</span>');
+          else if (rec.pill_status === 'restart') mid.push('<span class="p-mini-tag pill">新</span>');
+          else if (rec.pill_status === 'break') mid.push('<span class="p-mini-tag pill">休</span>');
+          if (FLOW_ICON[rec.flow]) mid.push(FLOW_ICON[rec.flow]);
+        }
+        const dots = [];
+        if (hasCond) dots.push('<span class="p-dot cond"></span>');
+        if (hasPrn) dots.push('<span class="p-dot prn"></span>');
+        if (rec && rec.pill_status === 'active') dots.push('<span class="p-dot pill-d"></span>');
+        cells.push(`<button type="button" class="${cls.join(' ')}" data-p-date="${ymd}"><span class="p-day-num">${day}</span><span class="p-cal-mid">${mid.join('')}</span><span class="p-dots">${dots.join('')}</span></button>`);
+      }
+      $('p-cal-grid').innerHTML = cells.join('');
+      loadSelectedDateIntoPeriodForm(state.selectedPeriodDate);
+
+      const recent = [...state.periodLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+      $('p-recent-list').innerHTML = recent.length
+        ? recent.map(r => {
+            const head = [r.pill_status ? PILL_LABEL[r.pill_status] : '', STATUS_LABEL[r.status] || ''].filter(Boolean).join('・') || 'メモ';
+            const detail = [r.flow ? `量:${FLOW_LABEL[r.flow]}` : '', r.pain > 0 ? `痛み:${r.pain}` : '', r.symptoms, r.memo].filter(Boolean).join(' ／ ');
+            return `<div class="list-row" style="cursor:pointer;" data-p-jump="${escapeHtml(r.date)}"><div class="row-main"><strong>${escapeHtml(r.date)} ${escapeHtml(head)}</strong><span class="card-sub">${escapeHtml(detail || '—')}</span></div><div class="row-side"><span class="chip">${escapeHtml(head)}</span></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">カレンダーの日付をタップして記録を始められます</div>';
+    }
+
+    function renderLife() {
+      renderPeriodCalendar();
+
+      $('life-med-list').innerHTML = state.medications.length
+        ? state.medications.map(m => {
+            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
+            return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${m.is_prn === 'true' || m.is_prn === true ? '頓服' : '定期'} ${escapeHtml(m.memo || '')}</span></div><div class="row-side"><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span><button class="btn xs ghost" data-med-adj="${escapeHtml(m.id)}" data-delta="-1">-1</button><button class="btn xs sage" data-med-adj="${escapeHtml(m.id)}" data-delta="10">+10</button><button class="btn xs ghost" data-med-edit="${escapeHtml(m.id)}">編集</button><button class="btn xs danger" data-med-del="${escapeHtml(m.id)}">削除</button></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">＋ 追加 からお薬を登録できます</div>';
+
+      $('life-health-list').innerHTML = state.healthToday.length
+        ? state.healthToday.map(h => `<div class="list-row"><div class="row-main"><strong>${escapeHtml(({ wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' })[h.type] || h.type)}：${escapeHtml(h.value)}</strong><span class="card-sub">${escapeHtml(h.memo || String(h.created_at || '').slice(11, 16))}</span></div></div>`).join('')
+        : '<div class="empty-msg">今日の記録はまだありません</div>';
+
+      const totalWish = state.moneyItems.filter(i => i.type === 'wishlist' && i.status !== 'done').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const totalSub = state.moneyItems.filter(i => i.type === 'sub' && i.status !== 'done').reduce((s, i) => s + Number(i.amount || 0), 0);
+      $('money-total-label').textContent = state.moneyItems.length ? `固定費 ¥${totalSub.toLocaleString()} ／ 欲しい物 ¥${totalWish.toLocaleString()}` : '';
+      $('money-items-list').innerHTML = state.moneyItems.length
+        ? state.moneyItems.map(i => {
+            const href = safeUrl(i.url), done = i.status === 'done';
+            return `<div class="list-row" style="${done ? 'opacity:0.65;' : ''}"><div class="row-main"><strong>${escapeHtml(i.title)}</strong><span class="card-sub">${escapeHtml(MONEY_TYPE_LABEL[i.type] || i.type)} ／ ${escapeHtml(i.category || 'その他')} ${i.next_date ? '／ ' + escapeHtml(String(i.next_date).slice(0, 10)) : ''} ${i.memo ? '／ ' + escapeHtml(i.memo) : ''}</span></div><div class="row-side"><span class="chip">¥${Number(i.amount || 0).toLocaleString()}</span>${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}<button class="btn xs ${done ? 'ghost' : 'sage'}" data-money-toggle="${escapeHtml(i.id)}" data-money-next="${done ? 'active' : 'done'}">${done ? '戻す' : '購入済'}</button><button class="btn xs ghost" data-money-edit="${escapeHtml(i.id)}">編集</button><button class="btn xs danger" data-money-del="${escapeHtml(i.id)}">削除</button></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">サブスク・欲しいものリストは空です</div>';
+
+      $('manuals-list').innerHTML = state.manuals.length
+        ? state.manuals.map(mn => {
+            const href = safeUrl(mn.drive_url), wd = daysUntil(mn.warranty_until);
+            const wChip = mn.warranty_until ? `<span class="chip ${wd !== null && wd < 0 ? 'warn' : (wd !== null && wd <= 30 ? 'low' : 'ok')}">保証 ${escapeHtml(String(mn.warranty_until).slice(0, 10))}</span>` : '';
+            return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(mn.title)} ${mn.model_no ? `(${escapeHtml(mn.model_no)})` : ''}</strong><span class="card-sub">${escapeHtml(mn.category || 'その他')} ${mn.purchase_date ? '／ 購入 ' + escapeHtml(String(mn.purchase_date).slice(0, 10)) : ''} ${mn.tags ? '／ ' + escapeHtml(mn.tags) : ''} ${mn.memo ? '／ ' + escapeHtml(mn.memo) : ''}</span></div><div class="row-side">${wChip}${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">説明書↗</a>` : ''}<button class="btn xs ghost" data-manual-edit="${escapeHtml(mn.id)}">編集</button><button class="btn xs danger" data-manual-del="${escapeHtml(mn.id)}">削除</button></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">家電・ガジェットの型番や保証期限を登録できます</div>';
+    }
+
+    function renderHobby() {
+      $('btn-toggle-stream-filter').textContent = state.streamUnwatchedOnly ? 'すべて表示' : '未視聴のみ表示';
+      const stList = state.streamUnwatchedOnly ? state.streams.filter(s => s.status !== 'watched') : state.streams;
+      $('hobby-stream-list').innerHTML = stList.length ? stList.map(s => renderStreamRow(s, false)).join('') : '<div class="empty-msg">該当する配信予定はありません</div>';
+
+      const q = ($('col-filter').value || '').trim().toLowerCase();
+      const cList = state.collections.filter(c => (state.colCatFilter === 'all' || c.category === state.colCatFilter) && (!q || `${c.title} ${c.brand_or_platform} ${c.tags} ${c.memo}`.toLowerCase().includes(q)));
+      $('collections-list').innerHTML = cList.length
+        ? cList.map(c => {
+            const href = safeUrl(c.url), stars = Number(c.rating || 0) > 0 ? '★'.repeat(Math.min(5, Number(c.rating))) : '';
+            return `<div class="list-row"><div class="row-main"><strong>[${escapeHtml(COL_CAT_LABEL[c.category] || c.category)}] ${escapeHtml(c.title)} ${stars ? `<span style="color:var(--yellow);">${stars}</span>` : ''}</strong><span class="card-sub">${escapeHtml(c.brand_or_platform || '')} ${c.price !== '' && c.price !== undefined ? `／ ¥${Number(c.price).toLocaleString()}` : ''} ${c.tags ? '／ ' + escapeHtml(c.tags) : ''} ${c.memo ? '／ ' + escapeHtml(c.memo) : ''}</span></div><div class="row-side"><span class="chip">${escapeHtml(COL_STATUS_LABEL[c.status] || c.status)}</span>${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}<button class="btn xs ghost" data-col-edit="${escapeHtml(c.id)}">編集</button><button class="btn xs danger" data-col-del="${escapeHtml(c.id)}">削除</button></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">該当するコレクションはありません</div>';
+    }
+
+    function renderChat() {
+      const box = $('chat-scroll');
+      if (!state.chatMessages.length) {
+        box.innerHTML = `<div class="msg-bubble ai">${escapeHtml(state.settings.partnerName || 'パートナー')}だよ！\n「簿記30分やった」「今日から休薬入った」「スプラ3をコレクション追加」みたいに話しかけると、裏で記録してホームにも反映するね。</div>`;
+        return;
+      }
+      box.innerHTML = state.chatMessages.map(m => {
+        const cls = m.role === 'user' ? 'user' : (m.role === 'error' ? 'error' : 'ai');
+        const actionsHtml = (m.actions && m.actions.length)
+          ? `<div class="action-cards">${m.actions.map(a => `<div class="action-chip-card ${a.status === 'undone' ? 'undone' : ''}"><span>${a.status === 'undone' ? '↺ 取消済：' : '✓ '}${escapeHtml(a.summary)}</span>${a.status === 'undone' ? '' : `<div class="action-chip-actions"><button class="btn sm ghost" data-jump-tab="${escapeHtml(a.target_tab || 'home')}" data-jump-type="${escapeHtml(a.action_type || '')}">確認する</button><button class="btn sm ghost" data-undo-action="${escapeHtml(a.action_id)}">元に戻す</button></div>`}</div>`).join('')}</div>`
+          : '';
+        return `<div class="msg-bubble ${cls}">${escapeHtml(m.text)}${actionsHtml}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSyncModal() {
+      const ss = state.boki.syncState || {};
+      $('sync-meta-text').textContent = `Notion最終: ${ss.NOTION_LAST_SYNC || '未取得'}（エラー: ${ss.LAST_NOTION_ERROR || 'なし'}） ／ Docs最終: ${ss.DOC_LAST_SYNC || '未取得'}（エラー: ${ss.LAST_DOC_ERROR || 'なし'}）`;
+      $('sync-logs-list').innerHTML = state.syncLogs.length
+        ? state.syncLogs.map(l => `<div class="list-row"><div class="row-main"><strong>[${escapeHtml(l.service)}] ${escapeHtml(l.summary)}</strong><div class="card-sub">${escapeHtml(String(l.created_at || '').replace('T', ' ').slice(0, 16))} ${l.error_detail ? '／ ' + escapeHtml(l.error_detail) : ''}</div></div><div class="row-side"><span class="chip ${l.status === 'error' ? 'warn' : (l.status === 'resolved' ? 'ok' : '')}">${escapeHtml(l.status)}</span>${l.status === 'error' ? `<button class="btn sm ghost" data-clear-sync="${escapeHtml(l.id)}">解決</button>` : ''}</div></div>`).join('')
+        : '<div class="empty-msg">同期ログはありません</div>';
+    }
+
+    function renderAll() { applyTheme(state.settings.theme); renderSyncBadge(); renderPartner(); renderHome(); renderStudy(); renderSchedule(); renderLife(); renderHobby(); renderChat(); }
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn, .bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.section-view').forEach(s => s.classList.toggle('active', s.id === 'view-' + tab));
+      $('main-pane').scrollTop = 0; renderPartner();
+    }
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+    function setDrawer(open) { $('partner-pane').classList.toggle('drawer-open', open); $('drawer-backdrop').classList.toggle('open', open); }
+    function jumpAndHighlight(tab, actionType) {
+      setDrawer(false); switchTab(tab);
+      const map = { add_boki_log: 'card-boki-today', save_boki_question: 'card-weakpoints', log_health: 'card-health-today', log_period: 'card-period-calendar', add_reminder: 'card-reminders', delete_reminder: 'card-reminders', add_money_item: 'card-money', extract_stream: 'card-streams-manage', add_collection: 'card-collections', add_manual: 'card-manuals' };
+      const el = $(map[actionType] || 'card-hero');
+      if (el) setTimeout(() => { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash-highlight'); void el.offsetWidth; el.classList.add('flash-highlight'); setTimeout(() => el.classList.remove('flash-highlight'), 2000); }, 80);
+    }
+
+    async function bootstrap(silent = false) {
+      if (!hasConnConfig()) { state.connected = false; renderAll(); return; }
+      try {
+        const res = await apiCall('bootstrap');
+        if (!res.ok) throw new Error(res.error || 'bootstrap失敗');
+        state.connected = true; state.today = res.today || state.today;
+        const rs = res.settings || {}, lp = loadLocalJson('mydays_period_prefs', {});
+        const asBool = (v, fb) => (v !== undefined && v !== '') ? (String(v).toLowerCase() !== 'false' && v !== false) : fb;
+        state.settings = {
+          ...state.settings, ...rs,
+          showPeriodOnHome: asBool(rs.showPeriodOnHome, lp.showPeriodOnHome !== undefined ? Boolean(lp.showPeriodOnHome) : state.settings.showPeriodOnHome),
+          periodCycleDays: rs.periodCycleDays ? Number(rs.periodCycleDays) : Number(lp.periodCycleDays || 28),
+          periodDurationDays: rs.periodDurationDays ? Number(rs.periodDurationDays) : Number(lp.periodDurationDays || 5),
+          pillEnabled: asBool(rs.pillEnabled, Boolean(lp.pillEnabled)),
+          pillActiveDays: rs.pillActiveDays ? Number(rs.pillActiveDays) : Number(lp.pillActiveDays || 21),
+          pillBreakDays: rs.pillBreakDays !== undefined && rs.pillBreakDays !== '' ? Number(rs.pillBreakDays) : Number(lp.pillBreakDays !== undefined ? lp.pillBreakDays : 7)
+        };
+        state.partner = res.partner || state.partner;
+        state.boki = res.boki || state.boki;
+        state.healthToday = res.healthToday || [];
+        state.healthHistory = res.healthHistory || [];
+        state.periodLogs = res.periodLogs || [];
+        state.periodSummary = res.periodSummary || null;
+        state.medications = res.medications || [];
+        state.reminders = res.reminders || [];
+        state.weakPoints = res.weakPoints || [];
+        state.moneyItems = res.moneyItems || [];
+        state.streams = res.streams || [];
+        state.collections = res.collections || [];
+        state.manuals = res.manuals || [];
+        state.syncLogs = res.syncLogs || [];
+        state.errorCount = Number(res.errorCount || 0);
+        state.pushCount = Number(res.pushCount || 0);
+        state.weather = res.weather || null;
+        state.calendarEvents = res.calendarEvents || [];
+        renderAll();
+        if (!silent) toast('最新データを同期しました');
+      } catch (err) { state.connected = false; toast('同期エラー: ' + err.message, true); renderSyncBadge(); }
+    }
+
+    async function runExternalSync(btn) {
+      if (!hasConnConfig()) return toast('先に ⚙ 接続設定を登録してください', true);
+      if (btn && btn.disabled) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiCall('sync_boki_external');
+        if (!res.ok) throw new Error(res.error || '同期エラー');
+        const n = res.notion || {}, d = res.doc || {};
+        const hasErr = Boolean(n.error || d.error);
+        toast(`Notion:${n.synced || 0}件 / Docs:${d.synced || 0}件 同期` + (hasErr ? '（一部エラーあり）' : ''), hasErr);
+        await bootstrap(true);
+        renderSyncModal();
+      } catch (err) { toast('同期エラー: ' + err.message, true); }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    async function sendChat(text) {
+      const msg = text.trim();
+      if (!msg || $('chat-send-btn').disabled) return;
+      if (!hasConnConfig()) { toast('先に ⚙ 設定を登録してください', true); openModal('modal-settings'); return; }
+      state.chatMessages.push({ role: 'user', text: msg }); renderChat();
+      $('chat-input').value = ''; $('chat-send-btn').disabled = true; $('partner-speech').textContent = 'うーん、確認してるよ…';
+      try {
+        const res = await apiCall('chat', { message: msg });
+        if (!res.ok) throw new Error(res.error || '送信エラー');
+        state.chatMessages.push({ role: 'ai', text: res.reply || '了解だよ！', actions: res.actions || [] }); saveChatHistory();
+        if (res.partner) state.partner = res.partner;
+        $('partner-speech').textContent = (res.reply || '').slice(0, 72) + ((res.reply || '').length > 72 ? '…' : '');
+        renderChat(); renderPartner();
+        if (res.actions && res.actions.length) { toast(`${res.actions.length}件をウィジェットへ反映しました`); await bootstrap(true); }
+      } catch (err) {
+        state.chatMessages.push({ role: 'error', text: 'エラー: ' + err.message }); saveChatHistory();
+        $('partner-speech').textContent = 'うまく送れなかったみたい…少し待つか設定を見てみてね。'; renderChat();
+      } finally { $('chat-send-btn').disabled = false; }
+    }
+
+    async function undoAction(actionId) {
+      try {
+        const res = await apiCall('undo', { action_id: actionId });
+        if (!res.ok) throw new Error(res.error || '取消エラー');
+        state.chatMessages.forEach(m => (m.actions || []).forEach(a => { if (a.action_id === actionId) a.status = 'undone'; }));
+        saveChatHistory(); if (res.partner) state.partner = res.partner;
+        toast('元に戻しました'); await bootstrap(true);
+      } catch (err) { toast('元に戻せませんでした: ' + err.message, true); }
+    }
+
+    function updateTimerUI() {
+      const showSec = $('timer-mode').value === 'pomo' ? Math.max(0, 25 * 60 - timerSeconds) : timerSeconds;
+      $('timer-display').textContent = `${String(Math.floor(showSec / 60)).padStart(2, '0')}:${String(showSec % 60).padStart(2, '0')}`;
+      $('btn-timer-toggle').textContent = timerRunning ? '⏸ 一時停止' : '▶ 開始';
+    }
+    function toggleTimer() {
+      if (timerRunning) { clearInterval(timerId); timerRunning = false; }
+      else { timerRunning = true; timerId = setInterval(() => { timerSeconds++; if ($('timer-mode').value === 'pomo' && timerSeconds >= 25 * 60) { clearInterval(timerId); timerRunning = false; toast('ポモドーロ25分おつかれさま！'); } updateTimerUI(); }, 1000); }
+      updateTimerUI();
+    }
+    async function saveTimerLog() {
+      const btn = $('btn-timer-save'); if (btn.disabled) return;
+      const minutes = Math.max(1, Math.round(timerSeconds / 60)), title = $('timer-title').value.trim() || 'タイマー学習';
+      if (timerSeconds < 10 && !confirm('1分未満ですが1分として記録しますか？')) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('add_boki_log', { title, minutes, subject: '商業簿記・会計学', date: state.today });
+        if (!res.ok) throw new Error(res.error || '記録エラー');
+        clearInterval(timerId); timerRunning = false; timerSeconds = 0; $('timer-title').value = ''; updateTimerUI();
+        toast(`${title}（${minutes}分）を記録しました`); await bootstrap(true);
+      } catch (err) { toast('記録エラー: ' + err.message, true); } finally { btn.disabled = false; }
+    }
+
+    function runSearch() {
+      const q = ($('search-input').value || '').trim().toLowerCase();
+      if (!q) { $('search-results').innerHTML = '<div class="empty-msg">キーワードを入力してください</div>'; return; }
+      const hits = [];
+      state.boki.recentLogs.forEach(l => { if (`${l.title} ${l.subject} ${l.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '簿記', title: l.title, sub: `${String(l.date).slice(0, 10)} / ${l.minutes}分` }); });
+      state.boki.units.forEach(u => { if (`${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '単元', title: `${u.book_name} ${u.chapter} ${u.title}`, sub: u.memo || '' }); });
+      state.weakPoints.forEach(w => { if (`${w.question} ${w.answer_summary}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '苦手', title: w.question, sub: w.answer_summary }); });
+      state.reminders.forEach(r => { if (String(r.title).toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'リマインダー', title: r.title, sub: String(r.due_at || '').slice(0, 16) }); });
+      state.calendarEvents.forEach(ev => { if (`${ev.title} ${ev.location}`.toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'カレンダー', title: ev.title, sub: String(ev.start || '').slice(0, 16) }); });
+      state.periodLogs.forEach(p => { if (`${p.date} ${PILL_LABEL[p.pill_status] || ''} ${STATUS_LABEL[p.status] || ''} ${p.symptoms} ${p.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: '周期・ピル', title: `${p.date} ${PILL_LABEL[p.pill_status] || STATUS_LABEL[p.status] || 'メモ'}`, sub: `${p.symptoms} ${p.memo}`.trim() }); });
+      state.moneyItems.forEach(m => { if (`${m.title} ${m.category} ${m.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: 'お金', title: m.title, sub: `¥${Number(m.amount || 0).toLocaleString()}` }); });
+      state.manuals.forEach(mn => { if (`${mn.title} ${mn.model_no} ${mn.category} ${mn.tags} ${mn.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: '取説', title: mn.title, sub: mn.model_no || mn.category || '' }); });
+      state.streams.forEach(s => { if (`${s.title} ${s.channel_name}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: '配信', title: s.title, sub: s.channel_name || '' }); });
+      state.collections.forEach(c => { if (`${c.title} ${c.brand_or_platform} ${c.tags} ${c.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: COL_CAT_LABEL[c.category] || 'コレクション', title: c.title, sub: c.brand_or_platform || '' }); });
+      $('search-results').innerHTML = hits.length
+        ? hits.slice(0, 30).map(h => `<div class="list-row" style="cursor:pointer;" data-search-tab="${h.tab}"><div class="row-main"><strong>${escapeHtml(h.title)}</strong><span class="card-sub">${escapeHtml(h.sub)}</span></div><span class="chip">${escapeHtml(h.tag)}</span></div>`).join('')
+        : '<div class="empty-msg">一致する項目はありません</div>';
+    }
+
+    function openMedModal(m = null) {
+      $('modal-med-title').textContent = m ? '💊 お薬を編集' : '💊 お薬を追加';
+      $('med-id').value = m ? m.id : ''; $('med-name').value = m ? m.name : '';
+      $('med-stock').value = m ? m.stock_count : 10; $('med-unit').value = m ? (m.unit || '錠') : '錠';
+      $('med-threshold').value = m ? (m.alert_threshold || 3) : 3;
+      $('med-is-prn').checked = m ? (m.is_prn === true || String(m.is_prn).toLowerCase() === 'true') : false;
+      $('med-memo').value = m ? (m.memo || '') : '';
+      openModal('modal-med');
+    }
+    function openMoneyModal(i = null) {
+      $('modal-money-title').textContent = i ? '💰 項目を編集' : '💰 お金・欲しいものを追加';
+      $('money-id').value = i ? i.id : ''; $('money-type').value = i ? i.type : 'wishlist';
+      $('money-category').value = i ? (i.category || '') : ''; $('money-title').value = i ? i.title : '';
+      $('money-amount').value = i ? Number(i.amount || 0) : 0; $('money-cycle').value = i ? (i.cycle || 'once') : 'once';
+      $('money-next-date').value = i && i.next_date ? String(i.next_date).slice(0, 10) : '';
+      $('money-url').value = i ? (i.url || '') : ''; $('money-memo').value = i ? (i.memo || '') : '';
+      openModal('modal-money');
+    }
+    function openColModal(c = null) {
+      $('modal-col-title').textContent = c ? '🧩 コレクションを編集' : '🧩 コレクションを追加';
+      $('col-id').value = c ? c.id : ''; $('col-category').value = c ? c.category : (state.colCatFilter === 'all' ? 'book' : state.colCatFilter);
+      $('col-status').value = c ? (c.status || 'want') : 'want'; $('col-title').value = c ? c.title : '';
+      $('col-brand').value = c ? (c.brand_or_platform || '') : ''; $('col-rating').value = c ? Number(c.rating || 0) : 0;
+      $('col-price').value = c && c.price !== '' && c.price !== undefined ? c.price : '';
+      $('col-tags').value = c ? (c.tags || '') : ''; $('col-url').value = c ? (c.url || '') : ''; $('col-memo').value = c ? (c.memo || '') : '';
+      openModal('modal-collection');
+    }
+    function openManualModal(mn = null) {
+      $('modal-manual-title').textContent = mn ? '📄 取説・保証を編集' : '📄 取扱説明書・保証を追加';
+      $('manual-id').value = mn ? mn.id : ''; $('manual-title').value = mn ? mn.title : '';
+      $('manual-category').value = mn ? (mn.category || '') : 'PC・周辺機器'; $('manual-model').value = mn ? (mn.model_no || '') : '';
+      $('manual-tags').value = mn ? (mn.tags || '') : '';
+      $('manual-purchase').value = mn && mn.purchase_date ? String(mn.purchase_date).slice(0, 10) : '';
+      $('manual-warranty').value = mn && mn.warranty_until ? String(mn.warranty_until).slice(0, 10) : '';
+      $('manual-url').value = mn ? (mn.drive_url || '') : ''; $('manual-memo').value = mn ? (mn.memo || '') : '';
+      openModal('modal-manual');
+    }
+
+    document.addEventListener('click', async (e) => {
+      const t = e.target;
+      if (t.closest('[data-tab]')) { switchTab(t.closest('[data-tab]').dataset.tab); return; }
+      if (t.closest('[data-goto-tab]')) { switchTab(t.closest('[data-goto-tab]').dataset.gotoTab); return; }
+      if (t.closest('[data-close-modal]')) { closeModal(t.closest('[data-close-modal]').dataset.closeModal); return; }
+      if (t.classList.contains('modal-overlay')) { t.classList.remove('open'); return; }
+
+      if (t.closest('[data-p-date]')) { state.selectedPeriodDate = t.closest('[data-p-date]').dataset.pDate; renderPeriodCalendar(); return; }
+      if (t.closest('[data-p-jump]')) { const d = t.closest('[data-p-jump]').dataset.pJump; state.selectedPeriodDate = d; state.periodViewMonth = d.slice(0, 7); renderPeriodCalendar(); $('p-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+      if (t.closest('[data-p-pill]')) { pForm.pill_status = t.closest('[data-p-pill]').dataset.pPill; syncPeriodFormState(); return; }
+      if (t.closest('[data-p-status]')) { pForm.status = t.closest('[data-p-status]').dataset.pStatus; syncPeriodFormState(); return; }
+      if (t.closest('[data-p-flow]')) { pForm.flow = t.closest('[data-p-flow]').dataset.pFlow; syncPeriodFormState(); return; }
+      if (t.closest('[data-p-pain]')) { pForm.pain = Number(t.closest('[data-p-pain]').dataset.pPain); syncPeriodFormState(); return; }
+      if (t.closest('[data-p-sym]')) { const s = t.closest('[data-p-sym]').dataset.pSym; pForm.symptoms.has(s) ? pForm.symptoms.delete(s) : pForm.symptoms.add(s); syncPeriodFormState(); return; }
+
+      if (t.closest('[data-col-cat]')) {
+        state.colCatFilter = t.closest('[data-col-cat]').dataset.colCat;
+        document.querySelectorAll('#col-cat-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.colCat === state.colCatFilter));
+        renderHobby(); return;
+      }
+
+      const healthBtn = t.closest('[data-health]');
+      if (healthBtn && !healthBtn.disabled) {
+        healthBtn.disabled = true;
+        const [type, rv] = healthBtn.dataset.health.split(':');
+        const value = rv === 'now' ? new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }) : rv;
+        try { const r = await apiCall('log_health', { type, value }); if (!r.ok) throw new Error(r.error); toast(r.summary || '記録しました'); await bootstrap(true); }
+        catch (err) { toast('記録エラー: ' + err.message, true); } finally { healthBtn.disabled = false; }
+        return;
+      }
+
+      const remBtn = t.closest('[data-toggle-reminder]');
+      if (remBtn && !remBtn.disabled) { remBtn.disabled = true; try { const r = await apiCall('toggle_reminder', { id: remBtn.dataset.toggleReminder, done: true }); if (!r.ok) throw new Error(r.error); toast('完了！+10 EXP'); await bootstrap(true); } catch (err) { toast(err.message, true); remBtn.disabled = false; } return; }
+      const delRem = t.closest('[data-delete-reminder]');
+      if (delRem && !delRem.disabled && confirm('このリマインダーを削除しますか？')) { delRem.disabled = true; try { await apiCall('delete_reminder', { id: delRem.dataset.deleteReminder }); toast('削除しました'); await bootstrap(true); } catch (err) { toast(err.message, true); delRem.disabled = false; } return; }
+
+      const medAdj = t.closest('[data-med-adj]');
+      if (medAdj && !medAdj.disabled) { medAdj.disabled = true; try { const r = await apiCall('adjust_medication_stock', { id: medAdj.dataset.medAdj, delta: Number(medAdj.dataset.delta) }); if (!r.ok) throw new Error(r.error); toast('在庫を更新しました'); await bootstrap(true); } catch (err) { toast(err.message, true); } finally { medAdj.disabled = false; } return; }
+      if (t.closest('[data-med-edit]')) { const m = state.medications.find(x => x.id === t.closest('[data-med-edit]').dataset.medEdit); if (m) openMedModal(m); return; }
+      if (t.closest('[data-med-del]') && confirm('このお薬を削除しますか？')) { await apiCall('delete_medication', { id: t.closest('[data-med-del]').dataset.medDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      const mnTog = t.closest('[data-money-toggle]');
+      if (mnTog) { await apiCall('upsert_money_item', { id: mnTog.dataset.moneyToggle, status: mnTog.dataset.moneyNext }); toast('更新しました'); await bootstrap(true); return; }
+      if (t.closest('[data-money-edit]')) { const i = state.moneyItems.find(x => x.id === t.closest('[data-money-edit]').dataset.moneyEdit); if (i) openMoneyModal(i); return; }
+      if (t.closest('[data-money-del]') && confirm('この項目を削除しますか？')) { await apiCall('delete_money_item', { id: t.closest('[data-money-del]').dataset.moneyDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      const wpTog = t.closest('[data-wp-toggle]');
+      if (wpTog) { await apiCall('update_weakpoint', { id: wpTog.dataset.wpToggle, review_status: wpTog.dataset.wpNext }); toast('復習ステータスを更新しました'); await bootstrap(true); return; }
+      const wpSn = t.closest('[data-wp-snooze]');
+      if (wpSn) { await apiCall('update_weakpoint', { id: wpSn.dataset.wpSnooze, review_days_add: 7, review_status: 'open' }); toast('復習日を+7日にしました'); await bootstrap(true); return; }
+      if (t.closest('[data-wp-del]') && confirm('この苦手項目を削除しますか？')) { await apiCall('delete_weakpoint', { id: t.closest('[data-wp-del]').dataset.wpDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      const stTog = t.closest('[data-stream-toggle]');
+      if (stTog) { await apiCall('update_stream', { id: stTog.dataset.streamToggle, status: stTog.dataset.streamNext }); toast('更新しました'); await bootstrap(true); return; }
+      if (t.closest('[data-stream-del]') && confirm('この配信項目を削除しますか？')) { await apiCall('delete_stream', { id: t.closest('[data-stream-del]').dataset.streamDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      if (t.closest('[data-col-edit]')) { const c = state.collections.find(x => x.id === t.closest('[data-col-edit]').dataset.colEdit); if (c) openColModal(c); return; }
+      if (t.closest('[data-col-del]') && confirm('このコレクションを削除しますか？')) { await apiCall('delete_collection', { id: t.closest('[data-col-del]').dataset.colDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      if (t.closest('[data-manual-edit]')) { const mn = state.manuals.find(x => x.id === t.closest('[data-manual-edit]').dataset.manualEdit); if (mn) openManualModal(mn); return; }
+      if (t.closest('[data-manual-del]') && confirm('この取扱説明書を削除しますか？')) { await apiCall('delete_manual', { id: t.closest('[data-manual-del]').dataset.manualDel }); toast('削除しました'); await bootstrap(true); return; }
+
+      const undoBtn = t.closest('[data-undo-action]');
+      if (undoBtn && !undoBtn.disabled) { undoBtn.disabled = true; try { await undoAction(undoBtn.dataset.undoAction); } finally { undoBtn.disabled = false; } return; }
+      if (t.closest('[data-jump-tab]')) { const j = t.closest('[data-jump-tab]'); jumpAndHighlight(j.dataset.jumpTab, j.dataset.jumpType); return; }
+      if (t.closest('[data-prompt]')) { sendChat(t.closest('[data-prompt]').dataset.prompt); return; }
+      if (t.closest('[data-clear-sync]')) {
+        await apiCall('clear_sync_error', { id: t.closest('[data-clear-sync]').dataset.clearSync });
+        const lr = await apiCall('get_sync_logs');
+        if (lr.ok) { state.syncLogs = lr.syncLogs || []; state.errorCount = Number(lr.errorCount || 0); renderSyncBadge(); renderSyncModal(); }
+        return;
+      }
+      if (t.closest('[data-search-tab]')) { closeModal('modal-search'); switchTab(t.closest('[data-search-tab]').dataset.searchTab); }
+    });
+
+    // ボタン＆フォームイベント
+    $('btn-add-med').addEventListener('click', () => openMedModal(null));
+    $('btn-add-money').addEventListener('click', () => openMoneyModal(null));
+    $('btn-add-collection').addEventListener('click', () => openColModal(null));
+    $('btn-add-manual').addEventListener('click', () => openManualModal(null));
+    $('btn-toggle-stream-filter').addEventListener('click', () => { state.streamUnwatchedOnly = !state.streamUnwatchedOnly; renderHobby(); });
+    $('btn-sync-external').addEventListener('click', () => runExternalSync($('btn-sync-external')));
+    $('btn-sync-from-modal').addEventListener('click', () => runExternalSync($('btn-sync-from-modal')));
+    $('col-filter').addEventListener('input', renderHobby);
+
+    $('form-med').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await apiCall('upsert_medication', { id: $('med-id').value, name: $('med-name').value.trim(), stock_count: Number($('med-stock').value || 0), unit: $('med-unit').value.trim() || '錠', alert_threshold: Number($('med-threshold').value || 0), is_prn: $('med-is-prn').checked, memo: $('med-memo').value.trim() });
+      if (!r.ok) return toast(r.error, true);
+      closeModal('modal-med'); toast('お薬を保存しました'); await bootstrap(true);
+    });
+    $('form-money').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await apiCall('upsert_money_item', { id: $('money-id').value, type: $('money-type').value, category: $('money-category').value.trim(), title: $('money-title').value.trim(), amount: Number($('money-amount').value || 0), cycle: $('money-cycle').value, next_date: $('money-next-date').value, url: $('money-url').value.trim(), memo: $('money-memo').value.trim() });
+      if (!r.ok) return toast(r.error, true);
+      closeModal('modal-money'); toast('お金項目を保存しました'); await bootstrap(true);
+    });
+    $('form-collection').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await apiCall('upsert_collection', { id: $('col-id').value, category: $('col-category').value, status: $('col-status').value, title: $('col-title').value.trim(), brand_or_platform: $('col-brand').value.trim(), rating: Number($('col-rating').value || 0), price: $('col-price').value === '' ? '' : Number($('col-price').value), tags: $('col-tags').value.trim(), url: $('col-url').value.trim(), memo: $('col-memo').value.trim() });
+      if (!r.ok) return toast(r.error, true);
+      closeModal('modal-collection'); toast('コレクションを保存しました'); await bootstrap(true);
+    });
+    $('form-manual').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await apiCall('upsert_manual', { id: $('manual-id').value, title: $('manual-title').value.trim(), category: $('manual-category').value.trim(), model_no: $('manual-model').value.trim(), tags: $('manual-tags').value.trim(), purchase_date: $('manual-purchase').value, warranty_until: $('manual-warranty').value, drive_url: $('manual-url').value.trim(), memo: $('manual-memo').value.trim() });
+      if (!r.ok) return toast(r.error, true);
+      closeModal('modal-manual'); toast('取扱説明書を保存しました'); await bootstrap(true);
+    });
+
+    $('btn-p-prev').addEventListener('click', () => { state.periodViewMonth = shiftMonth(state.periodViewMonth, -1); renderPeriodCalendar(); });
+    $('btn-p-next').addEventListener('click', () => { state.periodViewMonth = shiftMonth(state.periodViewMonth, 1); renderPeriodCalendar(); });
+    $('btn-p-today').addEventListener('click', () => { state.periodViewMonth = state.today.slice(0, 7); state.selectedPeriodDate = state.today; renderPeriodCalendar(); });
+
+    $('form-period').addEventListener('submit', async (e) => {
+      e.preventDefault(); const btn = $('btn-p-save'); if (btn.disabled) return;
+      if (!hasConnConfig()) return toast('先に ⚙ 設定を登録してください', true);
+      const extra = $('p-symptoms-extra').value.split(/[、,／/]/).map(s => s.trim()).filter(Boolean);
+      const symptoms = Array.from(new Set([...Array.from(pForm.symptoms), ...extra])).join(', ');
+      btn.disabled = true;
+      try {
+        const res = await apiCall('upsert_period', { date: state.selectedPeriodDate, pill_status: pForm.pill_status, status: pForm.status, flow: pForm.flow, pain: Number(pForm.pain || 0), symptoms, memo: $('p-memo').value.trim() });
+        if (!res.ok) throw new Error(res.error);
+        toast(`${state.selectedPeriodDate} の記録を保存しました`); await bootstrap(true);
+      } catch (err) { toast('保存エラー: ' + err.message, true); } finally { btn.disabled = false; }
+    });
+    $('btn-p-delete').addEventListener('click', async () => {
+      if (!confirm(`${state.selectedPeriodDate} の記録を削除しますか？`)) return;
+      const res = await apiCall('delete_period', { date: state.selectedPeriodDate });
+      if (!res.ok) return toast(res.error, true);
+      toast('記録を削除しました'); await bootstrap(true);
+    });
+
+    $('btn-toggle-theme').addEventListener('click', async () => { const n = state.settings.theme === 'night' ? 'day' : 'night'; applyTheme(n); if (hasConnConfig()) { try { await apiCall('save_settings', { theme: n }); } catch {} } });
+    $('btn-open-settings').addEventListener('click', openSettingsModal);
+    $('btn-banner-settings').addEventListener('click', openSettingsModal);
+    function openSettingsModal() {
+      $('set-api-url').value = localStorage.getItem('mydays_api_url') || '';
+      $('set-app-token').value = localStorage.getItem('mydays_app_token') || '';
+      $('set-device-label').value = localStorage.getItem('mydays_device_label') || detectDeviceLabel();
+      $('pref-quiet-start').value = state.settings.quietStart || '23:30';
+      $('pref-quiet-end').value = state.settings.quietEnd || '07:00';
+      $('pref-area-code').value = state.settings.weatherAreaCode || '016000';
+      $('pref-show-period-home').checked = Boolean(state.settings.showPeriodOnHome);
+      $('pref-period-cycle').value = String(state.settings.periodCycleDays || 28);
+      $('pref-period-duration').value = String(state.settings.periodDurationDays || 5);
+      $('pref-pill-enabled').checked = Boolean(state.settings.pillEnabled);
+      $('pref-pill-active').value = String(state.settings.pillActiveDays || 21);
+      $('pref-pill-break').value = String(state.settings.pillBreakDays !== undefined ? state.settings.pillBreakDays : 7);
+      $('push-status-text').textContent = isIosBrowserNotStandalone()
+        ? '⚠ 現在は通常Safariタブです。「ホーム画面に追加」から起動後にオンにしてください。'
+        : (localStorage.getItem('mydays_fcm_token') ? '✓ この端末は Web Push 登録済みです。' : '通知ボタンで権限を許可すると Web Push が届きます。');
+      openModal('modal-settings');
+    }
+
+    $('btn-open-partner-modal').addEventListener('click', openPartnerModal);
+    $('btn-open-partner-from-home').addEventListener('click', openPartnerModal);
+    function openPartnerModal() { $('partner-name-input').value = state.settings.partnerName || ''; $('user-call-input').value = state.settings.userCallName || ''; $('partner-theme-select').value = state.settings.theme || 'day'; openModal('modal-partner'); }
+
+    $('btn-open-sync').addEventListener('click', () => { renderSyncModal(); openModal('modal-sync'); });
+    $('btn-reload-synclogs').addEventListener('click', async () => { if (!hasConnConfig()) return; const r = await apiCall('get_sync_logs'); if (r.ok) { state.syncLogs = r.syncLogs || []; state.errorCount = Number(r.errorCount || 0); renderSyncBadge(); renderSyncModal(); } });
+    $('btn-open-search').addEventListener('click', () => { openModal('modal-search'); setTimeout(() => $('search-input').focus(), 50); });
+    $('search-input').addEventListener('input', runSearch);
+    $('unit-filter').addEventListener('input', renderUnits);
+    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openModal('modal-search'); setTimeout(() => $('search-input').focus(), 50); } });
+
+    $('partner-fab').addEventListener('click', () => setDrawer(true));
+    $('btn-close-drawer').addEventListener('click', () => setDrawer(false));
+    $('drawer-backdrop').addEventListener('click', () => setDrawer(false));
+    $('btn-refresh').addEventListener('click', () => bootstrap(false));
+    $('btn-fetch-yt').addEventListener('click', async () => {
+      const btn = $('btn-fetch-yt'); if (btn.disabled) return; btn.disabled = true;
+      try { const r = await apiCall('fetch_youtube_rss'); if (!r.ok) throw new Error(r.error); toast(`YouTube ${r.channels}ch から ${r.added}件 新規取得`); await bootstrap(true); }
+      catch (err) { toast('YouTube取得エラー: ' + err.message, true); } finally { btn.disabled = false; }
+    });
+    $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chat-input').value); });
+    $('btn-quick-boki-15').addEventListener('click', async () => { const b = $('btn-quick-boki-15'); if (b.disabled) return; b.disabled = true; try { const r = await apiCall('add_boki_log', { title: 'クイック学習', minutes: 15, subject: '商業簿記・会計学', date: state.today }); if (!r.ok) throw new Error(r.error); toast('＋15分を記録しました'); await bootstrap(true); } catch (err) { toast(err.message, true); } finally { b.disabled = false; } });
+    $('btn-quick-prn').addEventListener('click', async () => { const b = $('btn-quick-prn'); if (b.disabled) return; b.disabled = true; try { const r = await apiCall('log_health', { type: 'prn', value: '頓服薬' }); if (!r.ok) throw new Error(r.error); toast(r.summary || '頓服を記録しました'); await bootstrap(true); } catch (err) { toast(err.message, true); } finally { b.disabled = false; } });
+
+    $('timer-mode').addEventListener('change', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
+    $('btn-timer-toggle').addEventListener('click', toggleTimer);
+    $('btn-timer-reset').addEventListener('click', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
+    $('btn-timer-save').addEventListener('click', saveTimerLog);
+
+    $('form-boki-log').addEventListener('submit', async (e) => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const r = await apiCall('add_boki_log', { date: fd.get('date') || state.today, subject: fd.get('subject'), title: fd.get('title'), minutes: Number(fd.get('minutes') || 0), memo: fd.get('memo') || '', weak: fd.get('weak') === 'on' });
+      if (!r.ok) return toast(r.error, true);
+      e.target.reset(); $('boki-date').value = state.today; toast('簿記ログを保存しました'); await bootstrap(true);
+    });
+    $('form-reminder').addEventListener('submit', async (e) => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const r = await apiCall('add_reminder', { title: fd.get('title'), due_at: fd.get('due_at') });
+      if (!r.ok) return toast(r.error, true);
+      e.target.reset(); toast('リマインダーを登録しました'); await bootstrap(true);
+    });
+    $('form-connection').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = $('set-api-url').value.trim(), token = $('set-app-token').value.trim(), label = $('set-device-label').value.trim() || detectDeviceLabel();
+      if (!url || !token) return toast('URLとAPP_TOKENを入力してください', true);
+      localStorage.setItem('mydays_api_url', url); localStorage.setItem('mydays_app_token', token); localStorage.setItem('mydays_device_label', label);
+      await bootstrap(false); if (state.connected) closeModal('modal-settings');
+    });
+    $('btn-clear-conn').addEventListener('click', () => { localStorage.removeItem('mydays_api_url'); localStorage.removeItem('mydays_app_token'); state.connected = false; renderSyncBadge(); toast('接続情報をクリアしました'); });
+
+    $('btn-enable-push').addEventListener('click', async () => {
+      const b = $('btn-enable-push'); if (b.disabled) return; b.disabled = true;
+      try { const r = await enableWebPush(localStorage.getItem('mydays_device_label') || detectDeviceLabel()); if (!r.ok) throw new Error(r.error); $('push-status-text').textContent = '✓ 登録完了！'; toast('Web Push をオンにしました'); await bootstrap(true); }
+      catch (err) { toast('通知登録エラー: ' + err.message, true); } finally { b.disabled = false; }
+    });
+    $('btn-test-push').addEventListener('click', async () => {
+      try { const r = await apiCall('test_push', { title: `${state.settings.partnerName || 'My Days'} テスト通知`, body: 'Web Push 接続バッチリ！' }); toast(`送信完了: 成功${r.sent || 0} / 失敗${r.failed || 0} / 対象${r.total || 0}`); }
+      catch (err) { toast('送信エラー: ' + err.message, true); }
+    });
+    $('btn-disable-push').addEventListener('click', async () => {
+      const t = localStorage.getItem('mydays_fcm_token'); if (!t) return toast('登録済みトークンなし');
+      await apiCall('unregister_push', { fcm_token: t }); localStorage.removeItem('mydays_fcm_token'); $('push-status-text').textContent = 'オフにしました'; toast('通知をオフにしました'); await bootstrap(true);
+    });
+
+    $('form-app-prefs').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const patch = {
+        quietStart: $('pref-quiet-start').value, quietEnd: $('pref-quiet-end').value, weatherAreaCode: $('pref-area-code').value.trim() || '016000',
+        showPeriodOnHome: $('pref-show-period-home').checked, periodCycleDays: Math.max(20, Math.min(45, Number($('pref-period-cycle').value || 28))),
+        periodDurationDays: Math.max(2, Math.min(10, Number($('pref-period-duration').value || 5))),
+        pillEnabled: $('pref-pill-enabled').checked, pillActiveDays: Math.max(14, Math.min(84, Number($('pref-pill-active').value || 21))),
+        pillBreakDays: Math.max(0, Math.min(14, Number($('pref-pill-break').value || 7)))
+      };
+      state.settings = { ...state.settings, ...patch }; saveLocalPeriodPrefs(); renderHome(); renderPeriodCalendar();
+      const r = await apiCall('save_settings', { quietStart: patch.quietStart, quietEnd: patch.quietEnd, weatherAreaCode: patch.weatherAreaCode, showPeriodOnHome: String(patch.showPeriodOnHome), periodCycleDays: String(patch.periodCycleDays), periodDurationDays: String(patch.periodDurationDays), pillEnabled: String(patch.pillEnabled), pillActiveDays: String(patch.pillActiveDays), pillBreakDays: String(patch.pillBreakDays) });
+      toast(r.ok ? '設定を保存しました' : ('保存エラー: ' + r.error), !r.ok);
+    });
+
+    $('form-partner').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const patch = { partnerName: $('partner-name-input').value.trim() || 'パートナー', userCallName: $('user-call-input').value.trim() || 'あなた', theme: $('partner-theme-select').value };
+      state.settings = { ...state.settings, ...patch }; applyTheme(patch.theme); renderPartner();
+      if (hasConnConfig()) { await apiCall('save_settings', patch); toast('パートナー設定を保存しました'); }
+      closeModal('modal-partner');
+    });
+    $('avatar-upload').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) return toast('2MB以下のPNGを選んでください', true);
+      const rd = new FileReader(); rd.onload = () => { try { localStorage.setItem('mydays_custom_avatar', String(rd.result)); state.customAvatar = String(rd.result); renderPartner(); toast('立ち絵を差し替えました'); } catch { toast('容量上限です', true); } }; rd.readAsDataURL(f);
+    });
+    $('btn-reset-avatar').addEventListener('click', () => { localStorage.removeItem('mydays_custom_avatar'); state.customAvatar = ''; renderPartner(); toast('SVGに戻しました'); });
+
+    renderAll(); updateTimerUI(); bootstrap(true);
+  </script>
+</body>
+</html>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
