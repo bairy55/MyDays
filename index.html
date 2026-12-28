@@ -1929,10 +1929,10 @@
       e.preventDefault();
       const patch = {
         quietStart: $('pref-quiet-start').value, quietEnd: $('pref-quiet-end').value, weatherAreaCode: $('pref-area-code').value.trim() || '016000',
-        showPeriodOnHome: $('pref-show-period-home').checked, periodCycleDays: Math.max(20, Math.min(45, Number($('pref-period-cycle').value || 28))),
-        periodDurationDays: Math.max(2, Math.min(10, Number($('pref-period-duration').value || 5))),
-        pillEnabled: $('pref-pill-enabled').checked, pillActiveDays: Math.max(14, Math.min(84, Number($('pref-pill-active').value || 21))),
-        pillBreakDays: Math.max(0, Math.min(14, Number($('pref-pill-break').value || 7)))
+        showPeriodOnHome: $('pref-show-period-home').checked, periodCycleDays: Math.max(20, Math.min(120, Number($('pref-period-cycle').value || 60))),
+        periodDurationDays: Math.max(2, Math.min(14, Number($('pref-period-duration').value || 10))),
+        pillEnabled: $('pref-pill-enabled').checked, pillActiveDays: Math.max(14, Math.min(120, Number($('pref-pill-active').value || 60))),
+        pillBreakDays: Math.max(0, Math.min(7, Number($('pref-pill-break').value || 4)))
       };
       state.settings = { ...state.settings, ...patch }; saveLocalPeriodPrefs(); renderHome(); renderPeriodCalendar();
       const r = await apiCall('save_settings', { quietStart: patch.quietStart, quietEnd: patch.quietEnd, weatherAreaCode: patch.weatherAreaCode, showPeriodOnHome: String(patch.showPeriodOnHome), periodCycleDays: String(patch.periodCycleDays), periodDurationDays: String(patch.periodDurationDays), pillEnabled: String(patch.pillEnabled), pillActiveDays: String(patch.pillActiveDays), pillBreakDays: String(patch.pillBreakDays) });
