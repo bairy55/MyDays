@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="day">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Days Space - 常駐AIエージェント v5</title>
+  <!-- 丸ゴシック Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================================
+       1. 2テーマ専用 デザイントークン（ドット手帳 昼 / ナイト）
+    ===================================================================== */
+    :root,
+    html[data-theme="day"] {
+      --bg-page: #f6efe0;
+      --bg-dot: #d7cab0;
+      --bg-surface: #fffcf5;
+      --bg-surface-alt: #f2ead8;
+      --bg-header: rgba(246, 239, 224, 0.94);
+      --border: #2b4c7e;
+      --border-soft: rgba(43, 76, 126, 0.24);
+      --shadow: 3px 3px 0px rgba(43, 76, 126, 0.14);
+      --shadow-sm: 2px 2px 0px rgba(43, 76, 126, 0.12);
+      --text-main: #23344d;
+      --text-muted: #5d6f89;
+      --accent-cobalt: #2b5ca8;
+      --accent-mustard: #f4c542;
+      --accent-coral: #ef8e7b;
+      --accent-mint: #46a07e;
+      --accent-lavender: #7968c4;
+      --chip-bg: #eef4ff;
+      --chip-text: #1f447e;
+      --warn-bg: #fff4d4;
+      --warn-text: #7d5700;
+      --danger-bg: #ffe7e3;
+      --danger-text: #a33829;
+      --ok-bg: #e2f5ec;
+      --ok-text: #1d6449;
+      --pulse-color: rgba(244, 197, 66, 0.85);
+      --outer-frame: #e5dcc8;
+    }
+
+    html[data-theme="night"] {
+      --bg-page: #1c1f2b;
+      --bg-dot: #353c52;
+      --bg-surface: #252938;
+      --bg-surface-alt: #2d3245;
+      --bg-header: rgba(28, 31, 43, 0.94);
+      --border: #526180;
+      --border-soft: rgba(127, 168, 236, 0.25);
+      --shadow: 3px 3px 0px rgba(0, 0, 0, 0.34);
+      --shadow-sm: 2px 2px 0px rgba(0, 0, 0, 0.28);
+      --text-main: #f3ebdc;
+      --text-muted: #aeb7cb;
+      --accent-cobalt: #7fa8ec;
+      --accent-mustard: #f5c85b;
+      --accent-coral: #ea9484;
+      --accent-mint: #6ac29e;
+      --accent-lavender: #a596e8;
+      --chip-bg: #2f3852;
+      --chip-text: #c9dbff;
+      --warn-bg: #3e3522;
+      --warn-text: #f7d377;
+      --danger-bg: #45292d;
+      --danger-text: #ffaba0;
+      --ok-bg: #223b34;
+      --ok-text: #8ce2be;
+      --pulse-color: rgba(245, 200, 91, 0.85);
+      --outer-frame: #13151e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", system-ui, sans-serif;
+      background-color: var(--outer-frame);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* ドット方眼ステージ */
+    .preview-stage {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: padding 0.25s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+      position: relative;
+      transition: max-width 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* 強制プレビューモード */
+    .preview-stage.preview-win11 .app-shell {
+      max-width: 100%;
+    }
+    .preview-stage.preview-ipad {
+      padding: 14px;
+    }
+    .preview-stage.preview-ipad .app-shell {
+      max-width: 860px;
+      min-height: calc(100dvh - 28px);
+      border-radius: 24px;
+      border: 2px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    .preview-stage.preview-iphone {
+      padding: 14px;
+    }
+    .preview-stage.preview-iphone .app-shell {
+      max-width: 400px;
+      min-height: calc(100dvh - 28px);
+      border-radius: 34px;
+      border: 3px solid var(--border);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+
+    /* ドット手帳カード共通 */
+    .nb-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .nb-card-soft {
+      background: var(--bg-surface-alt);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 12px;
+    }
+
+    /* ヘッダー */
+    .nb-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    /* ボタン */
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .nb-btn:hover { background: var(--bg-surface-alt); }
+    .nb-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px rgba(43, 76, 126, 0.12); }
+
+    .nb-btn-primary {
+      background: var(--accent-cobalt);
+      color: #fff;
+      border-color: var(--border);
+    }
+    html[data-theme="night"] .nb-btn-primary {
+      background: var(--accent-mustard);
+      color: #1c1f2b;
+    }
+    .nb-btn-primary:hover { filter: brightness(1.06); }
+
+    .nb-btn-coral {
+      background: var(--accent-coral);
+      color: #fff;
+      border-color: var(--border);
+    }
+    html[data-theme="night"] .nb-btn-coral {
+      color: #1c1f2b;
+    }
+
+    .nb-btn-mint {
+      background: var(--accent-mint);
+      color: #fff;
+      border-color: var(--border);
+    }
+    html[data-theme="night"] .nb-btn-mint {
+      color: #1c1f2b;
+    }
+
+    .nb-input, .nb-select, .nb-textarea {
+      width: 100%;
+      border: 2px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .nb-input:focus, .nb-select:focus, .nb-textarea:focus {
+      border-color: var(--accent-cobalt);
+    }
+
+    /* タブピル */
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .tab-btn:hover { background: var(--bg-surface-alt); color: var(--text-main); }
+    .tab-btn.active {
+      background: var(--accent-mustard);
+      color: #23344d;
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ワークスペースレイアウト（Windows 11 デフォルト） */
+    .workspace-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      padding: 16px;
+      align-items: start;
+    }
+    .main-column { min-width: 0; padding-bottom: 24px; }
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 14px;
+    }
+
+    /* 右AI常駐カラム */
+    .ai-drawer-backdrop {
+      display: contents;
+    }
+    .ai-panel {
+      position: sticky;
+      top: 72px;
+      max-height: calc(100dvh - 90px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .desktop-tabs { display: flex; }
+    .bottom-nav { display: none; }
+    .fab-partner { display: none; }
+    .drawer-close-btn { display: none; }
+
+    /* iPad レイアウト */
+    @media (max-width: 1023px) and (min-width: 768px) {
+      .workspace-grid { grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; padding: 12px; }
+      .widget-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    }
+    .preview-stage.preview-ipad .workspace-grid {
+      grid-template-columns: minmax(0, 1fr) 295px;
+      gap: 12px;
+      padding: 12px;
+    }
+    .preview-stage.preview-ipad .widget-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* iPhone レイアウト (ネイティブ & 強制プレビュー) */
+    @media (max-width: 767px) {
+      .workspace-grid { grid-template-columns: 1fr; padding: 12px 12px 92px; gap: 12px; }
+      .widget-grid { grid-template-columns: 1fr; gap: 12px; }
+      .desktop-tabs { display: none; }
+      .bottom-nav { display: flex; }
+      .fab-partner { display: flex; }
+      .drawer-close-btn { display: inline-flex; }
+      .ai-drawer-backdrop {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 18, 28, 0.55);
+        z-index: 60;
+        align-items: flex-end;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+      }
+      .ai-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+      .ai-panel {
+        position: relative;
+        top: 0;
+        width: 100%;
+        max-height: 86dvh;
+        border-radius: 24px 24px 0 0;
+        transform: translateY(100%);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .ai-drawer-backdrop.open .ai-panel { transform: translateY(0); }
+    }
+
+    .preview-stage.preview-iphone .workspace-grid {
+      grid-template-columns: 1fr;
+      padding: 10px 10px 84px;
+      gap: 10px;
+    }
+    .preview-stage.preview-iphone .widget-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .preview-stage.preview-iphone .desktop-tabs { display: none; }
+    .preview-stage.preview-iphone .bottom-nav {
+      display: flex;
+      position: sticky;
+      bottom: 0;
+      border-radius: 0 0 30px 30px;
+    }
+    .preview-stage.preview-iphone .fab-partner {
+      display: flex;
+      position: absolute;
+      bottom: 72px;
+      right: 12px;
+    }
+    .preview-stage.preview-iphone .drawer-close-btn { display: inline-flex; }
+    .preview-stage.preview-iphone .ai-drawer-backdrop {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 18, 28, 0.55);
+      z-index: 60;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .preview-stage.preview-iphone .ai-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .preview-stage.preview-iphone .ai-panel {
+      position: relative;
+      top: 0;
+      width: 100%;
+      max-height: 85%;
+      border-radius: 24px 24px 30px 30px;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .preview-stage.preview-iphone .ai-drawer-backdrop.open .ai-panel { transform: translateY(0); }
+
+    /* ボトムナビ */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 45;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid var(--border);
+      justify-content: space-around;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    /* スマホ右下 FAB */
+    .fab-partner {
+      position: fixed;
+      right: 14px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent-mustard);
+      border: 2.5px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 46;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* ウィジェット更新パルスアニメーション */
+    @keyframes widgetPulse {
+      0% { box-shadow: 0 0 0 0 var(--pulse-color), var(--shadow); border-color: var(--accent-mustard); transform: scale(1); }
+      35% { box-shadow: 0 0 0 9px rgba(244, 197, 66, 0.28), var(--shadow); border-color: var(--accent-coral); transform: scale(1.014); }
+      70% { box-shadow: 0 0 0 4px rgba(244, 197, 66, 0.14), var(--shadow); border-color: var(--accent-mustard); transform: scale(1.005); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 197, 66, 0), var(--shadow); border-color: var(--border); transform: scale(1); }
+    }
+    .widget-pulse {
+      animation: widgetPulse 1.8s ease-out;
+    }
+
+    /* アバター浮遊 */
+    @keyframes softBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .avatar-bob { animation: softBob 3.4s ease-in-out infinite; }
+
+    /* チャット反映チップ */
+    .reflect-chip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .reflect-chip.reverted {
+      background: var(--bg-surface-alt);
+      color: var(--text-muted);
+      border-color: var(--border-soft);
+      text-decoration: line-through;
+    }
+    .reflect-action-btn {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .reflect-action-btn:hover { background: var(--accent-mustard); color: #23344d; }
+    .reflect-action-btn:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 18, 28, 0.56);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* トースト */
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .nb-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: var(--text-main);
+      color: var(--bg-surface);
+      border: 2px solid var(--accent-mustard);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      animation: toastPop 0.2s ease;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* スクロールバー */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="previewStage" class="preview-stage">
+    <div id="appShell" class="app-shell">
+      <!-- ==================== グローバル上部バー ==================== -->
+      <header class="nb-header px-3 sm:px-4 py-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <!-- 左：アプリタイトル＆日付 -->
+          <div class="flex items-center gap-2">
+            <div class="px-2.5 py-1 rounded-xl border-2 font-extrabold text-xs tracking-wide"
+                 style="background: var(--accent-mustard); color: #23344d; border-color: var(--border); box-shadow: var(--shadow-sm);">
+              MY DAYS
+            </div>
+            <div class="leading-tight">
+              <div class="font-extrabold text-sm">Space v5</div>
+              <div class="text-[10px] font-bold" style="color: var(--text-muted);">12/28 (月)</div>
+            </div>
+          </div>
+
+          <!-- 中央：デスクトップ / iPad 用メインタブ -->
+          <nav id="desktopTabs" class="desktop-tabs items-center gap-1 overflow-x-auto"></nav>
+
+          <!-- 右：デバイス切替・検索・通知・同期・昼夜テーマ -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <!-- プレビュー幅切替 -->
+            <div class="hidden sm:flex items-center rounded-full p-0.5 border-2"
+                 style="background: var(--bg-surface-alt); border-color: var(--border);">
+              <button class="text-[10px] px-2 py-0.5 rounded-full font-bold transition" data-preview="auto">自動</button>
+              <button class="text-[10px] px-2 py-0.5 rounded-full font-bold transition" data-preview="win11">Win11</button>
+              <button class="text-[10px] px-2 py-0.5 rounded-full font-bold transition" data-preview="ipad">iPad</button>
+              <button class="text-[10px] px-2 py-0.5 rounded-full font-bold transition" data-preview="iphone">iPhone</button>
+            </div>
+
+            <button id="openSearchBtn" class="nb-btn text-xs py-1 px-2.5" title="横断検索 (Ctrl+K)">
+              🔍 <span class="hidden md:inline">検索</span>
+              <span class="hidden lg:inline text-[10px] opacity-65">(Ctrl+K)</span>
+            </button>
+            <button id="openNotifBtn" class="nb-btn text-xs py-1 px-2">🔔</button>
+            <button id="openSyncBtn" class="nb-btn text-xs py-1 px-2.5" id="syncStatusBtn"></button>
+            <button id="themeToggleBtn" class="nb-btn text-xs py-1 px-2.5">🌙 夜へ</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ==================== 2カラム・ワークスペース ==================== -->
+      <div class="workspace-grid">
+        <!-- 左：メインスペース -->
+        <main id="mainContent" class="main-column"></main>
+
+        <!-- 右：常駐AIパートナー＆チャット（スマホ時はボトムドロワー） -->
+        <div id="aiDrawerBackdrop" class="ai-drawer-backdrop">
+          <aside class="ai-panel nb-card">
+            <!-- パートナーカードヘッダー -->
+            <div class="px-3 py-2 border-b-2 flex items-center justify-between"
+                 style="border-color: var(--border); background: var(--bg-surface-alt);">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--accent-mint); border: 1.5px solid var(--border);"></span>
+                <span class="font-extrabold text-xs truncate" id="partnerHeaderName">ルミナ（Lv.4）</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="openPartnerEditBtn" class="nb-btn text-[11px] py-0.5 px-2">🎀</button>
+                <button id="closeDrawerBtn" class="drawer-close-btn nb-btn text-[11px] py-0.5 px-2">✕</button>
+              </div>
+            </div>
+
+            <!-- 立ち絵・EXP・セリフ -->
+            <div class="p-2.5 border-b-2 flex items-center gap-2.5" style="border-color: var(--border-soft);">
+              <div id="partnerPortrait" class="w-24 h-24 shrink-0 rounded-2xl border-2 overflow-hidden flex items-center justify-center avatar-bob"
+                   style="background: var(--bg-surface-alt); border-color: var(--border);"></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                  <span id="partnerModeBadge" class="px-2 py-0.5 rounded-full border"
+                        style="background: var(--chip-bg); color: var(--chip-text); border-color: var(--border-soft);">通常</span>
+                  <span id="partnerExpLabel" style="color: var(--text-muted);">420/600</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden border mb-2"
+                     style="background: var(--bg-surface-alt); border-color: var(--border);">
+                  <div id="partnerExpBar" class="h-full transition-all duration-500"
+                       style="width: 70%; background: var(--accent-coral);"></div>
+                </div>
+                <div id="partnerSpeech" class="text-[11px] leading-snug rounded-xl px-2.5 py-1.5 border"
+                     style="background: var(--bg-surface-alt); border-color: var(--border-soft);">
+                  マスター、おかえり！チャットから話しかけるだけで各カードに反映できるよ。
+                </div>
+              </div>
+            </div>
+
+            <!-- チャットモード切替 -->
+            <div class="px-2.5 py-1.5 border-b flex items-center gap-1 overflow-x-auto" style="border-color: var(--border-soft);" id="chatModeBar">
+              <button class="text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap" data-cmode="general">なんでも相談</button>
+              <button class="text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap" data-cmode="boki">簿記教えて君</button>
+              <button class="text-[10px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap" data-cmode="plan">計画・振り返り</button>
+            </div>
+
+            <!-- チャット履歴 -->
+            <div id="chatLog" class="flex-1 overflow-y-auto p-2.5 space-y-2.5 min-h-[160px]"></div>
+
+            <!-- ワンタップ実測テスト用チップ -->
+            <div class="px-2.5 pt-1.5 pb-1 border-t flex gap-1.5 overflow-x-auto" style="border-color: var(--border-soft);" id="quickTestChips"></div>
+
+            <!-- チャット入力 -->
+            <form id="chatForm" class="p-2.5 pt-1.5 flex gap-1.5 border-t-2" style="border-color: var(--border); background: var(--bg-surface-alt);">
+              <input id="chatInput" type="text" class="nb-input text-xs py-2" placeholder="例：頓服薬飲んだ、簿記45分やった、リップ欲しい3500円" autocomplete="off" />
+              <button type="submit" class="nb-btn nb-btn-primary text-xs px-3 py-2 shrink-0">送信</button>
+            </form>
+          </aside>
+        </div>
+      </div>
+
+      <!-- iPhone用 右下フローティング自キャラボタン -->
+      <button id="fabPartnerBtn" class="fab-partner" aria-label="AIパートナーを開く">
+        <div id="fabMiniPortrait" class="w-12 h-12 rounded-full overflow-hidden"></div>
+      </button>
+
+      <!-- iPhone用 下部ナビゲーション -->
+      <nav id="bottomNav" class="bottom-nav"></nav>
+    </div>
+  </div>
+
+  <!-- 汎用モーダルコンテナ -->
+  <div id="modalRoot" class="hidden"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. STATE & DEFAULT SAMPLE DATA (localStorage: myDaysSpace_v5)
+     *************************************************************************/
+    const STORAGE_KEY = 'myDaysSpace_v5';
+
+    const DEFAULT_STATE = {
+      theme: 'day', // 'day' | 'night'
+      previewMode: 'auto', // 'auto' | 'win11' | 'ipad' | 'iphone'
+      activeTab: 'home', // 'home' | 'study' | 'schedule' | 'life' | 'hobby'
+      hobbySubTab: 'books', // 'books' | 'games' | 'streams' | custom id
+      summaryPeriod: 'weekly', // 'weekly' | 'monthly'
+      streamFilter: 'all',
+      weakFilter: 'all',
+      chatMode: 'general', // 'general' | 'boki' | 'plan'
+      partner: {
+        name: 'ルミナ',
+        callName: 'マスター',
+        level: 4,
+        exp: 420,
+        nextExp: 600,
+        modeOverride: 'auto', // 'auto' | 'normal' | 'study' | 'relax' | 'game'
+        customImageDataUrl: null,
+        speech: 'マスター、おかえり！チャットに話しかけるだけで各ウィジェットに反映＆元に戻せるよ。'
+      },
+      notifications: {
+        iphone: true,
+        ipad: true,
+        win11: true,
+        quietStart: '23:30',
+        quietEnd: '07:00'
+      },
+      sync: {
+        status: 'warn', // 'warn' | 'ok'
+        errorCount: 1,
+        services: [
+          { name: 'Notion（簿記・研究DB）', status: 'warn', detail: '12/28 21:40 送信タイムアウト（再試行で復旧予定）' },
+          { name: 'Google Docs（進捗ノート）', status: 'ok', detail: '12/28 22:10 同期済み' },
+          { name: 'Google Sheets（ログ）', status: 'ok', detail: '12/28 22:15 同期済み' },
+          { name: 'Google カレンダー', status: 'ok', detail: '12/28 22:00 同期済み' }
+        ],
+        logs: [
+          { id: 'sl1', time: '22:15', text: 'アプリ初期化：サンプルデータを読み込みました', type: 'info' },
+          { id: 'sl2', time: '21:40', text: 'Notion連携：一時的な応答タイムアウト（要確認）', type: 'warn' }
+        ]
+      },
+      weather: {
+        city: '札幌（サンプル）',
+        condition: '晴れ時々くもり',
+        temp: -1,
+        high: 1,
+        low: -6,
+        precip: 20
+      },
+      sleepState: {
+        status: 'awake', // 'awake' | 'sleeping'
+        lastWakeTime: '07:15',
+        lastSleepStart: '00:10',
+        lastDurationMin: 425,
+        goalMin: 450
+      },
+      sleepLogs: [
+        { id: 'slg1', date: '12/28', wake: '07:15', sleep: '00:10', durationMin: 425 },
+        { id: 'slg2', date: '12/27', wake: '08:00', sleep: '00:30', durationMin: 450 },
+        { id: 'slg3', date: '12/26', wake: '07:30', sleep: '01:00', durationMin: 390 }
+      ],
+      todayHealth: {
+        level: 4,
+        label: '良好',
+        emoji: '🙂',
+        memo: '朝は冷えたけど頭はすっきり。',
+        updatedAt: '09:10'
+      },
+      healthLogs: [
+        { id: 'hl1', date: '12/28', level: 4, label: '良好', emoji: '🙂', memo: '朝は冷えたけど頭はすっきり。' },
+        { id: 'hl2', date: '12/27', level: 3, label: '普通', emoji: '😐', memo: '夕方に少し肩こり。' },
+        { id: 'hl3', date: '12/26', level: 5, label: '元気', emoji: '😄', memo: 'よく眠れて集中できた。' }
+      ],
+      medicines: [
+        { id: 'med_prn', name: '頓服薬（頭痛用）', stock: 12, maxStock: 20, threshold: 5, unit: '錠', isPrn: true },
+        { id: 'med_reg', name: '常用薬A', stock: 9, maxStock: 30, threshold: 7, unit: '錠', isPrn: false }
+      ],
+      prnLogs: [
+        { id: 'prn1', medId: 'med_prn', medName: '頓服薬（頭痛用）', qty: 1, time: '12/26 20:10', note: '少し頭が重かったため服用' }
+      ],
+      studyLogs: [
+        { id: 'st1', date: '12/28', subject: '商業簿記', minutes: 60, note: '連結会計のアップストリーム確認' },
+        { id: 'st2', date: '12/27', subject: '工業簿記', minutes: 45, note: '標準原価計算の差異分析' },
+        { id: 'st3', date: '12/26', subject: '英語', minutes: 30, note: '週刊学術英語まとめ' },
+        { id: 'st4', date: '12/25', subject: '商業簿記', minutes: 90, note: 'リース会計の例題演習' }
+      ],
+      studyGoalWeeklyMin: 600,
+      textbooks: [
+        { id: 'tb1', title: '日商簿記1級 商業簿記・会計学①', progress: 72, tag: 'テキスト' },
+        { id: 'tb2', title: '日商簿記1級 工業簿記・原価計算②', progress: 48, tag: '問題集' },
+        { id: 'tb3', title: '過去問題集（2027年受験用）', progress: 15, tag: '過去問' }
+      ],
+      weakPoints: [
+        {
+          id: 'wp1',
+          topic: '連結会計',
+          question: '連結会計の「未実現利益の消去」でアップストリーム時の扱いが混乱する',
+          answer: '子会社→親会社（アップストリーム）では、未実現利益を消去しつつ、非支配株主持分にも持分割合に応じて負担させるのがポイントです。',
+          status: '未解決',
+          date: '12/27'
+        },
+        {
+          id: 'wp2',
+          topic: 'リース会計',
+          question: 'セール・アンド・リースバックの売却損益の繰延処理が覚えにくい',
+          answer: '実質的に借入とみなせる場合は、売却損益を「長期前払費用（または長期前受収益）」としてリース期間にわたり均等償却します。',
+          status: '復習中',
+          date: '12/25'
+        }
+      ],
+      researchMilestones: [
+        { id: 'rm1', title: '先行研究メモ・文献整理', due: '2027/01上旬', progress: 65, status: '進行中' },
+        { id: 'rm2', title: '管理会計 テーマ決定', due: '2027/01末', progress: 30, status: '進行中' },
+        { id: 'rm3', title: 'ゼミ発表資料ドラフト', due: '2027/02中旬', progress: 0, status: '未着手' }
+      ],
+      geminiTasks: [
+        { id: 'gt1', schedule: '月・木 09:00', title: '簿記・研究 進捗確認', done: false },
+        { id: 'gt2', schedule: '土曜 09:00', title: '週刊学術英語まとめ', done: true }
+      ],
+      calendarEvents: [
+        { id: 'ev1', date: '12/28', start: '13:00', end: '14:30', title: '大学ゼミ・講義（サンプル）', kind: 'fixed' },
+        { id: 'ev2', date: '12/28', start: '18:00', end: '20:30', title: '塾講師バイト', kind: 'fixed' },
+        { id: 'ev3', date: '12/28', start: '21:00', end: '22:00', title: '簿記1級 連結復習', kind: 'study' }
+      ],
+      reminders: [
+        { id: 'rem1', date: '12/29', time: '14:00', title: '借りた本（財務会計入門）を返却', category: '本返却', done: false },
+        { id: 'rem2', date: '12/31', time: '20:00', title: '月末のサブスク更新チェック', category: 'サブスク', done: false }
+      ],
+      subscriptions: [
+        { id: 'sub1', name: 'Google AI Pro', cycle: '月額', amount: 2900, nextDate: '2027/01/15' },
+        { id: 'sub2', name: 'Amazon Prime', cycle: '年額', amount: 5900, nextDate: '2027/05/01' },
+        { id: 'sub3', name: '音楽サブスク', cycle: '月額', amount: 980, nextDate: '2027/01/08' }
+      ],
+      wishlistBudget: 15000,
+      wishlist: [
+        { id: 'wl1', name: '透け感ローズのネイルポリッシュ', category: 'ネイル', price: 1800, priority: '中', url: '', purchased: false },
+        { id: 'wl2', name: '冬用ニットカーディガン', category: '服', price: 5400, priority: '高', url: '', purchased: false },
+        { id: 'wl3', name: '管理会計の最新入門書', category: '本', price: 2400, priority: '高', url: '', purchased: true }
+      ],
+      manuals: [
+        { id: 'mn1', name: 'デスクトップPC', model: 'DT-SAMPLE-2025', bought: '2025/04', warranty: '2028/04', memo: '電源周り・配線図メモ（サンプル）' },
+        { id: 'mn2', name: 'Surface ノートPC', model: 'SF-SAMPLE-PRO', bought: '2024/09', warranty: '2026/09', memo: '初期化・ペン設定リンク' },
+        { id: 'mn3', name: 'iPad', model: 'IPAD-SAMPLE-AIR', bought: '2024/05', warranty: '2026/05', memo: 'PDF取説保存済み' },
+        { id: 'mn4', name: 'HDMIキャプチャボード', model: 'CAP-HD60-EX', bought: '2025/08', warranty: '2026/08', memo: 'OBS音声ルーティング設定メモ' }
+      ],
+      books: [
+        { id: 'bk1', title: '思考の整理学', status: '読んだ', due: '', rating: 5, memo: 'メモを寝かせる発想が研究にも効く。' },
+        { id: 'bk2', title: '財務会計入門', status: '借りた', due: '12/29', rating: 4, memo: '図解が多くて復習にちょうどいい。' }
+      ],
+      games: [
+        { id: 'gm1', title: 'スプラトゥーン3', platform: 'Switch', status: 'プレイ中', rating: 5, memo: 'サモランやバンカラで気分転換！' },
+        { id: 'gm2', title: 'Slay the Spire 2', platform: 'PC', status: '積みゲー', rating: 4, memo: 'まとまった休みにじっくり遊びたい。' },
+        { id: 'gm3', title: 'モンスターハンターワールド：アイスボーン', platform: 'PC', status: 'クリア', rating: 5, memo: 'たまにマルチで狩りに行くのが楽しい。' }
+      ],
+      streams: [
+        { id: 'str1', platform: 'YouTube', creator: 'らっだぁ', title: '【雑談＆作業おとも】年末ふりかえり配信', datetime: '12/28 21:00', status: '予定', url: 'https://youtu.be/sample1' },
+        { id: 'str2', platform: 'YouTube', creator: '御子神琴音', title: '【ライブ中】歌＆まったりナイト枠', datetime: '12/28 22:30', status: 'ライブ中', url: 'https://youtu.be/sample2' },
+        { id: 'str3', platform: 'X', creator: '蝶屋はなび', title: '明日21時からゲーム枠やります！', datetime: '12/29 21:00', status: '予定', url: 'https://x.com/sample/status/1' }
+      ],
+      customCategories: [
+        // 初期は空にして「＋ ジャンル追加」の気持ちよさを体験できるようにする
+      ],
+      customItems: [],
+      chatMessages: [
+        {
+          id: 'msg_init',
+          role: 'ai',
+          text: 'おかえり、マスター！\n下のテストチップを押すか、普通に話しかけてみてね。お薬・体調・睡眠・勉強・欲しいもの・リマインダー・配信・苦手リストが**そのままカードに反映**されて、**「元に戻す」**で個別に取り消せるよ！',
+          reflections: []
+        }
+      ]
+    };
+
+    let state = loadState();
+    // 取り消し用スナップショット（メモリ保持：v5動作中に1タップで確実に戻す）
+    const undoRegistry = new Map();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 容量制限時などは無視
+      }
+    }
+
+    /*************************************************************************
+     * 2. UTILITIES (安全エスケープ・トースト・日付・円形ドットゲージ・EXP)
+     *************************************************************************/
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function toHalfWidth(str) {
+      return String(str || '')
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/：/g, ':')
+        .replace(/，/g, ',');
+    }
+
+    function parseKanjiSmallNum(ch) {
+      return ({ 一: 1, 二: 2, 三: 3, 四: 4, 五: 5 })[ch] || null;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function nowDateTimeShort() {
+      return `12/28 ${nowTimeStr()}`;
+    }
+
+    function showToast(msg) {
+      document.querySelectorAll('.nb-toast').forEach(el => el.remove());
+      const t = document.createElement('div');
+      t.className = 'nb-toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    function addSyncLog(text, type = 'chat') {
+      state.sync.logs.unshift({
+        id: 'sl_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        time: nowTimeStr(),
+        text,
+        type
+      });
+      if (state.sync.logs.length > 30) state.sync.logs.length = 30;
+    }
+
+    function applyExpDelta(delta) {
+      state.partner.exp += delta;
+      while (state.partner.exp >= state.partner.nextExp) {
+        state.partner.exp -= state.partner.nextExp;
+        state.partner.level += 1;
+        showToast(`🎉 レベルアップ！ ${state.partner.name} が Lv.${state.partner.level} になったよ！`);
+      }
+      while (state.partner.exp < 0 && state.partner.level > 1) {
+        state.partner.level -= 1;
+        state.partner.exp += state.partner.nextExp;
+      }
+      if (state.partner.exp < 0) state.partner.exp = 0;
+    }
+
+    function formatMin(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      if (h === 0) return `${m}分`;
+      if (m === 0) return `${h}h`;
+      return `${h}h${String(m).padStart(2, '0')}m`;
+    }
+
+    function getTotalStudyMin(period = 'weekly') {
+      const sum = state.studyLogs.reduce((acc, s) => acc + (s.minutes || 0), 0);
+      return period === 'monthly' ? sum + 620 : sum;
+    }
+
+    function getWishlistPendingTotal() {
+      return state.wishlist.filter(w => !w.purchased).reduce((a, w) => a + (w.price || 0), 0);
+    }
+
+    function getMonthlySubTotal() {
+      return Math.round(state.subscriptions.reduce((a, s) => a + (s.cycle === '年額' ? s.amount / 12 : s.amount), 0));
+    }
+
+    // ミニマル円形ドットゲージ SVG
+    function dotGaugeSvg(percent, centerText, subLabel, colorVar) {
+      const p = Math.max(0, Math.min(100, percent));
+      const r = 34;
+      const circ = 2 * Math.PI * r;
+      const dashOffset = circ * (1 - p / 100);
+      return `
+        <svg viewBox="0 0 92 92" class="w-20 h-20 shrink-0">
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="var(--border-soft)" stroke-width="6.5" stroke-dasharray="2.5 5.2" stroke-linecap="round"/>
+          <circle cx="46" cy="46" r="${r}" fill="none" stroke="${colorVar}" stroke-width="6.5"
+                  stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"
+                  stroke-linecap="round" transform="rotate(-90 46 46)" style="transition: stroke-dashoffset 0.5s ease;"/>
+          <text x="46" y="46" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="800" fill="var(--text-main)">${escapeHtml(centerText)}</text>
+          <text x="46" y="61" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-muted)">${escapeHtml(subLabel)}</text>
+        </svg>
+      `;
+    }
+
+    // ウィジェットへのジャンプ＆ハイライト点滅
+    function jumpToWidget(tab, widgetId, subTab = null) {
+      state.activeTab = tab;
+      if (subTab && tab === 'hobby') state.hobbySubTab = subTab;
+      // スマホではドロワーを閉じてカードを見せる
+      document.getElementById('aiDrawerBackdrop').classList.remove('open');
+      saveState();
+      renderAll();
+      setTimeout(() => {
+        const el = document.getElementById(widgetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('widget-pulse');
+          void el.offsetWidth;
+          el.classList.add('widget-pulse');
+        }
+      }, 60);
+    }
+
+    /*************************************************************************
+     * 3. CHIBI SVG AVATAR (参考イラスト準拠 4モード連動)
+     *************************************************************************/
+    function getActivePartnerMode() {
+      if (state.partner.modeOverride && state.partner.modeOverride !== 'auto') {
+        return state.partner.modeOverride;
+      }
+      const tabMap = { home: 'normal', study: 'study', schedule: 'normal', life: 'relax', hobby: 'game' };
+      return tabMap[state.activeTab] || 'normal';
+    }
+
+    function buildPartnerSvg(mode, mini = false) {
+      if (state.partner.customImageDataUrl) {
+        return `<img src="${state.partner.customImageDataUrl}" alt="${escapeHtml(state.partner.name)}" class="w-full h-full object-contain" />`;
+      }
+      const hairGradId = `hg_${mini ? 'm' : 'f'}`;
+      const isStudy = mode === 'study';
+      const isRelax = mode === 'relax';
+      const isGame = mode === 'game';
+
+      let outfit = '';
+      if (isStudy) {
+        outfit = `
+          <path d="M34 96 C34 76 86 76 86 96 L90 120 L30 120 Z" fill="#efe2cd" stroke="#5b483b" stroke-width="2"/>
+          <path d="M51 77 L60 93 L69 77" fill="#ffffff" stroke="#5b483b" stroke-width="1.6"/>
+          <path d="M58 84 L62 84 L61 95 L59 95 Z" fill="#a2554e"/>
+          <rect x="68" y="88" width="24" height="24" rx="3" fill="#7968c4" stroke="#362c5c" stroke-width="1.8"/>
+          <text x="80" y="103" font-size="7" font-weight="800" fill="#fff" text-anchor="middle">簿記</text>
+          <rect x="14" y="108" width="92" height="12" rx="3" fill="#c99b72" stroke="#63452c" stroke-width="1.8"/>
+        `;
+      } else if (isRelax) {
+        outfit = `
+          <path d="M31 96 C31 75 89 75 89 96 L91 120 L29 120 Z" fill="#e8dac5" stroke="#705d4a" stroke-width="2"/>
+          <path d="M40 87 L80 87 M36 96 L84 96" stroke="#cbb9a1" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="82" cy="99" r="9.5" fill="#b88960" stroke="#5a3f28" stroke-width="1.6"/>
+          <circle cx="76" cy="91" r="3.2" fill="#b88960" stroke="#5a3f28" stroke-width="1.4"/>
+          <circle cx="88" cy="91" r="3.2" fill="#b88960" stroke="#5a3f28" stroke-width="1.4"/>
+          <circle cx="79" cy="98" r="1.1" fill="#2f2219"/>
+          <circle cx="85" cy="98" r="1.1" fill="#2f2219"/>
+        `;
+      } else if (isGame) {
+        outfit = `
+          <path d="M30 96 C30 75 90 75 90 96 L92 120 L28 120 Z" fill="#a88bc9" stroke="#47345e" stroke-width="2"/>
+          <path d="M46 79 C54 88 66 88 74 79" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="40" y="96" width="40" height="16" rx="8" fill="#f3a6bb" stroke="#593541" stroke-width="1.8"/>
+          <circle cx="49" cy="104" r="2.8" fill="#fff"/>
+          <circle cx="71" cy="102" r="1.8" fill="#7fa8ec"/>
+          <circle cx="75" cy="106" r="1.8" fill="#f5c85b"/>
+          <text x="98" y="42" font-size="13" fill="#f4a1ba" font-weight="800">♪</text>
+        `;
+      } else {
+        outfit = `
+          <path d="M33 96 C33 75 87 75 87 96 L89 120 L31 120 Z" fill="#f29cb3" stroke="#5c3641" stroke-width="2"/>
+          <rect x="48" y="77" width="24" height="26" rx="4" fill="#2b262d"/>
+          <rect x="44" y="102" width="32" height="18" rx="3" fill="#4f6d94"/>
+          <line x1="47" y1="110" x2="73" y2="110" stroke="#fff" stroke-width="2.6" stroke-dasharray="4 3"/>
+          <path d="M18 68 L21 74 L27 75 L22 79 L23 85 L18 82 L13 85 L14 79 L9 75 L15 74 Z" fill="#f5c85b" stroke="#7d5c0b" stroke-width="1.2"/>
+        `;
+      }
+
+      const halo = mini ? '' : `
+        <g transform="translate(60,26)">
+          <ellipse cx="0" cy="4" rx="37" ry="18" fill="none" stroke="#5d6070" stroke-width="2.6" stroke-dasharray="6 4"/>
+          <path d="M-34 4 L-40 1 M-26 -8 L-30 -14 M-14 -14 L-16 -20 M0 -15 L0 -22 M14 -14 L16 -20 M26 -8 L30 -14 M34 4 L40 1"
+                stroke="#5d6070" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      `;
+
+      const headset = isGame ? `
+        <path d="M30 56 C30 24 90 24 90 56" fill="none" stroke="#f09cb5" stroke-width="4.5" stroke-linecap="round"/>
+        <rect x="24" y="49" width="9" height="17" rx="4" fill="#f09cb5" stroke="#5a3f3a" stroke-width="1.5"/>
+        <rect x="87" y="49" width="9" height="17" rx="4" fill="#f09cb5" stroke="#5a3f3a" stroke-width="1.5"/>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${hairGradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#761f22"/>
+              <stop offset="100%" stop-color="#b23d35"/>
+            </linearGradient>
+          </defs>
+          ${halo}
+          <path d="M29 52 C22 69 21 86 31 98 C40 105 80 105 89 98 C99 86 98 69 91 52 C86 29 34 29 29 52 Z" fill="#4f1618"/>
+          <path d="M32 50 C26 66 25 83 34 92 C44 98 76 98 86 92 C95 83 94 66 88 50 C83 31 37 31 32 50 Z" fill="url(#${hairGradId})"/>
+          ${mini ? '' : outfit}
+          <circle cx="34" cy="59" r="5.5" fill="#fce7d9" stroke="#d9b7a3" stroke-width="1.2"/>
+          <circle cx="86" cy="59" r="5.5" fill="#fce7d9" stroke="#d9b7a3" stroke-width="1.2"/>
+          <circle cx="31" cy="63" r="1.3" fill="#cfd6e6"/>
+          <circle cx="89" cy="63" r="1.3" fill="#cfd6e6"/>
+          <ellipse cx="60" cy="56" rx="25" ry="22" fill="#fce7d9"/>
+          <path d="M34 50 C36 33 50 28 60 32 C70 28 84 33 86 50 C82 40 72 36 60 40 C48 36 38 40 34 50 Z" fill="url(#${hairGradId})"/>
+          <path d="M43 47 Q49 44 54 47" fill="none" stroke="#4f1618" stroke-width="2" stroke-linecap="round"/>
+          <path d="M66 47 Q71 44 77 47" fill="none" stroke="#4f1618" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="49" cy="57" rx="5.2" ry="6" fill="#5e596e"/>
+          <ellipse cx="71" cy="57" rx="5.2" ry="6" fill="#5e596e"/>
+          <circle cx="47.2" cy="54.8" r="2.1" fill="#fff"/>
+          <circle cx="69.2" cy="54.8" r="2.1" fill="#fff"/>
+          <ellipse cx="40" cy="64" rx="4.5" ry="2.5" fill="#f29ea6" opacity="0.55"/>
+          <ellipse cx="80" cy="64" rx="4.5" ry="2.5" fill="#f29ea6" opacity="0.55"/>
+          <path d="M55 68 Q60 72 65 68" fill="none" stroke="#8c6258" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- 丸メガネ -->
+          <g stroke="#5a453b" stroke-width="2" fill="rgba(255,255,255,0.2)">
+            <circle cx="49" cy="57" r="9.6"/>
+            <circle cx="71" cy="57" r="9.6"/>
+            <line x1="58.6" y1="57" x2="61.4" y2="57"/>
+          </g>
+          <!-- 黒リボンカチューシャ -->
+          <g transform="translate(60, 21)">
+            <path d="M0 4 L-16 -6 C-20 -1 -18 9 -10 10 Z" fill="#2f3038"/>
+            <path d="M0 4 L16 -6 C20 -1 18 9 10 10 Z" fill="#2f3038"/>
+            <circle cx="0" cy="4" r="4" fill="#464752"/>
+          </g>
+          ${headset}
+        </svg>
+      `;
+    }
+
+    /*************************************************************************
+     * 4. V5 CORE: 自然言語インテント解析＆自動反映エンジン（全8カテゴリ対応＋個別Undo）
+     *************************************************************************/
+    const ChatReflectionEngine = {
+      // 複合メッセージも「、」「けど」「あと」等で分解して全アクションを抽出
+      process(rawText) {
+        const text = toHalfWidth(rawText).trim();
+        const reflections = [];
+        const replies = [];
+        const handledKeys = new Set();
+
+        // --- 1. お薬 (Intake / Restock) ---
+        if (/頓服|頭痛薬|常用薬|薬.{0,6}(飲ん|服用|補充|買っ)|錠.{0,4}(飲ん|服用|補充)/.test(text)) {
+          const isRestock = /補充|買っ|処方|届い|追加/.test(text);
+          const qtyMatch = text.match(/(\d+)\s*(錠|個|回|粒)/) || text.match(/([一二三四五])\s*(錠|個|粒)/);
+          const qty = qtyMatch ? (parseKanjiSmallNum(qtyMatch[1]) || parseInt(qtyMatch[1], 10) || 1) : (isRestock ? 10 : 1);
+          const targetMed = /常用/.test(text)
+            ? state.medicines.find(m => !m.isPrn)
+            : state.medicines.find(m => m.isPrn) || state.medicines[0];
+
+          if (targetMed) {
+            const prevStock = targetMed.stock;
+            let createdLogId = null;
+            if (isRestock) {
+              targetMed.stock += qty;
+            } else {
+              targetMed.stock = Math.max(0, targetMed.stock - qty);
+              createdLogId = 'prn_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+              state.prnLogs.unshift({
+                id: createdLogId,
+                medId: targetMed.id,
+                medName: targetMed.name,
+                qty,
+                time: nowDateTimeShort(),
+                note: rawText.slice(0, 40)
+              });
+            }
+            const expGain = 5;
+            applyExpDelta(expGain);
+            const deltaText = isRestock ? `+${qty}${targetMed.unit}` : `-${qty}${targetMed.unit}`;
+            const summary = `✓ お薬を記録（${targetMed.name} ${deltaText} → 残${targetMed.stock}${targetMed.unit}）`;
+            const refId = this.registerUndo(summary, 'home', 'widget-meds', () => {
+              targetMed.stock = prevStock;
+              if (createdLogId) state.prnLogs = state.prnLogs.filter(l => l.id !== createdLogId);
+              applyExpDelta(-expGain);
+            });
+            reflections.push(refId);
+            addSyncLog(`チャット反映：${targetMed.name} ${deltaText}（残${targetMed.stock}${targetMed.unit}）`, 'chat');
+            const lowWarn = targetMed.stock <= targetMed.threshold ? `（※残りが少なくなってるから補充に気をつけてね！）` : '';
+            replies.push(`${targetMed.name}を${isRestock ? '補充' : '服用記録'}しておいたよ。残りは${targetMed.stock}${targetMed.unit}だよ${lowWarn}`);
+            handledKeys.add('med');
+          }
+        }
+
+        // --- 2. 睡眠 (Wake / Sleep / Duration) ---
+        const durMatch = text.match(/(\d+(?:\.\d+)?)\s*時間\s*(半|(\d+)\s*分)?/) || text.match(/睡眠\s*(\d+(?:\.\d+)?)\s*時間/);
+        const isWake = /おはよう|起きた|起床/.test(text);
+        const isSleep = /おやすみ|寝る|就寝/.test(text);
+        if (isWake || isSleep || (durMatch && /寝た|睡眠/.test(text))) {
+          const prevSleepState = structuredClone(state.sleepState);
+          const prevSleepLogsLen = state.sleepLogs.length;
+          const prevSleepTop = state.sleepLogs[0] ? structuredClone(state.sleepLogs[0]) : null;
+          const timeMatch = text.match(/(\d{1,2}):(\d{2})/) || text.match(/(\d{1,2})時(半|(\d{1,2})分)?/);
+          const parsedTime = timeMatch
+            ? (timeMatch[0].includes(':')
+              ? `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2]}`
+              : `${String(timeMatch[1]).padStart(2, '0')}:${timeMatch[2] === '半' ? '30' : String(timeMatch[3] || 0).padStart(2, '0')}`)
+            : nowTimeStr();
+
+          let summary = '';
+          let addedLog = false;
+          if (durMatch && /寝た|睡眠/.test(text)) {
+            const hrs = parseFloat(durMatch[1]);
+            const extraMin = durMatch[2] === '半' ? 30 : parseInt(durMatch[3] || 0, 10);
+            const totalMin = Math.round(hrs * 60) + extraMin;
+            state.sleepState.lastDurationMin = totalMin;
+            state.sleepState.status = 'awake';
+            summary = `✓ 睡眠記録に反映（睡眠 ${formatMin(totalMin)}）`;
+            state.sleepLogs.unshift({ id: 'slg_' + Date.now(), date: '12/28', wake: parsedTime, sleep: state.sleepState.lastSleepStart, durationMin: totalMin });
+            addedLog = true;
+            replies.push(`睡眠 ${formatMin(totalMin)} を記録したよ！`);
+          } else if (isWake) {
+            state.sleepState.lastWakeTime = parsedTime;
+            state.sleepState.status = 'awake';
+            state.sleepState.lastDurationMin = state.sleepState.lastDurationMin || 425;
+            summary = `✓ 睡眠記録に反映（起床 ${parsedTime} / 睡眠 ${formatMin(state.sleepState.lastDurationMin)}）`;
+            state.sleepLogs.unshift({ id: 'slg_' + Date.now(), date: '12/28', wake: parsedTime, sleep: state.sleepState.lastSleepStart, durationMin: state.sleepState.lastDurationMin });
+            addedLog = true;
+            replies.push(`おはよう、${state.partner.callName}！今日の${state.weather.city}は「${state.weather.condition}」（最高${state.weather.high}℃/最低${state.weather.low}℃・降水${state.weather.precip}%）だよ。`);
+          } else {
+            state.sleepState.lastSleepStart = parsedTime;
+            state.sleepState.status = 'sleeping';
+            summary = `✓ 睡眠記録に反映（就寝 ${parsedTime}）`;
+            replies.push(`おやすみ、${state.partner.callName}！${parsedTime}に就寝時刻を記録したよ。ゆっくり休んでね。`);
+          }
+          const expGain = 5;
+          applyExpDelta(expGain);
+          const refId = this.registerUndo(summary, 'home', 'widget-sleep', () => {
+            state.sleepState = prevSleepState;
+            if (addedLog && state.sleepLogs.length > prevSleepLogsLen) state.sleepLogs.shift();
+            else if (prevSleepTop && state.sleepLogs[0]) state.sleepLogs[0] = prevSleepTop;
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：${summary.replace('✓ ', '')}`, 'chat');
+          handledKeys.add('sleep');
+        }
+
+        // --- 3. 体調 (Health Check) ---
+        const healthNumMatch = text.match(/体調\s*([1-5])(?:\s*\/\s*5)?/);
+        const healthWords = [
+          { re: /最高|めっちゃ元気|絶好調/, level: 5, label: '元気', emoji: '😄', msg: '調子よさそうでうれしい！このペースでいこうね。' },
+          { re: /体調.{0,3}(いい|良い|良好)|元気/, level: 4, label: '良好', emoji: '🙂', msg: 'いい感じだね！今日も無理なく楽しく進めよう。' },
+          { re: /まあまあ|普通|ふつう/, level: 3, label: '普通', emoji: '😐', msg: 'ふつうが一番安心だね。こまめに休憩しつついこう。' },
+          { re: /ちょっとだるい|だるい|眠い|疲れた|頭が痛い|頭痛/, level: 2, label: 'やや不調', emoji: '😮‍💨', msg: 'ちょっと疲れがたまってるかも。暖かくして、無理せず休んでね。' },
+          { re: /しんどい|つらい|最悪|動けない/, level: 1, label: 'つらい', emoji: '🛌', msg: '大丈夫？今日はタスクを減らして、ゆっくり体を休めるのを優先してね。' }
+        ];
+        let matchedHealth = null;
+        if (healthNumMatch) {
+          const lv = parseInt(healthNumMatch[1], 10);
+          const map = [
+            null,
+            { level: 1, label: 'つらい', emoji: '🛌', msg: '無理しないでゆっくり休んでね。' },
+            { level: 2, label: 'やや不調', emoji: '😮‍💨', msg: '少しペースを落としてケアしようね。' },
+            { level: 3, label: '普通', emoji: '😐', msg: '今日の体調は普通だね、記録したよ！' },
+            { level: 4, label: '良好', emoji: '🙂', msg: 'いい調子だね！記録しておいたよ。' },
+            { level: 5, label: '元気', emoji: '😄', msg: '元気いっぱいだね！記録したよ。' }
+          ];
+          matchedHealth = map[lv];
+        } else {
+          matchedHealth = healthWords.find(w => w.re.test(text)) || null;
+        }
+        if (matchedHealth) {
+          const prevHealth = structuredClone(state.todayHealth);
+          const prevLogsLen = state.healthLogs.length;
+          const prevTodayLog = state.healthLogs.find(l => l.date === '12/28');
+          const prevTodayLogCopy = prevTodayLog ? structuredClone(prevTodayLog) : null;
+
+          state.todayHealth = {
+            level: matchedHealth.level,
+            label: matchedHealth.label,
+            emoji: matchedHealth.emoji,
+            memo: rawText.slice(0, 42),
+            updatedAt: nowTimeStr()
+          };
+          if (prevTodayLog) {
+            Object.assign(prevTodayLog, { level: matchedHealth.level, label: matchedHealth.label, emoji: matchedHealth.emoji, memo: state.todayHealth.memo });
+          } else {
+            state.healthLogs.unshift({ id: 'hl_' + Date.now(), date: '12/28', level: matchedHealth.level, label: matchedHealth.label, emoji: matchedHealth.emoji, memo: state.todayHealth.memo });
+          }
+          const expGain = 5;
+          applyExpDelta(expGain);
+          const summary = `✓ 体調を更新（${matchedHealth.emoji} ${matchedHealth.label} / メモ保存）`;
+          const refId = this.registerUndo(summary, 'home', 'widget-health', () => {
+            state.todayHealth = prevHealth;
+            if (prevTodayLogCopy) {
+              const cur = state.healthLogs.find(l => l.date === '12/28');
+              if (cur) Object.assign(cur, prevTodayLogCopy);
+            } else if (state.healthLogs.length > prevLogsLen) {
+              state.healthLogs.shift();
+            }
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：体調 ${matchedHealth.label}`, 'chat');
+          replies.push(matchedHealth.msg);
+          handledKeys.add('health');
+        }
+
+        // --- 4. 勉強ログ (Study Log) ---
+        const studyTimeMatch = text.match(/(簿記|商業簿記|工業簿記|管理会計|英語|研究|勉強|学習).{0,10}?(\d+(?:\.\d+)?)\s*(時間|分)\s*(半|(\d+)\s*分)?/)
+          || text.match(/(\d+(?:\.\d+)?)\s*(時間|分)\s*(半|(\d+)\s*分)?\s*(?:ほど|くらい)?\s*(?:勉強|学習|やった|読んだ)/);
+        if (studyTimeMatch && !(/睡眠|寝た/.test(text) && !/簿記|英語|研究|勉強|学習/.test(text))) {
+          let minutes = 0;
+          if (studyTimeMatch[3] === '時間' || studyTimeMatch[2] === '時間') {
+            const val = parseFloat(studyTimeMatch[3] === '時間' ? studyTimeMatch[2] : studyTimeMatch[1]);
+            const extra = (studyTimeMatch[4] === '半' || studyTimeMatch[3] === '半') ? 30 : parseInt(studyTimeMatch[5] || studyTimeMatch[4] || 0, 10);
+            minutes = Math.round(val * 60) + (isNaN(extra) ? 0 : extra);
+          } else {
+            const val = parseInt(studyTimeMatch[2] && /\d/.test(studyTimeMatch[2]) ? studyTimeMatch[2] : studyTimeMatch[1], 10);
+            minutes = val || 30;
+          }
+          const subject = /工業/.test(text) ? '工業簿記'
+            : /管理会計/.test(text) ? '管理会計'
+            : /英語/.test(text) ? '英語'
+            : /研究/.test(text) ? '研究'
+            : /商業/.test(text) ? '商業簿記'
+            : '簿記';
+          const logId = 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          state.studyLogs.unshift({ id: logId, date: '12/28', subject, minutes, note: rawText.slice(0, 42) });
+          const expGain = Math.max(8, Math.round(minutes / 2));
+          applyExpDelta(expGain);
+          const summary = `✓ 勉強ログに追加（${subject}・${minutes}分 / +${expGain} EXP）`;
+          const refId = this.registerUndo(summary, 'study', 'widget-study-logs', () => {
+            state.studyLogs = state.studyLogs.filter(s => s.id !== logId);
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：勉強ログ ${subject} ${minutes}分`, 'chat');
+          replies.push(`${subject}を${minutes}分がんばったんだね！おつかれさま、+${expGain} EXP あげるよ！`);
+          handledKeys.add('study');
+        }
+
+        // --- 5. 欲しいもの (Wishlist Add / Mark Purchased) ---
+        if (/欲しい|ほしい/.test(text) && !/買った/.test(text)) {
+          let price = 0;
+          const manMatch = text.match(/(\d+(?:\.\d+)?)\s*万\s*円?/);
+          const senMatch = text.match(/(\d+(?:\.\d+)?)\s*[千kK]\s*円?/);
+          const yenMatch = text.match(/([\d,]+)\s*円/);
+          if (manMatch) price = Math.round(parseFloat(manMatch[1]) * 10000);
+          else if (senMatch) price = Math.round(parseFloat(senMatch[1]) * 1000);
+          else if (yenMatch) price = parseInt(yenMatch[1].replace(/,/g, ''), 10);
+          else price = 2000;
+
+          const nameClean = rawText
+            .replace(/欲しいもの[:：]?\s*/g, '')
+            .replace(/(が|を)?(欲しい|ほしい)(ものに追加|に追加)?/g, '')
+            .replace(/予算\s*[\d,０-９]+万?千?k?円?/gi, '')
+            .replace(/[\d,０-９]+万?千?k?円?/gi, '')
+            .replace(/高|中|低/g, '')
+            .trim() || '新しい欲しいもの';
+
+          const cat = /リップ|コスメ|アイシャドウ|ファンデ|チーク/.test(text) ? 'コスメ'
+            : /ネイル|ポリッシュ|ジェル/.test(text) ? 'ネイル'
+            : /服|ニット|カーディガン|スカート|ワンピース/.test(text) ? '服'
+            : /本|テキスト/.test(text) ? '本'
+            : /ゲーム|Switch|ソフト/.test(text) ? 'ゲーム'
+            : 'その他';
+          const priority = /高/.test(text) ? '高' : /低/.test(text) ? '低' : '中';
+          const wlId = 'wl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          state.wishlist.unshift({ id: wlId, name: nameClean, category: cat, price, priority, url: '', purchased: false });
+          const expGain = 5;
+          applyExpDelta(expGain);
+          const overBudget = getWishlistPendingTotal() > state.wishlistBudget;
+          const summary = `✓ 欲しいものに追加（${nameClean} / ¥${price.toLocaleString()}）`;
+          const refId = this.registerUndo(summary, 'life', 'widget-wishlist', () => {
+            state.wishlist = state.wishlist.filter(w => w.id !== wlId);
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：欲しいもの ${nameClean} ¥${price.toLocaleString()}`, 'chat');
+          replies.push(`「${nameClean}」（¥${price.toLocaleString()}）を欲しいものリストに入れたよ！${overBudget ? '（※今月の予算オーバー気味かも！）' : ''}`);
+          handledKeys.add('wishlist');
+        } else if (/買った|購入した/.test(text) && !handledKeys.has('med')) {
+          const hit = state.wishlist.find(w => !w.purchased && text.includes(w.name.slice(0, 3)));
+          if (hit) {
+            hit.purchased = true;
+            const expGain = 5;
+            applyExpDelta(expGain);
+            const summary = `✓ 購入済みに更新（${hit.name}）`;
+            const refId = this.registerUndo(summary, 'life', 'widget-wishlist', () => {
+              hit.purchased = false;
+              applyExpDelta(-expGain);
+            });
+            reflections.push(refId);
+            addSyncLog(`チャット反映：購入済み ${hit.name}`, 'chat');
+            replies.push(`「${hit.name}」を購入済みに更新したよ！お買い物たのしんでね。`);
+            handledKeys.add('wishlist');
+          }
+        }
+
+        // --- 6. 配信予定 (YouTube / X) ---
+        const urlMatch = text.match(/https?:\/\/(?:www\.)?(youtu\.be|youtube\.com|x\.com|twitter\.com)[^\s]*/i);
+        const hasStreamKw = /配信予定|配信枠|配信します|ライブ|ツイート/.test(text);
+        if (urlMatch || hasStreamKw) {
+          const platform = urlMatch
+            ? (/youtu/i.test(urlMatch[0]) ? 'YouTube' : 'X')
+            : (/x\.com|twitter|ツイート/i.test(text) ? 'X' : 'YouTube');
+          const dStr = /明日/.test(text) ? '12/29' : /明後日/.test(text) ? '12/30' : (text.match(/(\d{1,2}\/\d{1,2})/)?.[1] || '12/28');
+          const tStr = (text.match(/(\d{1,2}:\d{2})/)?.[1])
+            || (text.match(/(\d{1,2})時/) ? `${String(RegExp.$1).padStart(2, '0')}:00` : '21:00');
+          const creator = ['らっだぁ', '御子神琴音', '蝶屋はなび'].find(c => text.includes(c)) || '推しチャンネル';
+          const titleClean = rawText.replace(/https?:\/\/[^\s]+/g, '').trim().slice(0, 38) || `${creator} 配信予定`;
+          const strId = 'str_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          state.streams.unshift({
+            id: strId,
+            platform,
+            creator,
+            title: titleClean,
+            datetime: `${dStr} ${tStr}`,
+            status: '予定',
+            url: urlMatch ? urlMatch[0] : '#'
+          });
+          const overlap = state.calendarEvents.find(ev => ev.date === dStr && ev.start <= tStr && ev.end > tStr);
+          const expGain = 5;
+          applyExpDelta(expGain);
+          const summary = `✓ 配信予定に追加（${dStr} ${tStr} / ${platform}）`;
+          const refId = this.registerUndo(summary, 'hobby', 'widget-streams', () => {
+            state.streams = state.streams.filter(s => s.id !== strId);
+            applyExpDelta(-expGain);
+          }, 'streams');
+          reflections.push(refId);
+          addSyncLog(`チャット反映：配信予定 ${dStr} ${tStr} (${platform})`, 'chat');
+          replies.push(`配信予定（${dStr} ${tStr} / ${platform}）を追加したよ！${overlap ? `（※「${overlap.title}」と重なってるから注意してね！）` : ''}`);
+          handledKeys.add('stream');
+        }
+
+        // --- 7. リマインダー (Reminders) ---
+        if (!handledKeys.has('stream') && /リマインダー|通知|返却|返す|提出|までに|補充/.test(text)) {
+          const dStr = /明日/.test(text) ? '12/29'
+            : /明後日/.test(text) ? '12/30'
+            : (text.match(/(\d{1,2})\/(\d{1,2})/) ? `${RegExp.$1}/${RegExp.$2}` : '12/28');
+          const tStr = (text.match(/(\d{1,2}:\d{2})/)?.[1])
+            || (text.match(/(\d{1,2})時/) ? `${String(RegExp.$1).padStart(2, '0')}:00` : '18:00');
+          const cleanTitle = rawText
+            .replace(/リマインダー|を通知|に通知/g, '')
+            .replace(/今日|明日|明後日|\d{1,2}\/\d{1,2}|\d{1,2}時/g, '')
+            .trim().slice(0, 34) || '新しいリマインダー';
+          const cat = /本/.test(text) ? '本返却' : /薬/.test(text) ? '薬・健康' : /サブスク/.test(text) ? 'サブスク' : /ゼミ|提出|簿記/.test(text) ? '学習・研究' : '予定';
+          const remId = 'rem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          state.reminders.unshift({ id: remId, date: dStr, time: tStr, title: cleanTitle, category: cat, done: false });
+          const overlap = state.calendarEvents.find(ev => ev.date === dStr && ev.start <= tStr && ev.end > tStr);
+          const expGain = 5;
+          applyExpDelta(expGain);
+          const summary = `✓ リマインダー登録（${dStr} ${tStr} ${cleanTitle}）`;
+          const refId = this.registerUndo(summary, 'schedule', 'widget-reminders', () => {
+            state.reminders = state.reminders.filter(r => r.id !== remId);
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：リマインダー ${dStr} ${tStr} ${cleanTitle}`, 'chat');
+          replies.push(`リマインダー「${cleanTitle}」（${dStr} ${tStr}）を登録したよ！${overlap ? `（※「${overlap.title}」と重なりあり！）` : ''}`);
+          handledKeys.add('reminder');
+        }
+
+        // --- 8. 苦手リスト (簿記わからないもの教えてくれるよ君) ---
+        const isBokiQ = state.chatMode === 'boki'
+          || /わからない|分からない|教えて|とは[？?]|仕訳|違い|苦手|税効果|連結|リース|退職給付|標準原価|原価計算|CVP|減損|のれん/.test(text);
+        if (isBokiQ && !handledKeys.has('study')) {
+          const topic = /税効果/.test(text) ? '税効果会計'
+            : /連結/.test(text) ? '連結会計'
+            : /リース/.test(text) ? 'リース会計'
+            : /退職給付/.test(text) ? '退職給付会計'
+            : /CVP|損益分岐/.test(text) ? 'CVP分析'
+            : /減損/.test(text) ? '減損会計'
+            : /のれん/.test(text) ? 'のれん'
+            : /原価|標準原価/.test(text) ? '原価計算'
+            : '簿記論点';
+
+          const explainMap = {
+            '税効果会計': '会計上の利益と税務上の課税所得の「ズレ（一時差異）」に対して、将来の税金影響額を**繰延税金資産・負債**で調整する会計処理だよ。まずは「将来減算一時差異 → 繰延税金資産」の型で覚えるのがおすすめ！',
+            '連結会計': '親会社と子会社の個別財務諸表を合算し、グループ内部の取引や債権・債務を相殺消去する処理だよ。未実現利益の消去ではダウンストリーム／アップストリームの区別が超重要！',
+            'リース会計': '資産の貸借を「実質的な購入＋借入」とみなしてオンバランス処理するルールだよ。利子抜き法か利子込み法かをまず問題文でチェックしよう。',
+            '原価計算': '製品の原価を把握・管理する手続きだよ。ボックス図（借方＝月初＋投入、貸方＝完成＋月末）を描いて数量と金額を分けると一気に整理しやすくなるよ！'
+          };
+          const answer = explainMap[topic] || `「${rawText.slice(0, 32)}」についてだね！まずは定義と仕訳の借方・貸方を図解で分けて確認してみよう。苦手リストに保存しておいたから、週末の振り返りでまた一緒に復習しようね！`;
+          const wpId = 'wp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          state.weakPoints.unshift({
+            id: wpId,
+            topic,
+            question: rawText.slice(0, 60),
+            answer,
+            status: '未解決',
+            date: '12/28'
+          });
+          const expGain = 8;
+          applyExpDelta(expGain);
+          const summary = `✓ 苦手リストに保存（${topic} / 未解決）`;
+          const refId = this.registerUndo(summary, 'study', 'widget-weakpoints', () => {
+            state.weakPoints = state.weakPoints.filter(w => w.id !== wpId);
+            applyExpDelta(-expGain);
+          });
+          reflections.push(refId);
+          addSyncLog(`チャット反映：苦手リスト ${topic}`, 'chat');
+          replies.push(answer);
+          handledKeys.add('weakpoint');
+        }
+
+        // 何もヒットしなかった場合の通常応答
+        if (reflections.length === 0) {
+          applyExpDelta(2);
+          replies.push(`「${rawText}」だね、了解！下のワンタップテストチップを押すと、お薬・体調・睡眠・勉強ログ・欲しいもの・リマインダー・配信・苦手リストに即反映されるよ。`);
+        }
+
+        return { replyText: replies.join('\n\n'), reflections };
+      },
+
+      registerUndo(label, targetTab, targetWidgetId, undoFn, targetSubTab = null) {
+        const id = 'ref_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        undoRegistry.set(id, undoFn);
+        return { id, label, targetTab, targetWidgetId, targetSubTab, reverted: false };
+      },
+
+      executeUndo(refId) {
+        const fn = undoRegistry.get(refId);
+        if (!fn) {
+          showToast('この操作の取り消しデータは期限切れです');
+          return;
+        }
+        // メッセージ内の該当チップを「取り消し済み」に更新
+        for (const m of state.chatMessages) {
+          const hit = (m.reflections || []).find(r => r.id === refId);
+          if (hit && !hit.reverted) {
+            fn();
+            hit.reverted = true;
+            undoRegistry.delete(refId);
+            addSyncLog(`取り消し（Undo）：${hit.label.replace('✓ ', '')}`, 'undo');
+            saveState();
+            renderAll();
+            showToast('変更を取り消しました');
+            return;
+          }
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 5. RENDERING ENGINE
+     *************************************************************************/
+    const MAIN_TABS = [
+      { id: 'home', label: 'ホーム', icon: '🏠' },
+      { id: 'study', label: '学習・研究', icon: '📚' },
+      { id: 'schedule', label: '予定・まとめ', icon: '📅' },
+      { id: 'life', label: 'ライフ・お金', icon: '💊' },
+      { id: 'hobby', label: '趣味・収集', icon: '✨' }
+    ];
+
+    function renderAll() {
+      applyTheme();
+      applyPreviewMode();
+      renderHeaderAndNavs();
+      renderPartner();
+      renderChat();
+      renderMainTab();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'day' ? '🌙 夜へ' : '☀️ 昼へ';
+    }
+
+    function applyPreviewMode() {
+      const stage = document.getElementById('previewStage');
+      stage.classList.remove('preview-win11', 'preview-ipad', 'preview-iphone');
+      if (state.previewMode === 'win11') stage.classList.add('preview-win11');
+      if (state.previewMode === 'ipad') stage.classList.add('preview-ipad');
+      if (state.previewMode === 'iphone') stage.classList.add('preview-iphone');
+
+      document.querySelectorAll('[data-preview]').forEach(btn => {
+        const active = btn.dataset.preview === state.previewMode;
+        btn.style.background = active ? 'var(--accent-cobalt)' : 'transparent';
+        btn.style.color = active ? '#fff' : 'var(--text-muted)';
+      });
+    }
+
+    function renderHeaderAndNavs() {
+      // 同期バッジ
+      const syncBtn = document.getElementById('openSyncBtn');
+      if (state.sync.status === 'warn' && state.sync.errorCount > 0) {
+        syncBtn.innerHTML = `<span style="color: var(--danger-text);">⚠ 要確認 ${state.sync.errorCount}</span>`;
+        syncBtn.style.background = 'var(--warn-bg)';
+      } else {
+        syncBtn.innerHTML = `<span style="color: var(--ok-text);">✓ 同期正常</span>`;
+        syncBtn.style.background = 'var(--ok-bg)';
+      }
+
+      // デスクトップタブ
+      const dt = document.getElementById('desktopTabs');
+      dt.innerHTML = MAIN_TABS.map(t => `
+        <button class="tab-btn ${state.activeTab === t.id ? 'active' : ''}" data-mtab="${t.id}">
+          <span>${t.icon}</span><span>${t.label}</span>
+        </button>
+      `).join('');
+
+      // iPhone 下部ナビ
+      const bn = document.getElementById('bottomNav');
+      bn.innerHTML = MAIN_TABS.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button data-mtab="${t.id}" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold transition"
+                  style="color: ${active ? 'var(--text-main)' : 'var(--text-muted)'};
+                         background: ${active ? 'var(--accent-mustard)' : 'transparent'};">
+            <span class="text-base leading-none">${t.icon}</span>
+            <span>${t.label.split('・')[0]}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-mtab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.mtab;
+          saveState();
+          renderHeaderAndNavs();
+          renderPartner();
+          renderMainTab();
+        });
+      });
+    }
+
+    function renderPartner() {
+      const mode = getActivePartnerMode();
+      const modeLabelMap = { normal: '通常', study: '学習・研究', relax: 'リラックス', game: 'ゲーム・配信' };
+      document.getElementById('partnerHeaderName').textContent = `${state.partner.name}（Lv.${state.partner.level}）`;
+      document.getElementById('partnerModeBadge').textContent = modeLabelMap[mode] || '通常';
+      document.getElementById('partnerExpLabel').textContent = `${state.partner.exp}/${state.partner.nextExp}`;
+      document.getElementById('partnerExpBar').style.width = `${Math.min(100, Math.round((state.partner.exp / state.partner.nextExp) * 100))}%`;
+      document.getElementById('partnerSpeech').textContent = state.partner.speech;
+      document.getElementById('partnerPortrait').innerHTML = buildPartnerSvg(mode, false);
+      document.getElementById('fabMiniPortrait').innerHTML = buildPartnerSvg(mode, true);
+
+      // チャットモードピル
+      document.querySelectorAll('[data-cmode]').forEach(btn => {
+        const active = btn.dataset.cmode === state.chatMode;
+        btn.style.background = active ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)';
+        btn.style.color = active ? '#23344d' : 'var(--text-muted)';
+        btn.style.borderColor = active ? 'var(--border)' : 'var(--border-soft)';
+      });
+    }
+
+    function renderChat() {
+      const log = document.getElementById('chatLog');
+      log.innerHTML = state.chatMessages.map(m => {
+        const isUser = m.role === 'user';
+        const chipsHtml = (m.reflections || []).map(r => `
+          <div class="reflect-chip ${r.reverted ? 'reverted' : ''}">
+            <span class="flex-1 min-w-[140px]">${r.reverted ? '↩ 取り消し済み：' : ''}${escapeHtml(r.label.replace(/^✓\s*/, r.reverted ? '' : '✓ '))}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              ${!r.reverted ? `<button type="button" class="reflect-action-btn" data-jump-tab="${r.targetTab}" data-jump-widget="${r.targetWidgetId}" data-jump-sub="${r.targetSubTab || ''}">確認する</button>` : ''}
+              <button type="button" class="reflect-action-btn" data-undo-ref="${r.id}" ${r.reverted ? 'disabled' : ''}>${r.reverted ? '取消済' : '元に戻す'}</button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[92%] rounded-2xl px-3 py-2 text-xs leading-relaxed border-2 whitespace-pre-wrap"
+                 style="background: ${isUser ? 'var(--accent-cobalt)' : 'var(--bg-surface-alt)'};
+                        color: ${isUser ? '#fff' : 'var(--text-main)'};
+                        border-color: var(--border); box-shadow: var(--shadow-sm);">
+              <div>${escapeHtml(m.text)}</div>
+              ${chipsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+
+      // クイックテストチップ
+      const quickTests = [
+        '頓服薬飲んだ',
+        'ちょっとだるい',
+        'おはよう',
+        '簿記45分やった',
+        'リップ欲しい 3500円',
+        '明日14時 ゼミ提出',
+        '今日21時配信 https://youtu.be/demo',
+        '税効果会計がわからない',
+        'おはよう、ちょっと眠いけど簿記30分やった'
+      ];
+      const qBar = document.getElementById('quickTestChips');
+      qBar.innerHTML = quickTests.map(q => `
+        <button type="button" class="nb-btn text-[10px] py-1 px-2 rounded-full shrink-0" data-qtest="${escapeHtml(q)}">
+          ${q.startsWith('頓服') ? '💊 ' : q.startsWith('ちょっとだるい') ? '😊 ' : q === 'おはよう' ? '☀️ ' : q.startsWith('簿記45') ? '📚 ' : q.startsWith('リップ') ? '🛍 ' : q.startsWith('明日') ? '⏰ ' : q.startsWith('今日21') ? '📺 ' : q.startsWith('税効果') ? '❓ ' : '✨ '}${escapeHtml(q)}
+        </button>
+      `).join('');
+
+      qBar.querySelectorAll('[data-qtest]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('chatInput').value = btn.dataset.qtest;
+          document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+        });
+      });
+
+      log.querySelectorAll('[data-jump-widget]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          jumpToWidget(btn.dataset.jumpTab, btn.dataset.jumpWidget, btn.dataset.jumpSub || null);
+        });
+      });
+
+      log.querySelectorAll('[data-undo-ref]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ChatReflectionEngine.executeUndo(btn.dataset.undoRef);
+        });
+      });
+    }
+
+    function renderMainTab() {
+      const container = document.getElementById('mainContent');
+      if (state.activeTab === 'home') container.innerHTML = viewHome();
+      else if (state.activeTab === 'study') container.innerHTML = viewStudy();
+      else if (state.activeTab === 'schedule') container.innerHTML = viewSchedule();
+      else if (state.activeTab === 'life') container.innerHTML = viewLife();
+      else if (state.activeTab === 'hobby') container.innerHTML = viewHobby();
+      bindTabActions();
+    }
+
+    /* ---------- TAB 1: ホーム ---------- */
+    function viewHome() {
+      const prn = state.medicines.find(m => m.isPrn);
+      const reg = state.medicines.find(m => !m.isPrn);
+      const weeklyStudy = getTotalStudyMin('weekly');
+      const studyPct = Math.round((weeklyStudy / state.studyGoalWeeklyMin) * 100);
+      const sleepPct = Math.round((state.sleepState.lastDurationMin / state.sleepState.goalMin) * 100);
+      const lowAlert = state.medicines.some(m => m.stock <= m.threshold);
+      const moods = [
+        { lv: 5, label: '元気', emoji: '😄' },
+        { lv: 4, label: '良好', emoji: '🙂' },
+        { lv: 3, label: '普通', emoji: '😐' },
+        { lv: 2, label: 'やや不調', emoji: '😮‍💨' },
+        { lv: 1, label: 'つらい', emoji: '🛌' }
+      ];
+
+      return `
+        <div class="space-y-3.5">
+          <!-- バナー -->
+          <div class="nb-card p-4 flex items-center justify-between gap-3 flex-wrap"
+               style="background: linear-gradient(120deg, var(--chip-bg), var(--bg-surface));">
+            <div>
+              <div class="text-[11px] font-extrabold mb-0.5" style="color: var(--accent-cobalt);">TODAY'S PICK・チャット自動反映対応 v5</div>
+              <h1 class="text-base sm:text-lg font-extrabold">おかえり、${escapeHtml(state.partner.callName)}！今日も自分のペースでいこう。</h1>
+              <p class="text-xs mt-0.5" style="color: var(--text-muted);">
+                ${escapeHtml(state.partner.name)}に話しかけると、下の各カードに反映されて「確認する」「元に戻す」チップが出るよ。
+              </p>
+            </div>
+            <button class="nb-btn nb-btn-primary text-xs" onclick="document.getElementById('aiDrawerBackdrop').classList.add('open')">
+              💬 チャットを試す
+            </button>
+          </div>
+
+          <div class="widget-grid">
+            <!-- 天気 -->
+            <section id="widget-weather" class="nb-card p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-bold mb-1" style="color: var(--text-muted);">🌤 今日の天気（${escapeHtml(state.weather.city)}）</div>
+                <div class="text-2xl font-extrabold">${state.weather.temp}℃</div>
+                <div class="text-xs font-bold mt-0.5">${escapeHtml(state.weather.condition)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">最高 ${state.weather.high}℃ / 最低 ${state.weather.low}℃</div>
+              </div>
+              ${dotGaugeSvg(state.weather.precip, `${state.weather.precip}%`, '降水確率', 'var(--accent-cobalt)')}
+            </section>
+
+            <!-- 睡眠時間チェッカー -->
+            <section id="widget-sleep" class="nb-card p-3.5 flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <div class="text-[11px] font-bold mb-1" style="color: var(--text-muted);">🌙 睡眠時間チェッカー</div>
+                <div class="text-xs font-bold">起床 ${state.sleepState.lastWakeTime} / 就寝 ${state.sleepState.lastSleepStart}</div>
+                <div class="text-[11px] mt-0.5" style="color: var(--text-muted);">状態：${state.sleepState.status === 'awake' ? '☀ 活動中' : '🌙 就寝中'}</div>
+                <div class="flex gap-1.5 mt-2">
+                  <button class="nb-btn text-[11px] py-1 px-2" id="quickWakeBtn">☀ 起きた</button>
+                  <button class="nb-btn text-[11px] py-1 px-2" id="quickSleepBtn">🌙 おやすみ</button>
+                </div>
+              </div>
+              ${dotGaugeSvg(sleepPct, formatMin(state.sleepState.lastDurationMin), '目標7.5h', 'var(--accent-lavender)')}
+            </section>
+
+            <!-- 体調チェック -->
+            <section id="widget-health" class="nb-card p-3.5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-bold" style="color: var(--text-muted);">💓 体調チェック</span>
+                <span class="text-[10px] font-bold" style="color: var(--text-muted);">更新 ${state.todayHealth.updatedAt}</span>
+              </div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-2xl">${state.todayHealth.emoji}</span>
+                <div>
+                  <div class="text-sm font-extrabold">${escapeHtml(state.todayHealth.label)}（${state.todayHealth.level}/5）</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(state.todayHealth.memo)}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-5 gap-1">
+                ${moods.map(m => `
+                  <button class="nb-btn py-1 px-0 text-sm" data-quick-health="${m.lv}"
+                    style="background: ${state.todayHealth.level === m.lv ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)'};">
+                    ${m.emoji}
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- お薬クイック -->
+            <section id="widget-meds" class="nb-card p-3.5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[11px] font-bold" style="color: var(--text-muted);">💊 お薬クイック</span>
+                  ${lowAlert ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: var(--danger-bg); color: var(--danger-text);">残少あり</span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: var(--ok-bg); color: var(--ok-text);">在庫OK</span>`}
+                </div>
+                <div class="space-y-1.5 mb-2.5 text-xs font-bold">
+                  <div class="flex justify-between nb-card-soft px-2.5 py-1.5">
+                    <span>${escapeHtml(prn.name)}</span>
+                    <span style="color: ${prn.stock <= prn.threshold ? 'var(--danger-text)' : 'var(--text-main)'};">残 ${prn.stock}${prn.unit}</span>
+                  </div>
+                  <div class="flex justify-between nb-card-soft px-2.5 py-1.5">
+                    <span>${escapeHtml(reg.name)}</span>
+                    <span style="color: ${reg.stock <= reg.threshold ? 'var(--danger-text)' : 'var(--text-main)'};">残 ${reg.stock}${reg.unit}</span>
+                  </div>
+                </div>
+              </div>
+              <button id="homePrnTakeBtn" class="nb-btn nb-btn-coral w-full text-xs">頓服を1錠飲んだ</button>
+            </section>
+
+            <!-- 今週の勉強ログサマリー -->
+            <section id="widget-study-summary" class="nb-card p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold mb-1" style="color: var(--text-muted);">📚 今週の勉強ログ</div>
+                <div class="text-lg font-extrabold">${formatMin(weeklyStudy)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">目標 ${formatMin(state.studyGoalWeeklyMin)}</div>
+                <button class="nb-btn text-[11px] mt-2" onclick="jumpToWidget('study','widget-timer')">⏱ タイマーを開く</button>
+              </div>
+              ${dotGaugeSvg(studyPct, `${studyPct}%`, '週間進捗', 'var(--accent-mint)')}
+            </section>
+
+            <!-- 直近の配信予定 -->
+            <section id="widget-home-streams" class="nb-card p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold" style="color: var(--text-muted);">📺 直近の配信予定</span>
+                <button class="text-[11px] font-bold" style="color: var(--accent-cobalt);" onclick="jumpToWidget('hobby','widget-streams','streams')">すべて →</button>
+              </div>
+              <div class="space-y-1.5">
+                ${state.streams.slice(0, 2).map(s => `
+                  <div class="nb-card-soft px-2.5 py-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-1 font-bold">
+                      <span class="truncate">${escapeHtml(s.creator)}・${escapeHtml(s.datetime)}</span>
+                      <span class="text-[10px] px-1.5 rounded-full" style="background: var(--chip-bg); color: var(--chip-text);">${s.platform}</span>
+                    </div>
+                    <div class="text-[11px] truncate" style="color: var(--text-muted);">${escapeHtml(s.title)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- リマインダー＆定期タスク -->
+          <section class="nb-card p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold">⏰ リマインダー＆Gemini定期タスク</span>
+              <button class="text-[11px] font-bold" style="color: var(--accent-cobalt);" onclick="jumpToWidget('schedule','widget-reminders')">管理 →</button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              ${state.reminders.slice(0, 2).map(r => `
+                <div class="nb-card-soft px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${escapeHtml(r.title)}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">${r.date} ${r.time} ・ ${escapeHtml(r.category)}</div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--warn-bg); color: var(--warn-text);">${r.done ? '完了' : '予定'}</span>
+                </div>
+              `).join('')}
+              ${state.geminiTasks.map(g => `
+                <div class="nb-card-soft px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate">${escapeHtml(g.title)}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">Gemini定期：${escapeHtml(g.schedule)}</div>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--chip-bg); color: var(--chip-text);">${g.done ? '済' : '定期'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ---------- TAB 2: 学習・研究 ---------- */
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+
+    function viewStudy() {
+      const wpList = state.weakPoints.filter(w => state.weakFilter === 'all' || w.status === state.weakFilter);
+      return `
+        <div class="space-y-3.5">
+          <div class="widget-grid">
+            <!-- 勉強時間タイマー -->
+            <section id="widget-timer" class="nb-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-extrabold">⏱ 勉強時間タイマー</h2>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--ok-bg); color: var(--ok-text);">簿記ログ連動</span>
+              </div>
+              <div id="timerDisplay" class="text-4xl font-extrabold text-center py-3 tracking-wider nb-card-soft mb-3">
+                ${formatTimerClock(timerSeconds)}
+              </div>
+              <div class="flex gap-1.5 justify-center flex-wrap">
+                <button id="timerToggleBtn" class="nb-btn nb-btn-primary text-xs">${timerRunning ? '⏸ 一時停止' : '▶ スタート'}</button>
+                <button id="timerFinishBtn" class="nb-btn nb-btn-mint text-xs">✓ 記録して終了</button>
+                <button id="timerResetBtn" class="nb-btn text-xs">↺ リセット</button>
+              </div>
+            </section>
+
+            <!-- 勉強ログ履歴 -->
+            <section id="widget-study-logs" class="nb-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-extrabold">📈 簿記・学習ログ</h2>
+                <span class="text-xs font-extrabold" style="color: var(--accent-mint);">計 ${formatMin(getTotalStudyMin('weekly'))}</span>
+              </div>
+              <div class="space-y-1.5 max-h-48 overflow-y-auto">
+                ${state.studyLogs.map(s => `
+                  <div class="nb-card-soft px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold">${escapeHtml(s.subject)} <span style="color: var(--text-muted); font-weight:500;">(${s.date})</span></div>
+                      <div class="text-[11px] truncate" style="color: var(--text-muted);">${escapeHtml(s.note)}</div>
+                    </div>
+                    <span class="font-extrabold shrink-0" style="color: var(--accent-cobalt);">${s.minutes}分</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- 苦手リスト（簿記教えて君ログ） -->
+          <section id="widget-weakpoints" class="nb-card p-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+              <div>
+                <h2 class="text-sm font-extrabold">❓ 苦手リスト（簿記教えて君ログ）</h2>
+                <p class="text-[11px]" style="color: var(--text-muted);">チャットの「簿記教えて君」で質問すると自動でここに追加されます</p>
+              </div>
+              <div class="flex gap-1">
+                ${['all', '未解決', '復習中', '解決済'].map(f => `
+                  <button class="nb-btn text-[10px] py-0.5 px-2 rounded-full" data-wpfilter="${f}"
+                          style="background: ${state.weakFilter === f ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)'};">
+                    ${f === 'all' ? 'すべて' : f}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${wpList.map(w => `
+                <div class="nb-card-soft p-3 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold">[${escapeHtml(w.topic)}] ${escapeHtml(w.question)}</span>
+                    <button class="nb-btn text-[10px] py-0.5 px-2 rounded-full shrink-0" data-cycle-wp="${w.id}"
+                            style="background: ${w.status === '解決済' ? 'var(--ok-bg)' : w.status === '復習中' ? 'var(--warn-bg)' : 'var(--danger-bg)'};
+                                   color: ${w.status === '解決済' ? 'var(--ok-text)' : w.status === '復習中' ? 'var(--warn-text)' : 'var(--danger-text)'};">
+                      ${w.status}
+                    </button>
+                  </div>
+                  <div class="text-[11px] leading-relaxed" style="color: var(--text-muted);">${escapeHtml(w.answer)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 教材・研究計画 -->
+          <div class="widget-grid">
+            <section class="nb-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-extrabold">📘 簿記1級 教材（趣味本と別枠）</h2>
+                <button id="addTextbookBtn" class="nb-btn text-[11px] py-1 px-2">＋ 教材追加</button>
+              </div>
+              <div class="space-y-2">
+                ${state.textbooks.map(t => `
+                  <div class="nb-card-soft p-2.5 text-xs">
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>${escapeHtml(t.title)}</span>
+                      <span>${t.progress}%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full overflow-hidden border" style="background: var(--bg-surface); border-color: var(--border-soft);">
+                      <div class="h-full" style="width:${t.progress}%; background: var(--accent-cobalt);"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="nb-card p-4">
+              <h2 class="text-sm font-extrabold mb-2">🔬 研究計画（管理会計）</h2>
+              <div class="space-y-2">
+                ${state.researchMilestones.map(m => `
+                  <div class="nb-card-soft p-2.5 text-xs flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold">${escapeHtml(m.title)}</div>
+                      <div class="text-[10px]" style="color: var(--text-muted);">目安：${m.due} ・ 進捗 ${m.progress}%</div>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background: var(--chip-bg); color: var(--chip-text);">${m.status}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function formatTimerClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /* ---------- TAB 3: 予定・まとめ ---------- */
+    function viewSchedule() {
+      const isMonthly = state.summaryPeriod === 'monthly';
+      const totalStudy = getTotalStudyMin(state.summaryPeriod);
+      const avgSleep = Math.round(state.sleepLogs.reduce((a, s) => a + s.durationMin, 0) / Math.max(1, state.sleepLogs.length));
+      const spend = getMonthlySubTotal() + getWishlistPendingTotal();
+
+      return `
+        <div class="space-y-3.5">
+          <!-- スケジュール統合 -->
+          <section id="widget-calendar" class="nb-card p-4">
+            <h2 class="text-sm font-extrabold mb-2.5">📅 今日の予定＆空き時間（Googleカレンダー風）</h2>
+            <div class="space-y-2">
+              ${state.calendarEvents.map(ev => `
+                <div class="nb-card-soft px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-extrabold px-2 py-0.5 rounded-lg border" style="background: var(--bg-surface); border-color: var(--border-soft);">${ev.start}–${ev.end}</span>
+                    <span class="font-bold">${escapeHtml(ev.title)}</span>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                        style="background: ${ev.kind === 'fixed' ? 'var(--chip-bg)' : 'var(--ok-bg)'};
+                               color: ${ev.kind === 'fixed' ? 'var(--chip-text)' : 'var(--ok-text)'};">
+                    ${ev.kind === 'fixed' ? '固定予定' : '学習予定'}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- リマインダー管理 -->
+          <section id="widget-reminders" class="nb-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-extrabold">⏰ リマインダー一覧</h2>
+              <button id="addReminderBtn" class="nb-btn text-[11px] py-1 px-2">＋ 追加</button>
+            </div>
+            <div class="space-y-2">
+              ${state.reminders.map(r => `
+                <label class="nb-card-soft px-3 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" class="accent-[#2b5ca8]" data-toggle-rem="${r.id}" ${r.done ? 'checked' : ''} />
+                    <div class="min-w-0 ${r.done ? 'line-through opacity-55' : ''}">
+                      <div class="font-bold truncate">${escapeHtml(r.title)}</div>
+                      <div class="text-[10px]" style="color: var(--text-muted);">${r.date} ${r.time} ・ ${escapeHtml(r.category)}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="text-xs opacity-60 hover:opacity-100" data-del-rem="${r.id}">✕</button>
+                </label>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 週次・月次 自動まとめ -->
+          <section id="widget-summary" class="nb-card p-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <h2 class="text-sm font-extrabold">📊 ${isMonthly ? '月次' : '週次'}の自動まとめ</h2>
+              <div class="flex gap-1">
+                <button class="nb-btn text-[11px] py-1 px-2.5" data-speriod="weekly" style="background: ${!isMonthly ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)'};">週次</button>
+                <button class="nb-btn text-[11px] py-1 px-2.5" data-speriod="monthly" style="background: ${isMonthly ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)'};">月次</button>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 text-center">
+              <div class="nb-card-soft p-3 flex flex-col items-center">
+                ${dotGaugeSvg(Math.round((totalStudy / (isMonthly ? 2400 : 600)) * 100), formatMin(totalStudy), '勉強時間', 'var(--accent-mint)')}
+                <div class="text-[11px] font-bold mt-1">簿記・英語・研究</div>
+              </div>
+              <div class="nb-card-soft p-3 flex flex-col items-center">
+                ${dotGaugeSvg(Math.round((avgSleep / 450) * 100), formatMin(avgSleep), '平均睡眠', 'var(--accent-lavender)')}
+                <div class="text-[11px] font-bold mt-1">目標 7.5時間</div>
+              </div>
+              <div class="nb-card-soft p-3 flex flex-col items-center">
+                ${dotGaugeSvg(Math.min(100, Math.round((spend / 25000) * 100)), `¥${Math.round(spend / 1000)}k`, '支出目安', 'var(--accent-coral)')}
+                <div class="text-[11px] font-bold mt-1">固定費＋欲しいもの</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* ---------- TAB 4: ライフ・お金 ---------- */
+    function viewLife() {
+      const wishTotal = getWishlistPendingTotal();
+      const budgetPct = Math.round((wishTotal / state.wishlistBudget) * 100);
+      return `
+        <div class="space-y-3.5">
+          <div class="widget-grid">
+            <!-- 薬の個数管理 -->
+            <section class="nb-card p-4">
+              <h2 class="text-sm font-extrabold mb-2.5">💊 薬の個数管理</h2>
+              <div class="space-y-2">
+                ${state.medicines.map(m => `
+                  <div class="nb-card-soft p-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div class="font-bold">${escapeHtml(m.name)}</div>
+                      <div class="text-[10px]" style="color: ${m.stock <= m.threshold ? 'var(--danger-text)' : 'var(--text-muted)'};">
+                        残 ${m.stock}${m.unit}（アラート目安 ${m.threshold}${m.unit}）
+                      </div>
+                    </div>
+                    <div class="flex gap-1">
+                      <button class="nb-btn text-[11px] py-0.5 px-2" data-med-chg="-1" data-med-id="${m.id}">-1</button>
+                      <button class="nb-btn text-[11px] py-0.5 px-2" data-med-chg="5" data-med-id="${m.id}">+5</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 頓服ログ -->
+            <section class="nb-card p-4">
+              <h2 class="text-sm font-extrabold mb-2.5">🕒 頓服薬の服用記録</h2>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto">
+                ${state.prnLogs.map(l => `
+                  <div class="nb-card-soft px-3 py-2 text-xs flex justify-between gap-2">
+                    <div>
+                      <div class="font-bold">${escapeHtml(l.time)} ・ ${escapeHtml(l.medName)} (${l.qty}錠)</div>
+                      <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(l.note)}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+
+          <!-- お金・欲しいものリスト -->
+          <section id="widget-wishlist" class="nb-card p-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div class="flex items-center gap-3">
+                ${dotGaugeSvg(budgetPct, `${budgetPct}%`, '予算消化', budgetPct > 100 ? 'var(--accent-coral)' : 'var(--accent-cobalt)')}
+                <div>
+                  <h2 class="text-sm font-extrabold">🛍 お金・欲しいものリスト</h2>
+                  <p class="text-[11px]" style="color: var(--text-muted);">未購入合計 ¥${wishTotal.toLocaleString()} / 予算 ¥${state.wishlistBudget.toLocaleString()}</p>
+                </div>
+              </div>
+              <button id="addWishlistBtn" class="nb-btn nb-btn-primary text-xs">＋ 追加</button>
+            </div>
+            <div class="widget-grid">
+              ${state.wishlist.map(w => `
+                <div class="nb-card-soft p-2.5 flex items-center justify-between gap-2 text-xs ${w.purchased ? 'opacity-60' : ''}">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate ${w.purchased ? 'line-through' : ''}">${escapeHtml(w.name)}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(w.category)} ・ ¥${w.price.toLocaleString()} ・ 優先:${w.priority}</div>
+                  </div>
+                  <button class="nb-btn text-[10px] py-0.5 px-2 shrink-0" data-toggle-wish="${w.id}">
+                    ${w.purchased ? '購入済' : '買う'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <div class="widget-grid">
+            <!-- サブスク -->
+            <section class="nb-card p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-sm font-extrabold">💳 サブスク管理</h2>
+                <span class="text-xs font-extrabold" style="color: var(--accent-cobalt);">約¥${getMonthlySubTotal().toLocaleString()}/月</span>
+              </div>
+              <div class="space-y-1.5">
+                ${state.subscriptions.map(s => `
+                  <div class="nb-card-soft px-3 py-2 flex justify-between text-xs">
+                    <span class="font-bold">${escapeHtml(s.name)}</span>
+                    <span>¥${s.amount.toLocaleString()}（${s.cycle}）</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <!-- 取扱説明書まとめ -->
+            <section class="nb-card p-4">
+              <h2 class="text-sm font-extrabold mb-2">📄 取扱説明書まとめ</h2>
+              <div class="space-y-1.5">
+                ${state.manuals.map(m => `
+                  <div class="nb-card-soft px-3 py-2 text-xs">
+                    <div class="font-bold">${escapeHtml(m.name)} <span class="text-[10px]" style="color: var(--text-muted);">(${escapeHtml(m.model)})</span></div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">購入 ${m.bought} / 保証 ${m.warranty} ・ ${escapeHtml(m.memo)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ---------- TAB 5: 趣味・収集（拡張プラグイン枠） ---------- */
+    function viewHobby() {
+      const subTabs = [
+        { id: 'books', label: '📚 本' },
+        { id: 'games', label: '🎮 ゲーム' },
+        { id: 'streams', label: '📺 配信予定' },
+        ...state.customCategories.map(c => ({ id: c.id, label: `${c.emoji} ${c.name}` }))
+      ];
+
+      let content = '';
+      if (state.hobbySubTab === 'books') {
+        content = `
+          <div class="nb-card p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-sm font-extrabold">📚 本管理（読んだ・借りた）</h2>
+              <button id="addBookBtn" class="nb-btn nb-btn-primary text-xs">＋ 本を登録</button>
+            </div>
+            <div class="widget-grid">
+              ${state.books.map(b => `
+                <div class="nb-card-soft p-3 text-xs">
+                  <div class="flex justify-between font-bold mb-1">
+                    <span>${escapeHtml(b.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px]" style="background: var(--chip-bg); color: var(--chip-text);">${b.status}${b.due ? ` (${b.due})` : ''}</span>
+                  </div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(b.memo)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="nb-card-soft p-3 text-xs" style="background: var(--warn-bg); color: var(--warn-text);">
+              <strong>✨ 次におすすめの本：</strong>『具体と抽象』— 今の「思考の整理学」「財務会計入門」の履歴にぴったりの1冊！
+            </div>
+          </div>
+        `;
+      } else if (state.hobbySubTab === 'games') {
+        content = `
+          <div class="nb-card p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-sm font-extrabold">🎮 ゲーム管理</h2>
+              <button id="addGameBtn" class="nb-btn nb-btn-primary text-xs">＋ ゲーム登録</button>
+            </div>
+            <div class="widget-grid">
+              ${state.games.map(g => `
+                <div class="nb-card-soft p-3 text-xs">
+                  <div class="flex justify-between font-bold mb-1">
+                    <span>${escapeHtml(g.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px]" style="background: var(--ok-bg); color: var(--ok-text);">${g.status}</span>
+                  </div>
+                  <div class="text-[10px] mb-1" style="color: var(--text-muted);">${g.platform} ・ ${'★'.repeat(g.rating)}</div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(g.memo)}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="nb-card-soft p-3 text-xs" style="background: var(--chip-bg); color: var(--chip-text);">
+              <strong>✨ 次におすすめのゲーム：</strong>『Balatro』 / 『Unpacking』 — スレスパ2好きならハマりやすい爽快カード＆癒やし系！
+            </div>
+          </div>
+        `;
+      } else if (state.hobbySubTab === 'streams') {
+        const list = state.streams.filter(s => {
+          if (state.streamFilter === 'all') return true;
+          return s.platform === state.streamFilter || s.status === state.streamFilter;
+        });
+        content = `
+          <section id="widget-streams" class="nb-card p-4 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h2 class="text-sm font-extrabold">📺 配信予定（YouTube / X）</h2>
+              <div class="flex gap-1 flex-wrap">
+                ${['all', 'YouTube', 'X', 'ライブ中', '予定'].map(f => `
+                  <button class="nb-btn text-[10px] py-0.5 px-2 rounded-full" data-strfilter="${f}"
+                          style="background: ${state.streamFilter === f ? 'var(--accent-mustard)' : 'var(--bg-surface-alt)'};">
+                    ${f === 'all' ? 'すべて' : f}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="widget-grid">
+              ${list.map(s => `
+                <div class="nb-card-soft p-3 text-xs flex justify-between items-center gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 mb-0.5">
+                      <span class="text-[10px] font-bold px-1.5 rounded" style="background: var(--chip-bg); color: var(--chip-text);">${s.platform}</span>
+                      <span class="font-bold">${escapeHtml(s.datetime)}</span>
+                      <span class="text-[10px]" style="color: var(--accent-coral);">${s.status}</span>
+                    </div>
+                    <div class="font-bold truncate">${escapeHtml(s.creator)}：${escapeHtml(s.title)}</div>
+                  </div>
+                  <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener" class="nb-btn text-[10px] py-1 px-2 shrink-0">開く</a>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      } else {
+        const cat = state.customCategories.find(c => c.id === state.hobbySubTab);
+        const items = state.customItems.filter(i => i.catId === state.hobbySubTab);
+        content = `
+          <div class="nb-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">${cat ? `${cat.emoji} ${escapeHtml(cat.name)}` : 'コレクション'}（共通テンプレート）</h2>
+              <button id="addCustomItemBtn" class="nb-btn nb-btn-primary text-xs">＋ 追加</button>
+            </div>
+            <div class="widget-grid">
+              ${items.length === 0 ? `<div class="text-xs" style="color: var(--text-muted);">まだアイテムがありません。「＋ 追加」から登録してね！</div>` : items.map(it => `
+                <div class="nb-card-soft p-3 text-xs">
+                  <div class="flex justify-between font-bold mb-1">
+                    <span>${escapeHtml(it.name)}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full" style="background: var(--chip-bg); color: var(--chip-text);">${escapeHtml(it.status)}</span>
+                  </div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">${escapeHtml(it.memo || '')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3">
+          <div class="nb-card p-2 flex items-center gap-1 overflow-x-auto">
+            ${subTabs.map(st => `
+              <button class="tab-btn text-xs py-1 px-2.5 ${state.hobbySubTab === st.id ? 'active' : ''}" data-hsub="${st.id}">${st.label}</button>
+            `).join('')}
+            <button id="addGenreBtn" class="nb-btn text-xs py-1 px-2.5 ml-auto shrink-0">＋ ジャンル追加</button>
+          </div>
+          ${content}
+        </div>
+      `;
+    }
+
+    function bindTabActions() {
+      // ホーム: 起床 / おやすみ
+      const wBtn = document.getElementById('quickWakeBtn');
+      if (wBtn) wBtn.addEventListener('click', () => triggerQuickChat('おはよう'));
+      const sBtn = document.getElementById('quickSleepBtn');
+      if (sBtn) sBtn.addEventListener('click', () => triggerQuickChat('おやすみ'));
+
+      // ホーム: 体調ボタン
+      document.querySelectorAll('[data-quick-health]').forEach(btn => {
+        btn.addEventListener('click', () => triggerQuickChat(`体調 ${btn.dataset.quickHealth}/5`));
+      });
+
+      // ホーム: 頓服クイック
+      const pBtn = document.getElementById('homePrnTakeBtn');
+      if (pBtn) pBtn.addEventListener('click', () => triggerQuickChat('頓服薬飲んだ'));
+
+      // 学習: タイマー
+      const tToggle = document.getElementById('timerToggleBtn');
+      if (tToggle) {
+        tToggle.addEventListener('click', () => {
+          timerRunning = !timerRunning;
+          if (timerRunning) {
+            timerInterval = setInterval(() => {
+              timerSeconds += 1;
+              const d = document.getElementById('timerDisplay');
+              if (d) d.textContent = formatTimerClock(timerSeconds);
+            }, 1000);
+          } else {
+            clearInterval(timerInterval);
+          }
+          renderMainTab();
+        });
+      }
+      const tFinish = document.getElementById('timerFinishBtn');
+      if (tFinish) {
+        tFinish.addEventListener('click', () => {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          const mins = Math.max(1, Math.round(timerSeconds / 60) || 15);
+          timerSeconds = 0;
+          triggerQuickChat(`簿記を${mins}分勉強した`);
+        });
+      }
+      const tReset = document.getElementById('timerResetBtn');
+      if (tReset) {
+        tReset.addEventListener('click', () => {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          timerSeconds = 0;
+          renderMainTab();
+        });
+      }
+
+      // 苦手リストフィルタ＆ステータス変更
+      document.querySelectorAll('[data-wpfilter]').forEach(b => {
+        b.addEventListener('click', () => { state.weakFilter = b.dataset.wpfilter; renderMainTab(); });
+      });
+      document.querySelectorAll('[data-cycle-wp]').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = state.weakPoints.find(x => x.id === b.dataset.cycleWp);
+          if (!item) return;
+          const order = ['未解決', '復習中', '解決済'];
+          item.status = order[(order.indexOf(item.status) + 1) % order.length];
+          saveState();
+          renderMainTab();
+        });
+      });
+
+      // リマインダー操作
+      document.querySelectorAll('[data-toggle-rem]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const r = state.reminders.find(x => x.id === cb.dataset.toggleRem);
+          if (r) { r.done = cb.checked; saveState(); renderMainTab(); }
+        });
+      });
+      document.querySelectorAll('[data-del-rem]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          state.reminders = state.reminders.filter(x => x.id !== btn.dataset.delRem);
+          saveState();
+          renderMainTab();
+        });
+      });
+
+      // 週次・月次切替
+      document.querySelectorAll('[data-speriod]').forEach(btn => {
+        btn.addEventListener('click', () => { state.summaryPeriod = btn.dataset.speriod; renderMainTab(); });
+      });
+
+      // 薬在庫 +-
+      document.querySelectorAll('[data-med-chg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = state.medicines.find(x => x.id === btn.dataset.medId);
+          if (m) {
+            m.stock = Math.max(0, m.stock + parseInt(btn.dataset.medChg, 10));
+            saveState();
+            renderMainTab();
+          }
+        });
+      });
+
+      // 欲しいもの購入トグル
+      document.querySelectorAll('[data-toggle-wish]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = state.wishlist.find(x => x.id === btn.dataset.toggleWish);
+          if (w) { w.purchased = !w.purchased; saveState(); renderMainTab(); }
+        });
+      });
+
+      // 趣味サブタブ切替
+      document.querySelectorAll('[data-hsub]').forEach(btn => {
+        btn.addEventListener('click', () => { state.hobbySubTab = btn.dataset.hsub; renderMainTab(); });
+      });
+      document.querySelectorAll('[data-strfilter]').forEach(btn => {
+        btn.addEventListener('click', () => { state.streamFilter = btn.dataset.strfilter; renderMainTab(); });
+      });
+
+      // ジャンル追加モーダル
+      const agBtn = document.getElementById('addGenreBtn');
+      if (agBtn) {
+        agBtn.addEventListener('click', () => {
+          openModal('＋ コレクションジャンル追加', `
+            <div class="space-y-3 text-xs">
+              <div class="flex flex-wrap gap-2">
+                <button class="nb-btn" data-add-preset="cosme|コスメ|💄">💄 コスメ</button>
+                <button class="nb-btn" data-add-preset="nail|ネイル|💅">💅 ネイル</button>
+                <button class="nb-btn" data-add-preset="fashion|服|👗">👗 服</button>
+              </div>
+              <form id="customGenreForm" class="flex gap-2">
+                <input id="customGenreName" class="nb-input" placeholder="自由なジャンル名" />
+                <button class="nb-btn nb-btn-primary">追加</button>
+              </form>
+            </div>
+          `, () => {
+            document.querySelectorAll('[data-add-preset]').forEach(p => {
+              p.addEventListener('click', () => {
+                const [id, name, emoji] = p.dataset.addPreset.split('|');
+                if (!state.customCategories.some(c => c.id === id)) {
+                  state.customCategories.push({ id, name, emoji });
+                }
+                state.hobbySubTab = id;
+                saveState();
+                closeModal();
+                renderMainTab();
+                showToast(`${emoji} ${name} タブを追加したよ！`);
+              });
+            });
+            document.getElementById('customGenreForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const name = document.getElementById('customGenreName').value.trim();
+              if (!name) return;
+              const id = 'cat_' + Date.now();
+              state.customCategories.push({ id, name, emoji: '✨' });
+              state.hobbySubTab = id;
+              saveState();
+              closeModal();
+              renderMainTab();
+            });
+          });
+        });
+      }
+
+      // 欲しいもの追加
+      const awBtn = document.getElementById('addWishlistBtn');
+      if (awBtn) {
+        awBtn.addEventListener('click', () => {
+          openModal('🛍 欲しいものを追加', `
+            <form id="wlForm" class="space-y-2.5 text-xs">
+              <input id="wlName" class="nb-input" placeholder="商品名" required />
+              <input id="wlPrice" type="number" class="nb-input" placeholder="価格（円）" required />
+              <div class="flex justify-end gap-2">
+                <button type="button" class="nb-btn" onclick="closeModal()">閉じる</button>
+                <button class="nb-btn nb-btn-primary">追加</button>
+              </div>
+            </form>
+          `, () => {
+            document.getElementById('wlForm').addEventListener('submit', e => {
+              e.preventDefault();
+              state.wishlist.unshift({
+                id: 'wl_' + Date.now(),
+                name: document.getElementById('wlName').value.trim(),
+                category: 'その他',
+                price: Number(document.getElementById('wlPrice').value) || 0,
+                priority: '中',
+                url: '',
+                purchased: false
+              });
+              saveState();
+              closeModal();
+              renderMainTab();
+            });
+          });
+        });
+      }
+    }
+
+    function triggerQuickChat(text) {
+      document.getElementById('chatInput').value = text;
+      document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    }
+
+    /*************************************************************************
+     * 6. MODALS (横断検索 Ctrl+K / 同期＆エラー / 通知設定 / パートナー設定)
+     *************************************************************************/
+    function openModal(title, bodyHtml, onReady) {
+      const root = document.getElementById('modalRoot');
+      root.className = 'modal-backdrop';
+      root.innerHTML = `
+        <div class="nb-card w-full max-w-md p-4 max-h-[86dvh] overflow-y-auto">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b" style="border-color: var(--border-soft);">
+            <h3 class="font-extrabold text-sm">${escapeHtml(title)}</h3>
+            <button type="button" class="nb-btn py-0.5 px-2 text-xs" onclick="closeModal()">✕</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+      if (onReady) onReady();
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modalRoot');
+      root.className = 'hidden';
+      root.innerHTML = '';
+    }
+
+    function openSearchModal() {
+      openModal('🔍 横断検索（Ctrl+K）', `
+        <div class="space-y-2.5">
+          <input id="globalSearchInput" class="nb-input" placeholder="本・ゲーム・取説・苦手リスト・リマインダー・配信・欲しいもの..." autofocus />
+          <div id="globalSearchResults" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
+        </div>
+      `, () => {
+        const input = document.getElementById('globalSearchInput');
+        const resBox = document.getElementById('globalSearchResults');
+        const runSearch = () => {
+          const q = input.value.trim().toLowerCase();
+          const pool = [
+            ...state.books.map(b => ({ label: `📚 本：${b.title}`, sub: b.status, tab: 'hobby', widget: 'mainContent', subTab: 'books' })),
+            ...state.games.map(g => ({ label: `🎮 ゲーム：${g.title}`, sub: g.status, tab: 'hobby', widget: 'mainContent', subTab: 'games' })),
+            ...state.manuals.map(m => ({ label: `📄 取説：${m.name}`, sub: m.model, tab: 'life', widget: 'mainContent' })),
+            ...state.weakPoints.map(w => ({ label: `❓ 苦手：${w.topic} - ${w.question}`, sub: w.status, tab: 'study', widget: 'widget-weakpoints' })),
+            ...state.reminders.map(r => ({ label: `⏰ リマインダー：${r.title}`, sub: `${r.date} ${r.time}`, tab: 'schedule', widget: 'widget-reminders' })),
+            ...state.streams.map(s => ({ label: `📺 配信：${s.creator} ${s.title}`, sub: s.datetime, tab: 'hobby', widget: 'widget-streams', subTab: 'streams' })),
+            ...state.wishlist.map(w => ({ label: `🛍 欲しいもの：${w.name}`, sub: `¥${w.price.toLocaleString()}`, tab: 'life', widget: 'widget-wishlist' })),
+            ...state.studyLogs.map(s => ({ label: `📈 勉強ログ：${s.subject} ${s.minutes}分`, sub: s.note, tab: 'study', widget: 'widget-study-logs' }))
+          ];
+          const hits = q ? pool.filter(p => (p.label + ' ' + p.sub).toLowerCase().includes(q)) : pool.slice(0, 8);
+          resBox.innerHTML = hits.length === 0
+            ? `<div class="text-xs py-3 text-center" style="color: var(--text-muted);">該当する項目が見つかりませんでした</div>`
+            : hits.map((h, i) => `
+              <button type="button" class="w-full text-left nb-card-soft px-3 py-2 text-xs hover:border-current" data-sidx="${i}">
+                <div class="font-bold truncate">${escapeHtml(h.label)}</div>
+                <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(h.sub)}</div>
+              </button>
+            `).join('');
+          resBox.querySelectorAll('[data-sidx]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const target = hits[Number(btn.dataset.sidx)];
+              closeModal();
+              jumpToWidget(target.tab, target.widget, target.subTab || null);
+            });
+          });
+        };
+        input.addEventListener('input', runSearch);
+        runSearch();
+      });
+    }
+
+    function openSyncModal() {
+      openModal('🔄 同期・エラー確認＆ログ', `
+        <div class="space-y-3 text-xs">
+          <div class="space-y-1.5">
+            ${state.sync.services.map(s => `
+              <div class="nb-card-soft px-3 py-2 flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-bold">${escapeHtml(s.name)}</div>
+                  <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(s.detail)}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full font-bold shrink-0"
+                      style="background: ${s.status === 'ok' ? 'var(--ok-bg)' : 'var(--danger-bg)'};
+                             color: ${s.status === 'ok' ? 'var(--ok-text)' : 'var(--danger-text)'};">
+                  ${s.status === 'ok' ? '正常' : '要確認'}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button id="retrySyncBtn" class="nb-btn nb-btn-primary flex-1">再試行する</button>
+            <button id="resetAllBtn" class="nb-btn">サンプルに戻す</button>
+          </div>
+          <div>
+            <div class="font-extrabold mb-1">最近の同期・チャット反映ログ</div>
+            <div class="space-y-1 max-h-36 overflow-y-auto">
+              ${state.sync.logs.map(l => `
+                <div class="text-[11px] nb-card-soft px-2.5 py-1.5 flex gap-2">
+                  <span class="font-bold shrink-0" style="color: var(--text-muted);">${l.time}</span>
+                  <span>${escapeHtml(l.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `, () => {
+        document.getElementById('retrySyncBtn').addEventListener('click', () => {
+          state.sync.status = 'ok';
+          state.sync.errorCount = 0;
+          state.sync.services.forEach(s => { s.status = 'ok'; s.detail = `${nowTimeStr()} 再試行で正常同期`; });
+          applyExpDelta(10);
+          addSyncLog('全サービスの再試行に成功（同期正常）', 'ok');
+          saveState();
+          closeModal();
+          renderHeaderAndNavs();
+          renderPartner();
+          showToast('✓ すべての同期が正常になったよ！（+10 EXP）');
+        });
+        document.getElementById('resetAllBtn').addEventListener('click', () => {
+          state = structuredClone(DEFAULT_STATE);
+          undoRegistry.clear();
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('サンプルデータを初期状態に戻したよ');
+        });
+      });
+    }
+
+    function openNotifModal() {
+      openModal('🔔 通知設定（環境別・おやすみ時間）', `
+        <div class="space-y-2.5 text-xs">
+          <label class="nb-card-soft px-3 py-2 flex justify-between items-center">
+            <span class="font-bold">iPhone 通知</span>
+            <input type="checkbox" class="accent-[#2b5ca8]" id="nfIphone" ${state.notifications.iphone ? 'checked' : ''} />
+          </label>
+          <label class="nb-card-soft px-3 py-2 flex justify-between items-center">
+            <span class="font-bold">iPad 通知</span>
+            <input type="checkbox" class="accent-[#2b5ca8]" id="nfIpad" ${state.notifications.ipad ? 'checked' : ''} />
+          </label>
+          <label class="nb-card-soft px-3 py-2 flex justify-between items-center">
+            <span class="font-bold">Windows 11 通知</span>
+            <input type="checkbox" class="accent-[#2b5ca8]" id="nfWin" ${state.notifications.win11 ? 'checked' : ''} />
+          </label>
+          <div class="flex gap-2 justify-end pt-1">
+            <button id="testNotifBtn" class="nb-btn">テスト通知を出す</button>
+            <button id="saveNotifBtn" class="nb-btn nb-btn-primary">保存</button>
+          </div>
+        </div>
+      `, () => {
+        document.getElementById('testNotifBtn').addEventListener('click', () => showToast('🔔 テスト通知：もうすぐ配信の時間だよ！'));
+        document.getElementById('saveNotifBtn').addEventListener('click', () => {
+          state.notifications.iphone = document.getElementById('nfIphone').checked;
+          state.notifications.ipad = document.getElementById('nfIpad').checked;
+          state.notifications.win11 = document.getElementById('nfWin').checked;
+          saveState();
+          closeModal();
+          showToast('通知設定を保存したよ');
+        });
+      });
+    }
+
+    function openPartnerEditModal() {
+      openModal('🎀 パートナー設定・きせかえ', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <div class="font-bold mb-1">AIパートナーの名前</div>
+            <input id="pNameInput" class="nb-input" value="${escapeHtml(state.partner.name)}" />
+          </div>
+          <div>
+            <div class="font-bold mb-1">あなたの呼び方</div>
+            <input id="pCallInput" class="nb-input" value="${escapeHtml(state.partner.callName)}" />
+          </div>
+          <div>
+            <div class="font-bold mb-1">服装モード</div>
+            <select id="pModeSelect" class="nb-select">
+              <option value="auto" ${state.partner.modeOverride === 'auto' ? 'selected' : ''}>タブに自動連動</option>
+              <option value="normal" ${state.partner.modeOverride === 'normal' ? 'selected' : ''}>通常</option>
+              <option value="study" ${state.partner.modeOverride === 'study' ? 'selected' : ''}>学習・研究</option>
+              <option value="relax" ${state.partner.modeOverride === 'relax' ? 'selected' : ''}>リラックス</option>
+              <option value="game" ${state.partner.modeOverride === 'game' ? 'selected' : ''}>ゲーム・配信</option>
+            </select>
+          </div>
+          <div>
+            <div class="font-bold mb-1">透過PNG立ち絵をアップロード（任意）</div>
+            <input id="pImageUpload" type="file" accept="image/*" class="nb-input text-[11px]" />
+            ${state.partner.customImageDataUrl ? `<button type="button" id="resetSvgBtn" class="nb-btn mt-1.5 text-[11px]">SVG立ち絵に戻す</button>` : ''}
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" class="nb-btn" onclick="closeModal()">キャンセル</button>
+            <button type="button" id="savePartnerBtn" class="nb-btn nb-btn-primary">保存</button>
+          </div>
+        </div>
+      `, () => {
+        const up = document.getElementById('pImageUpload');
+        up.addEventListener('change', e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            state.partner.customImageDataUrl = ev.target.result;
+            saveState();
+            renderPartner();
+            showToast('立ち絵画像を差し替えたよ！');
+          };
+          reader.readAsDataURL(file);
+        });
+        const rst = document.getElementById('resetSvgBtn');
+        if (rst) rst.addEventListener('click', () => {
+          state.partner.customImageDataUrl = null;
+          saveState();
+          renderPartner();
+          closeModal();
+        });
+        document.getElementById('savePartnerBtn').addEventListener('click', () => {
+          state.partner.name = document.getElementById('pNameInput').value.trim() || 'ルミナ';
+          state.partner.callName = document.getElementById('pCallInput').value.trim() || 'マスター';
+          state.partner.modeOverride = document.getElementById('pModeSelect').value;
+          saveState();
+          closeModal();
+          renderPartner();
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 7. INIT & GLOBAL EVENTS
+     *************************************************************************/
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+
+      // テーマ切替（ドット手帳 昼 ⇄ 夜）
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'day' ? 'night' : 'day';
+        saveState();
+        applyTheme();
+      });
+
+      // デバイスプレビュー切替
+      document.querySelectorAll('[data-preview]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.previewMode = btn.dataset.preview;
+          saveState();
+          applyPreviewMode();
+        });
+      });
+
+      // ヘッダーモーダル群
+      document.getElementById('openSearchBtn').addEventListener('click', openSearchModal);
+      document.getElementById('openSyncBtn').addEventListener('click', openSyncModal);
+      document.getElementById('openNotifBtn').addEventListener('click', openNotifModal);
+      document.getElementById('openPartnerEditBtn').addEventListener('click', openPartnerEditModal);
+
+      // Ctrl+K ショートカットで横断検索
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSearchModal();
+        }
+      });
+
+      // チャットモード切替
+      document.querySelectorAll('[data-cmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.chatMode = btn.dataset.cmode;
+          saveState();
+          renderPartner();
+        });
+      });
+
+      // スマホ用チャットドロワー
+      document.getElementById('fabPartnerBtn').addEventListener('click', () => {
+        document.getElementById('aiDrawerBackdrop').classList.add('open');
+      });
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+        document.getElementById('aiDrawerBackdrop').classList.remove('open');
+      });
+      document.getElementById('aiDrawerBackdrop').addEventListener('click', e => {
+        if (e.target.id === 'aiDrawerBackdrop') {
+          document.getElementById('aiDrawerBackdrop').classList.remove('open');
+        }
+      });
+
+      // チャット送信 → 自動反映エンジン実行
+      document.getElementById('chatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+
+        state.chatMessages.push({
+          id: 'u_' + Date.now(),
+          role: 'user',
+          text,
+          reflections: []
+        });
+
+        const result = ChatReflectionEngine.process(text);
+        state.partner.speech = result.replyText.split('\n')[0].slice(0, 56);
+        state.chatMessages.push({
+          id: 'a_' + Date.now(),
+          role: 'ai',
+          text: result.replyText,
+          reflections: result.reflections
+        });
+
+        saveState();
+        renderPartner();
+        renderChat();
+        renderMainTab();
+
+        // 最初の更新対象ウィジェットに軽くパルスを当てる（同一タブ上にある場合）
+        if (result.reflections.length > 0) {
+          const first = result.reflections[0];
+          const el = document.getElementById(first.targetWidgetId);
+          if (el) {
+            el.classList.remove('widget-pulse');
+            void el.offsetWidth;
+            el.classList.add('widget-pulse');
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
