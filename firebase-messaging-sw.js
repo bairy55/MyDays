@@ -1,4 +1,4 @@
-const FIREBASE_SDK_VERSION = 13.4.0;
+const FIREBASE_SDK_VERSION = '13.4.0';
 importScripts(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app-compat.js`);
 importScripts(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-messaging-compat.js`);
 
