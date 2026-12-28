@@ -14,356 +14,113 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
-
-  <!-- Firebase SDK (compat 13.4.0 / firebase-messaging-sw.js と同一バージョン) -->
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js"></script>
 
   <style>
-    /* ====== テーマ定義：ドット手帳（昼）／ドット手帳ナイト（夜） ====== */
     :root, [data-theme="day"] {
-      --bg: #FAF4E6;
-      --dot: #DFD3BC;
-      --surface: #FFFDF8;
-      --surface-2: #F3EAD7;
-      --ink: #264673;
-      --ink-soft: #5A6E8C;
-      --border: #264673;
-      --shadow: #264673;
-      --accent: #F28482;
-      --accent-soft: #FDE7E6;
-      --accent-strong: #E46969;
-      --yellow: #F6BD60;
-      --yellow-soft: #FEF5E3;
-      --sage: #6B9E93;
-      --sage-soft: #E5F1EE;
-      --blue: #5B9BD5;
-      --blue-soft: #E6F2FC;
-      --danger: #D94E4E;
-      --danger-soft: #FCE8E8;
-      --ok: #3B8C6E;
-      --ok-soft: #E3F5EE;
-      --prn-dot: #D96B27;
-      --cond-dot: #3B8C6E;
-      --header-bg: #FFF9EC;
-      --room-top: #F2E9D8;
-      --room-wall: #E9DEC9;
-      --room-floor: #DFCAA6;
+      --bg: #FAF4E6; --dot: #DFD3BC; --surface: #FFFDF8; --surface-2: #F3EAD7;
+      --ink: #264673; --ink-soft: #5A6E8C; --border: #264673; --shadow: #264673;
+      --accent: #F28482; --accent-soft: #FDE7E6; --accent-strong: #E46969;
+      --pill: #8B72B3; --pill-soft: #EFEAF7;
+      --yellow: #F6BD60; --yellow-soft: #FEF5E3;
+      --sage: #6B9E93; --sage-soft: #E5F1EE;
+      --blue: #5B9BD5; --blue-soft: #E6F2FC;
+      --danger: #D94E4E; --danger-soft: #FCE8E8;
+      --ok: #3B8C6E; --ok-soft: #E3F5EE;
+      --prn-dot: #D96B27; --cond-dot: #3B8C6E;
+      --header-bg: #FFF9EC; --room-top: #F2E9D8; --room-wall: #E9DEC9; --room-floor: #DFCAA6;
     }
-
     [data-theme="night"] {
-      --bg: #1B1D2E;
-      --dot: #333857;
-      --surface: #252840;
-      --surface-2: #2F3350;
-      --ink: #F2ECDC;
-      --ink-soft: #AEB5D1;
-      --border: #555C88;
-      --shadow: #0F111E;
-      --accent: #F4978E;
-      --accent-soft: #432B38;
-      --accent-strong: #F4978E;
-      --yellow: #F6C86E;
-      --yellow-soft: #3D3526;
-      --sage: #86C0B4;
-      --sage-soft: #233B3B;
-      --blue: #82B8E8;
-      --blue-soft: #23344F;
-      --danger: #FF7B7B;
-      --danger-soft: #4A242D;
-      --ok: #6AD2A7;
-      --ok-soft: #1E3D34;
-      --prn-dot: #FFAE6B;
-      --cond-dot: #6AD2A7;
-      --header-bg: #22253B;
-      --room-top: #262942;
-      --room-wall: #2B2F4A;
-      --room-floor: #36334A;
+      --bg: #1B1D2E; --dot: #333857; --surface: #252840; --surface-2: #2F3350;
+      --ink: #F2ECDC; --ink-soft: #AEB5D1; --border: #555C88; --shadow: #0F111E;
+      --accent: #F4978E; --accent-soft: #432B38; --accent-strong: #F4978E;
+      --pill: #B39DDB; --pill-soft: #312B4A;
+      --yellow: #F6C86E; --yellow-soft: #3D3526;
+      --sage: #86C0B4; --sage-soft: #233B3B;
+      --blue: #82B8E8; --blue-soft: #23344F;
+      --danger: #FF7B7B; --danger-soft: #4A242D;
+      --ok: #6AD2A7; --ok-soft: #1E3D34;
+      --prn-dot: #FFAE6B; --cond-dot: #6AD2A7;
+      --header-bg: #22253B; --room-top: #262942; --room-wall: #2B2F4A; --room-floor: #36334A;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      margin: 0;
-      padding: 0;
-      height: 100dvh;
-      overflow: hidden;
+      margin: 0; padding: 0; height: 100dvh; overflow: hidden;
       font-family: 'Zen Maru Gothic', 'DM Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif;
-      color: var(--ink);
-      background-color: var(--bg);
+      color: var(--ink); background-color: var(--bg);
       background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
-      background-size: 18px 18px;
-      font-size: 14px;
-      line-height: 1.5;
+      background-size: 18px 18px; font-size: 14px; line-height: 1.5;
     }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
-
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* ====== レイアウト骨格 ====== */
-    .app-shell {
-      display: grid;
-      grid-template-rows: 58px 1fr;
-      grid-template-columns: 1fr;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
+    .app-shell { display: grid; grid-template-rows: 58px 1fr; grid-template-columns: 1fr; height: 100dvh; overflow: hidden; }
     .topbar {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 12px;
-      padding-top: env(safe-area-inset-top);
-      background: var(--header-bg);
-      border-bottom: 2px solid var(--border);
-      z-index: 20;
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0 12px; padding-top: env(safe-area-inset-top); background: var(--header-bg);
+      border-bottom: 2px solid var(--border); z-index: 20;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      border: 2px solid var(--border);
-      background: var(--accent);
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 14px;
-      box-shadow: 2px 2px 0 var(--shadow);
-    }
-
-    .nav-tabs {
-      display: none;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      border: 2px solid transparent;
-      background: transparent;
-      padding: 5px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      white-space: nowrap;
-      transition: transform 0.1s;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; letter-spacing: 0.03em; white-space: nowrap; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 9px; border: 2px solid var(--border); background: var(--accent); display: grid; place-items: center; color: #fff; font-size: 14px; box-shadow: 2px 2px 0 var(--shadow); }
+    .nav-tabs { display: none; align-items: center; gap: 6px; }
+    .tab-btn { border: 2px solid transparent; background: transparent; padding: 5px 12px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 13px; white-space: nowrap; }
     .tab-btn:hover { background: var(--surface-2); }
-    .tab-btn.active {
-      background: var(--yellow);
-      color: #264673;
-      border-color: var(--border);
-      box-shadow: 2px 2px 0 var(--shadow);
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .tab-btn.active { background: var(--yellow); color: #264673; border-color: var(--border); box-shadow: 2px 2px 0 var(--shadow); }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
     .icon-btn, .pill-btn {
-      border: 2px solid var(--border);
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 5px 9px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 12px;
-      box-shadow: 2px 2px 0 var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+      border: 2px solid var(--border); background: var(--surface); border-radius: 10px; padding: 5px 9px;
+      cursor: pointer; font-weight: 700; font-size: 12px; box-shadow: 2px 2px 0 var(--shadow);
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
-
-    .icon-btn:active, .pill-btn:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 var(--shadow);
-    }
-
+    .icon-btn:active, .pill-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
     .sync-badge.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
     .sync-badge.warn { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
     .sync-badge.offline { background: var(--yellow-soft); color: #946200; border-color: #C79229; }
     [data-theme="night"] .sync-badge.offline { color: var(--yellow); }
 
-    .main-pane {
-      overflow-y: auto;
-      padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .unconfigured-banner {
-      background: var(--yellow-soft);
-      border: 2px dashed #C79229;
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-    }
-
+    .main-pane { overflow-y: auto; padding: 14px 14px calc(86px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+    .unconfigured-banner { background: var(--yellow-soft); border: 2px dashed #C79229; border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
     .section-view { display: none; }
     .section-view.active { display: block; }
-
-    .view-heading {
-      font-size: 17px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: 3px 3px 0 var(--shadow);
-      position: relative;
-      transition: background-color 0.25s;
-    }
-
+    .view-heading { font-size: 17px; font-weight: 700; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border: 2px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 3px 3px 0 var(--shadow); position: relative; transition: background-color 0.25s; }
     .card.span-2 { grid-column: 1 / -1; }
     .card.coral { background: var(--accent-soft); }
     .card.sage { background: var(--sage-soft); }
     .card.yellow { background: var(--yellow-soft); }
     .card.blue { background: var(--blue-soft); }
+    .card.pill-tint { background: var(--pill-soft); }
+    .card-title { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-sub { font-size: 12px; color: var(--ink-soft); }
+    .flash-highlight { animation: cardFlash 0.6s ease 3; outline: 3px solid var(--accent); outline-offset: 2px; }
+    @keyframes cardFlash { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); box-shadow: 0 0 0 4px rgba(242,132,130,0.45); } }
 
-    .card-title {
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin: 0 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .card-sub {
-      font-size: 12px;
-      color: var(--ink-soft);
-    }
-
-    .flash-highlight {
-      animation: cardFlash 0.6s ease 3;
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    @keyframes cardFlash {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.015); box-shadow: 0 0 0 4px rgba(242,132,130,0.45); }
-    }
-
-    .hero-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
+    .hero-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .hero-date { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 12px; color: var(--ink-soft); }
     .hero-greet { font-size: 17px; font-weight: 700; margin: 2px 0 4px; }
-
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-    }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface); }
     .chip.warn { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
     .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
     .chip.accent { background: var(--accent); color: #fff; }
     .chip.soft-pink { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+    .chip.pill-chip { background: var(--pill-soft); color: var(--ink); border-color: var(--pill); }
     .chip.low { background: var(--yellow); color: #264673; }
     .chip.clickable { cursor: pointer; }
+    .sync-err-box { background: var(--danger-soft); color: var(--danger); border: 1.5px solid var(--danger); border-radius: 10px; padding: 7px 10px; font-size: 12px; margin-top: 8px; word-break: break-word; }
 
-    .gauge-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .dot-gauge {
-      width: 82px;
-      height: 82px;
-      flex-shrink: 0;
-    }
-
-    .gauge-val {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.1;
-    }
-
-    .timer-display {
-      font-family: 'DM Sans', monospace;
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-align: center;
-      padding: 8px 0;
-    }
-
+    .gauge-row { display: flex; align-items: center; gap: 14px; }
+    .dot-gauge { width: 82px; height: 82px; flex-shrink: 0; }
+    .gauge-val { font-family: 'DM Sans', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.1; }
+    .timer-display { font-family: 'DM Sans', monospace; font-size: 32px; font-weight: 700; letter-spacing: 0.04em; text-align: center; padding: 8px 0; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-
     .btn {
-      border: 2px solid var(--border);
-      background: var(--surface);
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 12.5px;
-      cursor: pointer;
-      box-shadow: 2px 2px 0 var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
+      border: 2px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; box-shadow: 2px 2px 0 var(--shadow);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--shadow); }
     .btn.primary { background: var(--accent); color: #fff; }
@@ -371,599 +128,146 @@
     .btn.sage { background: var(--sage); color: #fff; }
     .btn.ghost { box-shadow: none; background: var(--surface-2); border-width: 1.5px; }
     .btn.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); box-shadow: none; }
-    .btn.sm { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; }
+    .btn.sm { padding: 3px 8px; font-size: 11.5px; border-radius: 8px; }
+    .btn.xs { padding: 2px 6px; font-size: 11px; border-radius: 7px; box-shadow: none; border-width: 1.5px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 3px; color: var(--ink-soft); }
-    .input, .select, .textarea {
-      width: 100%;
-      padding: 7px 10px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      outline: none;
-    }
+    .input, .select, .textarea { width: 100%; padding: 7px 10px; border-radius: 10px; border: 2px solid var(--border); background: var(--surface); outline: none; }
     .input:focus, .select:focus, .textarea:focus { box-shadow: 0 0 0 3px rgba(242,132,130,0.3); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
 
     .item-list { display: flex; flex-direction: column; gap: 8px; }
     .list-row {
-      background: var(--surface-2);
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 10px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
+      background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 11px; padding: 8px 10px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 12.5px; flex-wrap: wrap;
     }
+    .list-row > .row-main { flex: 1; min-width: 160px; }
+    .list-row > .row-side { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: flex-end; flex-shrink: 0; }
     .list-row strong { display: block; font-size: 13px; }
     .empty-msg { font-size: 12.5px; color: var(--ink-soft); padding: 10px 2px; text-align: center; }
 
-    /* ====== Phase 3A: 生理管理カレンダー ====== */
-    .p-summary-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .p-cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .p-month-label {
-      font-family: 'DM Sans', 'Zen Maru Gothic', sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .p-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
-      font-size: 11px;
-      color: var(--ink-soft);
-      margin-bottom: 8px;
-      align-items: center;
-    }
-
-    .p-legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .p-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      display: inline-block;
-      border: 1.5px solid var(--border);
-    }
+    /* ====== 生理・ピル休薬カレンダー ====== */
+    .p-summary-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .p-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .p-month-label { font-family: 'DM Sans', 'Zen Maru Gothic', sans-serif; font-weight: 700; font-size: 15px; }
+    .p-legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 11px; color: var(--ink-soft); margin-bottom: 8px; align-items: center; }
+    .p-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .p-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid var(--border); }
     .p-swatch.period { background: var(--accent-soft); border-color: var(--accent-strong); }
     .p-swatch.pred { background: transparent; border: 1.5px dashed var(--accent-strong); }
     .p-swatch.pms { background: var(--yellow-soft); border-color: var(--yellow); }
-
-    .p-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-    }
+    .p-swatch.pill-b { background: var(--pill-soft); border-color: var(--pill); }
+    .p-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .p-dot.cond { background: var(--cond-dot); }
     .p-dot.prn { background: var(--prn-dot); }
-
-    .p-cal-dow {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      margin-bottom: 4px;
-    }
+    .p-dot.pill-d { background: var(--pill); }
+    .p-cal-dow, .p-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .p-cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
     .p-cal-dow span:first-child { color: var(--danger); }
     .p-cal-dow span:last-child { color: var(--blue); }
-
-    .p-cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-    }
-
     .p-cal-cell {
-      min-width: 0;
-      min-height: 52px;
-      padding: 4px 3px;
-      border-radius: 9px;
-      border: 1.5px solid rgba(38, 70, 115, 0.22);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 2px;
-      cursor: pointer;
-      transition: transform 0.08s, border-color 0.12s;
-      position: relative;
-      text-align: center;
+      min-width: 0; min-height: 54px; padding: 4px 2px; border-radius: 9px; border: 1.5px solid rgba(38,70,115,0.22);
+      background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 2px; cursor: pointer; position: relative; text-align: center;
     }
-    [data-theme="night"] .p-cal-cell {
-      border-color: rgba(174, 181, 209, 0.24);
-    }
-    .p-cal-cell:active { transform: scale(0.96); }
-    .p-cal-cell.is-empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-      pointer-events: none;
-    }
-    .p-cal-cell.is-pms {
-      background: var(--yellow-soft);
-      border-color: rgba(246, 189, 96, 0.75);
-    }
-    .p-cal-cell.is-predicted {
-      border: 1.8px dashed var(--accent-strong);
-      background: transparent;
-    }
-    .p-cal-cell.is-period-span {
-      background: var(--accent-soft);
-      border-color: rgba(242, 132, 130, 0.65);
-    }
-    .p-cal-cell.is-period {
-      background: var(--accent-soft);
-      border-color: var(--accent-strong);
-      border-width: 2px;
-    }
-    .p-cal-cell.is-selected {
-      outline: 2.5px solid var(--ink);
-      outline-offset: -1px;
-      box-shadow: 0 2px 6px rgba(38, 70, 115, 0.18);
-      z-index: 2;
-    }
-
-    .p-day-num {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      line-height: 1;
-      padding: 2px 5px;
-      border-radius: 999px;
-    }
-    .p-cal-cell.is-today .p-day-num {
-      background: var(--ink);
-      color: var(--bg);
-    }
-
-    .p-cal-mid {
-      font-size: 9.5px;
-      font-weight: 700;
-      line-height: 1.1;
-      min-height: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-    .p-mini-tag {
-      background: var(--accent-strong);
-      color: #fff;
-      border-radius: 4px;
-      padding: 0 3px;
-      font-size: 9px;
-    }
-
-    .p-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-height: 8px;
-    }
-
-    .p-editor {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 13px;
-      border: 2px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .p-editor-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-weight: 700;
-      font-size: 13.5px;
-    }
-
-    .p-health-overlay {
-      background: var(--surface);
-      border: 1.5px dashed var(--border);
-      border-radius: 10px;
-      padding: 7px 9px;
-      font-size: 11.5px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px 10px;
-      align-items: center;
-    }
-
-    .p-pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .p-pill {
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .p-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--ink);
-    }
-    .p-pill.sym.active {
-      background: var(--ink);
-      color: var(--bg);
-    }
-
-    @media (min-width: 640px) {
-      .p-cal-cell { min-height: 62px; padding: 5px 4px; }
-      .p-day-num { font-size: 12.5px; }
-      .p-cal-mid { font-size: 10.5px; }
-    }
+    [data-theme="night"] .p-cal-cell { border-color: rgba(174,181,209,0.24); }
+    .p-cal-cell.is-empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .p-cal-cell.is-pms { background: var(--yellow-soft); border-color: rgba(246,189,96,0.75); }
+    .p-cal-cell.is-pill-break-pred { background: var(--pill-soft); border: 1.5px dashed var(--pill); }
+    .p-cal-cell.is-pill-break { background: var(--pill-soft); border: 2px solid var(--pill); }
+    .p-cal-cell.is-predicted { border: 1.8px dashed var(--accent-strong); background: transparent; }
+    .p-cal-cell.is-period-span { background: var(--accent-soft); border-color: rgba(242,132,130,0.65); }
+    .p-cal-cell.is-period { background: var(--accent-soft); border-color: var(--accent-strong); border-width: 2px; }
+    .p-cal-cell.is-period.is-pill-break, .p-cal-cell.is-period-span.is-pill-break { box-shadow: inset 0 0 0 2px var(--pill); }
+    .p-cal-cell.is-selected { outline: 2.5px solid var(--ink); outline-offset: -1px; z-index: 2; }
+    .p-day-num { font-family: 'DM Sans', sans-serif; font-size: 11.5px; font-weight: 700; line-height: 1; padding: 2px 5px; border-radius: 999px; }
+    .p-cal-cell.is-today .p-day-num { background: var(--ink); color: var(--bg); }
+    .p-cal-mid { font-size: 9px; font-weight: 700; line-height: 1.1; min-height: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px; }
+    .p-mini-tag { background: var(--accent-strong); color: #fff; border-radius: 4px; padding: 0 3px; font-size: 8.5px; }
+    .p-mini-tag.pill { background: var(--pill); }
+    .p-dots { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 8px; }
+    .p-editor { margin-top: 12px; padding: 12px; border-radius: 13px; border: 2px solid var(--border); background: var(--surface-2); }
+    .p-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; font-size: 13.5px; flex-wrap: wrap; }
+    .p-health-overlay { background: var(--surface); border: 1.5px dashed var(--border); border-radius: 10px; padding: 7px 9px; font-size: 11.5px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; }
+    .p-pill-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .p-pill { border: 1.5px solid var(--border); background: var(--surface); border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .p-pill.active { background: var(--accent); color: #fff; border-color: var(--ink); }
+    .p-pill.med-pill.active { background: var(--pill); color: #fff; border-color: var(--ink); }
+    .p-pill.sym.active { background: var(--ink); color: var(--bg); }
+    @media (min-width: 640px) { .p-cal-cell { min-height: 64px; padding: 5px 4px; } .p-day-num { font-size: 12.5px; } }
 
     /* ====== AIパートナー・ドロワー ====== */
     .partner-pane {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 86dvh;
-      background: var(--surface);
-      border-top: 2.5px solid var(--border);
-      border-radius: 20px 20px 0 0;
-      box-shadow: 0 -6px 24px rgba(0,0,0,0.18);
-      display: flex;
-      flex-direction: column;
-      transform: translateY(105%);
-      transition: transform 0.25s ease;
-      z-index: 40;
-      overflow: hidden;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 86dvh; background: var(--surface);
+      border-top: 2.5px solid var(--border); border-radius: 20px 20px 0 0; box-shadow: 0 -6px 24px rgba(0,0,0,0.18);
+      display: flex; flex-direction: column; transform: translateY(105%); transition: transform 0.25s ease; z-index: 40; overflow: hidden;
     }
-
     .partner-pane.drawer-open { transform: translateY(0); }
-
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15,17,30,0.45);
-      z-index: 35;
-    }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,17,30,0.45); z-index: 35; }
     .drawer-backdrop.open { display: block; }
-
-    .partner-stage {
-      background: linear-gradient(180deg, var(--room-top) 0%, var(--room-wall) 62%, var(--room-floor) 62%, var(--room-floor) 100%);
-      border-bottom: 2px solid var(--border);
-      padding: 10px 12px 8px;
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .partner-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
+    .partner-stage { background: linear-gradient(180deg, var(--room-top) 0%, var(--room-wall) 62%, var(--room-floor) 62%, var(--room-floor) 100%); border-bottom: 2px solid var(--border); padding: 10px 12px 8px; flex-shrink: 0; }
+    .partner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .partner-meta { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
-    .lv-badge {
-      background: var(--yellow);
-      color: #264673;
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      padding: 1px 8px;
-      font-size: 11px;
-      font-family: 'DM Sans', sans-serif;
-    }
-
-    .exp-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
+    .lv-badge { background: var(--yellow); color: #264673; border: 1.5px solid var(--border); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-family: 'DM Sans', sans-serif; }
+    .exp-bar { width: 100%; height: 8px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
     .exp-fill { height: 100%; background: var(--accent); transition: width 0.35s ease; }
-
-    .avatar-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .avatar-box {
-      width: 108px;
-      height: 114px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-    }
-    .avatar-box svg, .avatar-box img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
-
-    .speech-bubble {
-      flex: 1;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      box-shadow: 2px 2px 0 var(--shadow);
-      position: relative;
-    }
-
-    .chat-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--bg);
-      background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-      background-size: 16px 16px;
-    }
-
-    .msg-bubble {
-      max-width: 90%;
-      padding: 8px 11px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      font-size: 12.5px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg-bubble.user {
-      align-self: flex-end;
-      background: var(--yellow-soft);
-    }
-    .msg-bubble.ai {
-      align-self: flex-start;
-      background: var(--surface);
-      box-shadow: 2px 2px 0 var(--shadow);
-    }
-    .msg-bubble.error {
-      align-self: flex-start;
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-
+    .avatar-row { display: flex; align-items: center; gap: 10px; }
+    .avatar-box { width: 108px; height: 114px; flex-shrink: 0; display: grid; place-items: center; }
+    .avatar-box svg, .avatar-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .speech-bubble { flex: 1; background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 8px 10px; font-size: 12px; font-weight: 500; box-shadow: 2px 2px 0 var(--shadow); }
+    .chat-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px); background-size: 16px 16px; }
+    .msg-bubble { max-width: 90%; padding: 8px 11px; border-radius: 14px; border: 1.5px solid var(--border); font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+    .msg-bubble.user { align-self: flex-end; background: var(--yellow-soft); }
+    .msg-bubble.ai { align-self: flex-start; background: var(--surface); box-shadow: 2px 2px 0 var(--shadow); }
+    .msg-bubble.error { align-self: flex-start; background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
     .action-cards { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
-    .action-chip-card {
-      background: var(--sage-soft);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .action-chip-card.undone {
-      background: var(--surface-2);
-      opacity: 0.72;
-      text-decoration: line-through;
-    }
+    .action-chip-card { background: var(--sage-soft); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; font-size: 11.5px; display: flex; flex-direction: column; gap: 4px; }
+    .action-chip-card.undone { background: var(--surface-2); opacity: 0.72; text-decoration: line-through; }
     .action-chip-actions { display: flex; gap: 6px; flex-wrap: wrap; text-decoration: none; }
-
-    .quick-prompts {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      padding: 6px 10px 4px;
-      background: var(--surface);
-      border-top: 1.5px solid var(--border);
-      flex-shrink: 0;
-    }
-    .quick-prompts button {
-      flex-shrink: 0;
-      border: 1.5px solid var(--border);
-      background: var(--surface-2);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chat-input-bar {
-      display: flex;
-      gap: 6px;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: var(--surface);
-      flex-shrink: 0;
-    }
+    .quick-prompts { display: flex; gap: 5px; overflow-x: auto; padding: 6px 10px 4px; background: var(--surface); border-top: 1.5px solid var(--border); flex-shrink: 0; }
+    .quick-prompts button { flex-shrink: 0; border: 1.5px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chat-input-bar { display: flex; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); flex-shrink: 0; }
     .chat-input-bar input { flex: 1; }
 
     .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: calc(60px + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      background: var(--header-bg);
-      border-top: 2px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      z-index: 25;
+      position: fixed; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom); background: var(--header-bg); border-top: 2px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 25;
     }
-    .bnav-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      cursor: pointer;
-    }
+    .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
     .bnav-btn.active { color: var(--ink); }
-    .bnav-btn.active .bnav-ico {
-      background: var(--yellow);
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      padding: 1px 10px;
-    }
+    .bnav-btn.active .bnav-ico { background: var(--yellow); border: 1.5px solid var(--border); border-radius: 10px; padding: 1px 10px; }
     .bnav-ico { font-size: 16px; line-height: 1.2; }
-
-    .partner-fab {
-      position: fixed;
-      right: 14px;
-      bottom: calc(70px + env(safe-area-inset-bottom));
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 2.5px solid var(--border);
-      background: var(--accent);
-      box-shadow: 3px 3px 0 var(--shadow);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      z-index: 28;
-      padding: 0;
-    }
+    .partner-fab { position: fixed; right: 14px; bottom: calc(70px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border-radius: 50%; border: 2.5px solid var(--border); background: var(--accent); box-shadow: 3px 3px 0 var(--shadow); cursor: pointer; display: grid; place-items: center; overflow: hidden; z-index: 28; padding: 0; }
     .partner-fab svg, .partner-fab img { width: 52px; height: 52px; object-fit: contain; }
-
-    .drawer-close-btn { display: inline-flex; }
 
     @media (min-width: 1024px) {
       .app-shell { grid-template-columns: 1fr 360px; }
       .nav-tabs { display: flex; }
       .bottom-nav, .partner-fab, .drawer-backdrop, .drawer-close-btn { display: none !important; }
       .main-pane { padding: 18px 20px 28px; }
-      .partner-pane {
-        position: static;
-        height: auto;
-        transform: none !important;
-        border-top: none;
-        border-left: 2px solid var(--border);
-        border-radius: 0;
-        box-shadow: none;
-        z-index: 10;
-      }
+      .partner-pane { position: static; height: auto; transform: none !important; border-top: none; border-left: 2px solid var(--border); border-radius: 0; box-shadow: none; z-index: 10; }
       .chat-input-bar { padding-bottom: 10px; }
     }
-
     @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
       .app-shell { grid-template-columns: 1fr 300px; }
       .nav-tabs { display: flex; }
       .bottom-nav, .partner-fab, .drawer-backdrop, .drawer-close-btn { display: none !important; }
       .main-pane { padding: 14px 16px 24px; }
-      .partner-pane {
-        position: static;
-        height: auto;
-        transform: none !important;
-        border-top: none;
-        border-left: 2px solid var(--border);
-        border-radius: 0;
-        box-shadow: none;
-        z-index: 10;
-      }
+      .partner-pane { position: static; height: auto; transform: none !important; border-top: none; border-left: 2px solid var(--border); border-radius: 0; box-shadow: none; z-index: 10; }
       .avatar-box { width: 92px; height: 98px; }
       .chat-input-bar { padding-bottom: 10px; }
     }
 
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15,17,30,0.52);
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,17,30,0.52); z-index: 60; align-items: center; justify-content: center; padding: 14px; }
     .modal-overlay.open { display: flex; }
-
-    .modal-box {
-      width: 100%;
-      max-width: 520px;
-      max-height: 88dvh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 2.5px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 5px 5px 0 var(--shadow);
-      padding: 16px;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      font-weight: 700;
-      font-size: 15px;
-    }
-
-    .toast-wrap {
-      position: fixed;
-      top: 66px;
-      right: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 80;
-      pointer-events: none;
-    }
-    .toast {
-      background: var(--ink);
-      color: var(--bg);
-      padding: 8px 13px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      border: 2px solid var(--border);
-      box-shadow: 2px 2px 0 var(--shadow);
-      pointer-events: auto;
-    }
+    .modal-box { width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto; background: var(--surface); border: 2.5px solid var(--border); border-radius: 18px; box-shadow: 5px 5px 0 var(--shadow); padding: 16px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-weight: 700; font-size: 15px; }
+    .toast-wrap { position: fixed; top: 66px; right: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 80; pointer-events: none; }
+    .toast { background: var(--ink); color: var(--bg); padding: 8px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; border: 2px solid var(--border); box-shadow: 2px 2px 0 var(--shadow); pointer-events: auto; }
     .toast.err { background: var(--danger); color: #fff; border-color: #8f2222; }
     .hide-sm { display: inline; }
     @media (max-width: 600px) { .hide-sm { display: none; } }
@@ -971,13 +275,8 @@
 </head>
 <body data-theme="day">
   <div class="app-shell">
-    <!-- 上部バー -->
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">✦</span>
-        <span>My Days</span>
-      </div>
-
+      <div class="brand"><span class="brand-mark">✦</span><span>My Days</span></div>
       <nav class="nav-tabs" aria-label="メインメニュー">
         <button class="tab-btn active" data-tab="home">🏠 ホーム</button>
         <button class="tab-btn" data-tab="study">📚 学習・研究</button>
@@ -985,7 +284,6 @@
         <button class="tab-btn" data-tab="life">💊 生活・お金</button>
         <button class="tab-btn" data-tab="hobby">🎮 趣味・配信</button>
       </nav>
-
       <div class="top-actions">
         <button class="pill-btn" id="btn-open-search" title="横断検索 (Ctrl+K)">🔍 <span class="hide-sm">検索</span></button>
         <button class="pill-btn sync-badge offline" id="btn-open-sync">未接続</button>
@@ -994,10 +292,9 @@
       </div>
     </header>
 
-    <!-- 左：メインスペース -->
     <main class="main-pane" id="main-pane">
       <div class="unconfigured-banner" id="unconfigured-banner" style="display:none;">
-        <span><strong>GAS API が未設定です。</strong> 初回のみ URL と APP_TOKEN を登録すると、スプレッドシート・Gemini・Web Push と同期します。</span>
+        <span><strong>GAS API が未設定です。</strong> 初回のみ URL と APP_TOKEN を登録すると同期します。</span>
         <button class="btn primary sm" id="btn-banner-settings">接続設定を開く</button>
       </div>
 
@@ -1019,10 +316,7 @@
           </div>
 
           <div class="card" id="card-boki-today">
-            <div class="card-title">
-              <span>📘 今日の簿記</span>
-              <span class="card-sub" id="boki-goal-label">目標 —分</span>
-            </div>
+            <div class="card-title"><span>📘 今日の簿記</span><span class="card-sub" id="boki-goal-label">目標 —分</span></div>
             <div class="gauge-row">
               <div class="dot-gauge" id="gauge-boki"></div>
               <div>
@@ -1056,10 +350,7 @@
           </div>
 
           <div class="card" id="card-health-today">
-            <div class="card-title">
-              <span>🌤 睡眠・体調チェック</span>
-              <span class="card-sub" id="health-summary-chip">未記録</span>
-            </div>
+            <div class="card-title"><span>🌤 睡眠・体調チェック</span><span class="card-sub" id="health-summary-chip">未記録</span></div>
             <div class="btn-row" style="margin-bottom:8px;">
               <button class="btn yellow sm" data-health="wake:now">☀ おはよう</button>
               <button class="btn sm" data-health="sleep_start:now">🌙 おやすみ</button>
@@ -1074,56 +365,45 @@
           </div>
 
           <div class="card coral" id="card-meds">
-            <div class="card-title">
-              <span>💊 お薬・頓服管理</span>
-              <span class="card-sub" id="med-alert-badge"></span>
-            </div>
-            <div class="item-list" id="home-med-list">
-              <div class="empty-msg">登録済みのお薬がここに表示されます</div>
-            </div>
+            <div class="card-title"><span>💊 お薬・頓服管理</span><span class="card-sub" id="med-alert-badge"></span></div>
+            <div class="item-list" id="home-med-list"><div class="empty-msg">登録済みのお薬がここに表示されます</div></div>
             <div class="btn-row" style="margin-top:10px;">
               <button class="btn primary sm" id="btn-quick-prn">＋ 頓服を飲んだ</button>
-              <button class="btn sm" data-goto-tab="life">生活タブへ</button>
+              <button class="btn sm" data-goto-tab="life">管理・補充</button>
             </div>
           </div>
 
           <div class="card" id="card-reminders">
-            <div class="card-title">
-              <span>⏰ 未完了リマインダー</span>
-              <button class="btn ghost sm" data-goto-tab="schedule">追加・管理</button>
-            </div>
-            <div class="item-list" id="home-reminder-list">
-              <div class="empty-msg">リマインダーはありません</div>
-            </div>
+            <div class="card-title"><span>⏰ 未完了リマインダー</span><button class="btn ghost sm" data-goto-tab="schedule">追加・管理</button></div>
+            <div class="item-list" id="home-reminder-list"><div class="empty-msg">リマインダーはありません</div></div>
           </div>
 
           <div class="card sage" id="card-streams">
-            <div class="card-title">
-              <span>📺 直近の配信予定</span>
-              <button class="btn ghost sm" data-goto-tab="hobby">一覧へ</button>
-            </div>
-            <div class="item-list" id="home-stream-list">
-              <div class="empty-msg">配信予定はまだありません</div>
-            </div>
+            <div class="card-title"><span>📺 直近の配信予定</span><button class="btn ghost sm" data-goto-tab="hobby">一覧へ</button></div>
+            <div class="item-list" id="home-stream-list"><div class="empty-msg">配信予定はまだありません</div></div>
           </div>
         </div>
       </section>
 
       <!-- 2. 学習・研究 -->
       <section class="section-view" id="view-study">
-        <h2 class="view-heading">
-          <span>📚 学習・研究</span>
-          <span class="card-sub" id="boki-conn-label">簿記ログ_DB 連携</span>
-        </h2>
+        <h2 class="view-heading"><span>📚 学習・研究</span><span class="card-sub" id="boki-conn-label">簿記ログ_DB 連携</span></h2>
         <div class="card-grid">
+          <div class="card span-2 blue" id="card-boki-sync">
+            <div class="card-title">
+              <span>🔄 Notion・Googleドキュメント同期</span>
+              <button class="btn primary sm" id="btn-sync-external">↻ 今すぐ同期</button>
+            </div>
+            <div class="chip-row" id="study-sync-chips"></div>
+            <div class="card-sub" id="study-sync-meta" style="margin-top:6px;">接続後に同期状況が表示されます</div>
+            <div id="study-sync-errors"></div>
+          </div>
+
           <div class="card">
             <div class="card-title"><span>✎ 簿記ログを手動記録</span></div>
             <form id="form-boki-log">
               <div class="form-grid">
-                <div class="field">
-                  <label>日付</label>
-                  <input type="date" class="input" name="date" id="boki-date">
-                </div>
+                <div class="field"><label>日付</label><input type="date" class="input" name="date" id="boki-date"></div>
                 <div class="field">
                   <label>科目</label>
                   <select class="select" name="subject">
@@ -1135,40 +415,25 @@
                 </div>
               </div>
               <div class="form-grid">
-                <div class="field">
-                  <label>学習内容（タイトル）</label>
-                  <input type="text" class="input" name="title" required placeholder="例：商品売買 例題1 解き直し">
-                </div>
-                <div class="field">
-                  <label>学習時間（分）</label>
-                  <input type="number" class="input" name="minutes" required min="1" value="30">
-                </div>
+                <div class="field"><label>学習内容（タイトル）</label><input type="text" class="input" name="title" required placeholder="例：商品売買 例題1 解き直し"></div>
+                <div class="field"><label>学習時間（分）</label><input type="number" class="input" name="minutes" required min="1" value="30"></div>
               </div>
-              <div class="field">
-                <label>メモ（任意）</label>
-                <input type="text" class="input" name="memo" placeholder="つまずいた点など">
-              </div>
+              <div class="field"><label>メモ（任意）</label><input type="text" class="input" name="memo" placeholder="つまずいた点など"></div>
               <div class="btn-row" style="justify-content:space-between;">
-                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;cursor:pointer;">
-                  <input type="checkbox" name="weak"> 苦手・要復習にする
-                </label>
+                <label style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;cursor:pointer;"><input type="checkbox" name="weak"> 苦手・要復習にする</label>
                 <button type="submit" class="btn primary">保存する</button>
               </div>
             </form>
           </div>
 
           <div class="card" id="card-weakpoints">
-            <div class="card-title"><span>❓ 苦手リスト（簿記教えて君）</span></div>
-            <div class="item-list" id="weakpoints-list">
-              <div class="empty-msg">チャットで簿記の質問をすると自動でここに残ります</div>
-            </div>
+            <div class="card-title"><span>❓ 苦手リスト（WeakPoints）</span></div>
+            <div class="item-list" id="weakpoints-list"><div class="empty-msg">チャットで簿記の質問をすると自動で残ります</div></div>
           </div>
 
           <div class="card span-2">
             <div class="card-title"><span>🗂 直近の簿記ログ（簿記ログ_DB）</span></div>
-            <div class="item-list" id="boki-logs-list">
-              <div class="empty-msg">接続後に最新20件が表示されます</div>
-            </div>
+            <div class="item-list" id="boki-logs-list"><div class="empty-msg">接続後に最新30件が表示されます</div></div>
           </div>
 
           <div class="card span-2">
@@ -1176,9 +441,7 @@
               <span>📖 単元マスタ（Units）</span>
               <input type="text" class="input" id="unit-filter" placeholder="章・論点で絞り込み..." style="max-width:200px;padding:4px 8px;font-size:12px;">
             </div>
-            <div class="item-list" id="units-list">
-              <div class="empty-msg">接続後に単元一覧が表示されます</div>
-            </div>
+            <div class="item-list" id="units-list"><div class="empty-msg">接続後に単元一覧が表示されます</div></div>
           </div>
         </div>
       </section>
@@ -1190,37 +453,22 @@
           <div class="card">
             <div class="card-title"><span>⏰ リマインダーを追加</span></div>
             <form id="form-reminder">
-              <div class="field">
-                <label>内容</label>
-                <input type="text" class="input" name="title" required placeholder="例：図書館の本の返却期限">
-              </div>
-              <div class="field">
-                <label>通知日時（JST）</label>
-                <input type="datetime-local" class="input" name="due_at" id="reminder-due-at" required>
-              </div>
+              <div class="field"><label>内容</label><input type="text" class="input" name="title" required placeholder="例：図書館の本の返却期限"></div>
+              <div class="field"><label>通知日時（JST）</label><input type="datetime-local" class="input" name="due_at" id="reminder-due-at" required></div>
               <button type="submit" class="btn primary">登録する</button>
             </form>
           </div>
-
           <div class="card yellow">
             <div class="card-title"><span>📊 直近の学習まとめ</span></div>
-            <div id="study-summary-box" class="item-list">
-              <div class="empty-msg">接続後に直近ログを集計して表示します</div>
-            </div>
+            <div id="study-summary-box" class="item-list"><div class="empty-msg">接続後に直近ログを集計して表示します</div></div>
           </div>
-
           <div class="card span-2 blue">
             <div class="card-title"><span>📅 Googleカレンダー（今後7日間）</span></div>
-            <div class="item-list" id="schedule-calendar-list">
-              <div class="empty-msg">予定はありません</div>
-            </div>
+            <div class="item-list" id="schedule-calendar-list"><div class="empty-msg">予定はありません</div></div>
           </div>
-
           <div class="card span-2">
             <div class="card-title"><span>✅ 未完了リマインダー一覧</span></div>
-            <div class="item-list" id="schedule-reminder-list">
-              <div class="empty-msg">未完了のリマインダーはありません</div>
-            </div>
+            <div class="item-list" id="schedule-reminder-list"><div class="empty-msg">未完了のリマインダーはありません</div></div>
           </div>
         </div>
       </section>
@@ -1229,15 +477,10 @@
       <section class="section-view" id="view-life">
         <h2 class="view-heading"><span>💊 生活・お金</span></h2>
         <div class="card-grid">
-          <!-- Phase 3A: 生理管理カレンダー -->
+          <!-- 生理管理＋ピル休薬カレンダー -->
           <div class="card span-2" id="card-period-calendar">
-            <div class="card-title">
-              <span>🌸 生理管理カレンダー</span>
-              <span class="card-sub">※予測は過去記録からの目安</span>
-            </div>
-
+            <div class="card-title"><span>🌸 生理・ピル休薬カレンダー</span><span class="card-sub">※予測・日程は入力記録に基づく目安</span></div>
             <div class="p-summary-row" id="p-summary-row"></div>
-
             <div class="p-cal-head">
               <div class="btn-row">
                 <button type="button" class="btn sm ghost" id="btn-p-prev">‹ 前月</button>
@@ -1246,34 +489,38 @@
               </div>
               <span class="p-month-label" id="p-month-label">—</span>
             </div>
-
             <div class="p-legend">
-              <span class="p-legend-item"><span class="p-swatch period"></span>実績</span>
+              <span class="p-legend-item"><span class="p-swatch period"></span>出血実績</span>
               <span class="p-legend-item"><span class="p-swatch pred"></span>予測目安</span>
               <span class="p-legend-item"><span class="p-swatch pms"></span>ゆらぎ目安</span>
-              <span class="p-legend-item"><span class="p-dot cond"></span>体調ログ</span>
-              <span class="p-legend-item"><span class="p-dot prn"></span>頓服ログ</span>
+              <span class="p-legend-item"><span class="p-swatch pill-b"></span>ピル休薬</span>
+              <span class="p-legend-item"><span class="p-dot cond"></span>体調</span>
+              <span class="p-legend-item"><span class="p-dot prn"></span>頓服</span>
+              <span class="p-legend-item"><span class="p-dot pill-d"></span>実薬</span>
             </div>
-
-            <div class="p-cal-dow">
-              <span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span>
-            </div>
+            <div class="p-cal-dow"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
             <div class="p-cal-grid" id="p-cal-grid"></div>
 
-            <!-- 選択日の詳細＆記録フォーム -->
             <div class="p-editor" id="p-editor">
               <div class="p-editor-head">
                 <span id="p-selected-label">—</span>
                 <span class="card-sub" id="p-selected-status-hint">未記録</span>
               </div>
-
-              <div class="p-health-overlay" id="p-health-overlay">
-                <span class="card-sub">この日の体調・頓服ログはありません</span>
-              </div>
+              <div class="p-health-overlay" id="p-health-overlay"><span class="card-sub">この日の体調・頓服ログはありません</span></div>
 
               <form id="form-period">
                 <div class="field">
-                  <label>状態</label>
+                  <label>ピル（実薬・休薬・新シート）</label>
+                  <div class="p-pill-group" id="p-pill-status-pills">
+                    <button type="button" class="p-pill med-pill" data-p-pill="">なし</button>
+                    <button type="button" class="p-pill med-pill" data-p-pill="active">💊 実薬</button>
+                    <button type="button" class="p-pill med-pill" data-p-pill="break_start">⏸ 休薬開始</button>
+                    <button type="button" class="p-pill med-pill" data-p-pill="break">休薬中</button>
+                    <button type="button" class="p-pill med-pill" data-p-pill="restart">▶ 新シート開始</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>出血・生理の状態</label>
                   <div class="p-pill-group" id="p-status-pills">
                     <button type="button" class="p-pill" data-p-status="">メモのみ</button>
                     <button type="button" class="p-pill" data-p-status="start">🩸 開始</button>
@@ -1281,7 +528,6 @@
                     <button type="button" class="p-pill" data-p-status="end">✓ 終了</button>
                   </div>
                 </div>
-
                 <div class="form-grid">
                   <div class="field">
                     <label>量</label>
@@ -1303,7 +549,6 @@
                     </div>
                   </div>
                 </div>
-
                 <div class="field">
                   <label>症状メモ（タップで選択＋自由入力）</label>
                   <div class="p-pill-group" id="p-sym-pills" style="margin-bottom:6px;">
@@ -1319,50 +564,44 @@
                   </div>
                   <input type="text" class="input" id="p-symptoms-extra" placeholder="その他の症状（例：寒気、めまい）">
                 </div>
-
-                <div class="field">
-                  <label>自由メモ</label>
-                  <input type="text" class="input" id="p-memo" placeholder="気づいたことや体調変化など">
-                </div>
-
+                <div class="field"><label>自由メモ</label><input type="text" class="input" id="p-memo" placeholder="気づいたことや体調変化など"></div>
                 <div class="btn-row" style="justify-content:space-between;">
                   <button type="button" class="btn danger sm" id="btn-p-delete" style="display:none;">🗑 この日の記録を削除</button>
                   <button type="submit" class="btn primary" id="btn-p-save">保存する</button>
                 </div>
               </form>
             </div>
-
             <div style="margin-top:12px;">
               <div class="card-sub" style="font-weight:700;margin-bottom:6px;">直近の記録履歴</div>
-              <div class="item-list" id="p-recent-list">
-                <div class="empty-msg">まだ記録はありません</div>
-              </div>
+              <div class="item-list" id="p-recent-list"><div class="empty-msg">まだ記録はありません</div></div>
             </div>
           </div>
 
-          <div class="card coral">
-            <div class="card-title"><span>💊 お薬の在庫状況</span></div>
-            <div class="item-list" id="life-med-list">
-              <div class="empty-msg">MyDays_DB の Medications シートに行を追加すると表示されます</div>
-            </div>
+          <div class="card coral" id="card-meds-manage">
+            <div class="card-title"><span>💊 お薬・在庫管理</span><button class="btn sm primary" id="btn-add-med">＋ 追加</button></div>
+            <div class="item-list" id="life-med-list"><div class="empty-msg">＋ 追加 から登録できます</div></div>
           </div>
 
           <div class="card">
             <div class="card-title"><span>🩺 今日の健康・睡眠ログ</span></div>
-            <div class="item-list" id="life-health-list">
-              <div class="empty-msg">今日の記録はまだありません</div>
-            </div>
+            <div class="item-list" id="life-health-list"><div class="empty-msg">今日の記録はまだありません</div></div>
           </div>
 
           <div class="card span-2" id="card-money">
             <div class="card-title">
               <span>💰 サブスク・欲しいものリスト</span>
-              <span class="card-sub" id="money-total-label"></span>
+              <div class="btn-row"><span class="card-sub" id="money-total-label"></span><button class="btn sm primary" id="btn-add-money">＋ 追加</button></div>
             </div>
-            <div class="card-sub" style="margin-bottom:8px;">チャットで「リップ欲しい 3500円」などと送っても追加できます。</div>
-            <div class="item-list" id="money-items-list">
-              <div class="empty-msg">データはありません</div>
+            <div class="item-list" id="money-items-list"><div class="empty-msg">データはありません</div></div>
+          </div>
+
+          <!-- Phase 3B: 取扱説明書・保証管理 -->
+          <div class="card span-2 yellow" id="card-manuals">
+            <div class="card-title">
+              <span>📄 取扱説明書・保証管理（Manuals）</span>
+              <button class="btn sm primary" id="btn-add-manual">＋ 追加</button>
             </div>
+            <div class="item-list" id="manuals-list"><div class="empty-msg">家電・ガジェットの型番や保証期限を登録できます</div></div>
           </div>
         </div>
       </section>
@@ -1371,20 +610,36 @@
       <section class="section-view" id="view-hobby">
         <h2 class="view-heading"><span>🎮 趣味・配信</span></h2>
         <div class="card-grid">
-          <div class="card span-2 sage">
+          <div class="card span-2 sage" id="card-streams-manage">
             <div class="card-title">
               <span>📺 配信スケジュール（YouTube / X）</span>
-              <button class="btn sm" id="btn-fetch-yt">↻ YouTube取得</button>
+              <div class="btn-row">
+                <button class="btn sm ghost" id="btn-toggle-stream-filter">未視聴のみ表示</button>
+                <button class="btn sm" id="btn-fetch-yt">↻ YouTube取得</button>
+              </div>
             </div>
-            <div class="card-sub" style="margin-bottom:8px;">チャットに配信ツイート文や YouTube URL をそのまま貼り付けて送ると抽出・登録されます。</div>
-            <div class="item-list" id="hobby-stream-list">
-              <div class="empty-msg">配信予定はまだありません</div>
-            </div>
+            <div class="item-list" id="hobby-stream-list"><div class="empty-msg">配信予定はまだありません</div></div>
           </div>
 
-          <div class="card span-2">
-            <div class="card-title"><span>🧩 拡張スロット（Phase 3B 準備中）</span></div>
-            <div class="card-sub">共通 <code>Collections</code> シートに本・ゲーム・コスメ・ネイル・服・取扱説明書を順次接続予定です。</div>
+          <!-- Phase 3B: 共通コレクション -->
+          <div class="card span-2 pill-tint" id="card-collections">
+            <div class="card-title">
+              <span>🧩 コレクション（本・ゲーム・コスメ・ネイル・服）</span>
+              <button class="btn sm primary" id="btn-add-collection">＋ 追加</button>
+            </div>
+            <div class="btn-row" style="justify-content:space-between;margin-bottom:8px;">
+              <div class="p-pill-group" id="col-cat-pills">
+                <button type="button" class="p-pill active" data-col-cat="all">すべて</button>
+                <button type="button" class="p-pill" data-col-cat="book">本</button>
+                <button type="button" class="p-pill" data-col-cat="game">ゲーム</button>
+                <button type="button" class="p-pill" data-col-cat="cosme">コスメ</button>
+                <button type="button" class="p-pill" data-col-cat="nail">ネイル</button>
+                <button type="button" class="p-pill" data-col-cat="clothes">服</button>
+                <button type="button" class="p-pill" data-col-cat="other">その他</button>
+              </div>
+              <input type="text" class="input" id="col-filter" placeholder="タイトル・タグ検索..." style="max-width:190px;padding:4px 8px;font-size:12px;">
+            </div>
+            <div class="item-list" id="collections-list"><div class="empty-msg">＋ 追加 またはチャットから登録できます</div></div>
           </div>
         </div>
       </section>
@@ -1411,18 +666,15 @@
           <div class="speech-bubble" id="partner-speech">おはよう！今日もペースに合わせて一緒に進めていこうね。</div>
         </div>
       </div>
-
       <div class="chat-scroll" id="chat-scroll"></div>
-
       <div class="quick-prompts">
         <button data-prompt="おはよう">☀ おはよう</button>
         <button data-prompt="おやすみ">🌙 おやすみ</button>
         <button data-prompt="簿記30分やった">📘 簿記30分</button>
         <button data-prompt="頓服薬飲んだ">💊 頓服飲んだ</button>
-        <button data-prompt="ちょっとだるい">🫠 だるい</button>
-        <button data-prompt="税効果会計がわからない">❓ 簿記質問</button>
+        <button data-prompt="今日から休薬入った">⏸ 休薬開始</button>
+        <button data-prompt="新シート始めた">▶ 新シート</button>
       </div>
-
       <form class="chat-input-bar" id="chat-form">
         <input type="text" class="input" id="chat-input" placeholder="話しかけるとカードにも反映..." autocomplete="off">
         <button type="submit" class="btn primary" id="chat-send-btn">送信</button>
@@ -1430,7 +682,6 @@
     </aside>
   </div>
 
-  <!-- モバイル・iPad縦：ボトムナビ -->
   <nav class="bottom-nav" aria-label="下部メニュー">
     <button class="bnav-btn active" data-tab="home"><span class="bnav-ico">🏠</span><span>ホーム</span></button>
     <button class="bnav-btn" data-tab="study"><span class="bnav-ico">📚</span><span>学習</span></button>
@@ -1438,1773 +689,57 @@
     <button class="bnav-btn" data-tab="life"><span class="bnav-ico">💊</span><span>生活</span></button>
     <button class="bnav-btn" data-tab="hobby"><span class="bnav-ico">🎮</span><span>趣味</span></button>
   </nav>
-
-  <!-- モバイル・iPad縦：AIパートナーFAB -->
   <button class="partner-fab" id="partner-fab" aria-label="AIパートナーを開く"></button>
 
-  <!-- モーダル1：接続・通知設定 -->
+  <!-- モーダル：接続・通知・周期・ピル設定 -->
   <div class="modal-overlay" id="modal-settings">
     <div class="modal-box">
-      <div class="modal-head">
-        <span>⚙ 接続・通知設定</span>
-        <button class="btn ghost sm" data-close-modal="modal-settings">✕</button>
-      </div>
-
+      <div class="modal-head"><span>⚙ 接続・通知・周期設定</span><button class="btn ghost sm" data-close-modal="modal-settings">✕</button></div>
       <form id="form-connection">
-        <div class="field">
-          <label>GAS Web App URL（末尾 /exec）</label>
-          <input type="url" class="input" id="set-api-url" placeholder="https://script.google.com/macros/s/.../exec">
-        </div>
-        <div class="field">
-          <label>APP_TOKEN（スクリプトプロパティと同じ値）</label>
-          <input type="password" class="input" id="set-app-token" placeholder="任意の秘密トークン">
-        </div>
-        <div class="field">
-          <label>この端末の名前（通知管理用）</label>
-          <input type="text" class="input" id="set-device-label" placeholder="例：iPhone / iPad / Windows11">
-        </div>
+        <div class="field"><label>GAS Web App URL（末尾 /exec）</label><input type="url" class="input" id="set-api-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+        <div class="field"><label>APP_TOKEN</label><input type="password" class="input" id="set-app-token"></div>
+        <div class="field"><label>この端末の名前</label><input type="text" class="input" id="set-device-label" placeholder="例：iPhone / iPad / Windows11"></div>
         <div class="btn-row" style="margin-bottom:14px;">
           <button type="submit" class="btn primary">保存して接続テスト</button>
           <button type="button" class="btn ghost sm" id="btn-clear-conn">接続情報クリア</button>
         </div>
       </form>
-
-      <hr style="border:none;border-top:1.5px dashed var(--border);margin:14px 0;">
-
-      <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">🔔 Web Push 通知（この端末）</div>
-      <div class="card-sub" id="push-status-text" style="margin-bottom:8px;">iPhone / iPad は Safari の「ホーム画面に追加」から起動後に有効化できます。</div>
+      <hr style="border:none;border-top:1.5px dashed var(--border);margin:12px 0;">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">🔔 Web Push 通知</div>
+      <div class="card-sub" id="push-status-text" style="margin-bottom:8px;"></div>
       <div class="btn-row" style="margin-bottom:12px;">
         <button type="button" class="btn sage sm" id="btn-enable-push">🔔 通知をオン</button>
         <button type="button" class="btn sm" id="btn-test-push">📤 テスト送信</button>
         <button type="button" class="btn ghost sm" id="btn-disable-push">オフにする</button>
       </div>
-
       <form id="form-app-prefs">
         <div class="form-grid">
-          <div class="field">
-            <label>おやすみ開始（通知停止）</label>
-            <input type="time" class="input" id="pref-quiet-start" value="23:30">
-          </div>
-          <div class="field">
-            <label>おやすみ終了</label>
-            <input type="time" class="input" id="pref-quiet-end" value="07:00">
-          </div>
+          <div class="field"><label>おやすみ開始</label><input type="time" class="input" id="pref-quiet-start" value="23:30"></div>
+          <div class="field"><label>おやすみ終了</label><input type="time" class="input" id="pref-quiet-end" value="07:00"></div>
         </div>
-        <div class="field">
-          <label>天気地域コード（気象庁JSON用）</label>
-          <input type="text" class="input" id="pref-area-code" value="016000">
-        </div>
+        <div class="field"><label>天気地域コード</label><input type="text" class="input" id="pref-area-code" value="016000"></div>
         <hr style="border:none;border-top:1px dashed var(--border);margin:10px 0;">
-        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">🌸 生理管理カレンダー設定</div>
-        <div class="field">
-          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);">
-            <input type="checkbox" id="pref-show-period-home"> ホーム画面に控えめな周期チップ（例：周期 D12）を表示する
-          </label>
-        </div>
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">🌸 生理・ピル設定</div>
+        <div class="field"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="pref-show-period-home"> ホームに控えめな周期・休薬チップを表示</label></div>
         <div class="form-grid">
-          <div class="field">
-            <label>初期平均周期（日）</label>
-            <input type="number" class="input" id="pref-period-cycle" min="20" max="45" value="28">
-          </div>
-          <div class="field">
-            <label>初期生理期間（日）</label>
-            <input type="number" class="input" id="pref-period-duration" min="2" max="10" value="5">
-          </div>
+          <div class="field"><label>初期平均周期（日）</label><input type="number" class="input" id="pref-period-cycle" min="20" max="45" value="28"></div>
+          <div class="field"><label>初期生理期間（日）</label><input type="number" class="input" id="pref-period-duration" min="2" max="10" value="5"></div>
+        </div>
+        <div class="field"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink);"><input type="checkbox" id="pref-pill-enabled"> ピル管理チップ・休薬目安を常時表示</label></div>
+        <div class="form-grid">
+          <div class="field"><label>実薬日数（例：21）</label><input type="number" class="input" id="pref-pill-active" min="14" max="84" value="21"></div>
+          <div class="field"><label>休薬・偽薬日数（例：7）</label><input type="number" class="input" id="pref-pill-break" min="0" max="14" value="7"></div>
         </div>
         <button type="submit" class="btn yellow sm">通知・環境設定を保存</button>
       </form>
     </div>
   </div>
 
-  <!-- モーダル2：パートナー設定・透過PNG -->
+  <!-- モーダル：パートナー -->
   <div class="modal-overlay" id="modal-partner">
     <div class="modal-box">
-      <div class="modal-head">
-        <span>🎀 AIパートナー設定</span>
-        <button class="btn ghost sm" data-close-modal="modal-partner">✕</button>
-      </div>
+      <div class="modal-head"><span>🎀 AIパートナー設定</span><button class="btn ghost sm" data-close-modal="modal-partner">✕</button></div>
       <form id="form-partner">
         <div class="form-grid">
-          <div class="field">
-            <label>パートナーの名前</label>
-            <input type="text" class="input" id="partner-name-input" placeholder="例：ミオリちゃん">
-          </div>
-          <div class="field">
-            <label>あなたの呼び方</label>
-            <input type="text" class="input" id="user-call-input" placeholder="例：マスター">
-          </div>
-        </div>
-        <div class="field">
-          <label>テーマ（ドット手帳）</label>
-          <select class="select" id="partner-theme-select">
-            <option value="day">ドット手帳（昼モード）</option>
-            <option value="night">ドット手帳ナイト（夜モード）</option>
-          </select>
-        </div>
-        <button type="submit" class="btn primary">名前・テーマを保存</button>
-      </form>
-
-      <hr style="border:none;border-top:1.5px dashed var(--border);margin:14px 0;">
-
-      <div class="field">
-        <label>立ち絵の透過PNG差し替え（この端末に保存）</label>
-        <input type="file" accept="image/png,image/webp,image/gif" class="input" id="avatar-upload">
-        <div class="btn-row" style="margin-top:8px;">
-          <button type="button" class="btn ghost sm" id="btn-reset-avatar">SVG立ち絵に戻す</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル3：同期・エラーログ -->
-  <div class="modal-overlay" id="modal-sync">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span>🔄 同期・エラー確認</span>
-        <div class="btn-row">
-          <button class="btn sm" id="btn-reload-synclogs">↻ 更新</button>
-          <button class="btn ghost sm" data-close-modal="modal-sync">✕</button>
-        </div>
-      </div>
-      <div class="card-sub" id="sync-meta-text" style="margin-bottom:10px;"></div>
-      <div class="item-list" id="sync-logs-list">
-        <div class="empty-msg">同期ログはありません</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- モーダル4：横断検索 -->
-  <div class="modal-overlay" id="modal-search">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span>🔍 横断検索</span>
-        <button class="btn ghost sm" data-close-modal="modal-search">✕</button>
-      </div>
-      <div class="field">
-        <input type="search" class="input" id="search-input" placeholder="簿記ログ・単元・苦手質問・リマインダー・体調メモ・配信・お金...">
-      </div>
-      <div class="item-list" id="search-results">
-        <div class="empty-msg">キーワードを入力してください</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-wrap" id="toast-wrap"></div>
-
-  <script type="module">
-    import { apiCall, enableWebPush } from './push-client.js';
-
-    const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game' };
-    const KNOWN_SYMPTOMS = ['腹痛', '腰痛', '頭痛', '眠気', 'だるさ', 'イライラ', 'むくみ', '吐き気', '食欲増'];
-    const FLOW_LABEL = { '': 'なし', spotting: 'ごく少量', light: '少ない', normal: 'ふつう', heavy: '多い' };
-    const FLOW_ICON = { '': '', spotting: '·', light: '💧', normal: '💧💧', heavy: '💧💧💧' };
-    const STATUS_LABEL = { '': 'メモのみ', start: '開始', period: '生理中', end: '終了' };
-    const todayInit = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
-    const localPeriodPrefs = loadLocalJson('mydays_period_prefs', {});
-
-    const state = {
-      connected: false,
-      activeTab: 'home',
-      today: todayInit,
-      settings: {
-        partnerName: 'パートナー',
-        userCallName: 'あなた',
-        theme: 'day',
-        quietStart: '23:30',
-        quietEnd: '07:00',
-        weatherAreaCode: '016000',
-        showPeriodOnHome: localPeriodPrefs.showPeriodOnHome !== undefined ? Boolean(localPeriodPrefs.showPeriodOnHome) : true,
-        periodCycleDays: Number(localPeriodPrefs.periodCycleDays || 28),
-        periodDurationDays: Number(localPeriodPrefs.periodDurationDays || 5)
-      },
-      partner: { exp: 0, level: 1, coins: 0, mode: 'normal' },
-      boki: { connected: false, settings: { weekdayGoalMin: 45, weekendGoalMin: 90, lowEnergyDays: [2, 4, 5], examDateTrial: '', examDateMain: '' }, syncState: {}, recentLogs: [], units: [] },
-      healthToday: [],
-      healthHistory: [],
-      periodLogs: [],
-      periodSummary: null,
-      periodViewMonth: todayInit.slice(0, 7),
-      selectedPeriodDate: todayInit,
-      medications: [],
-      reminders: [],
-      weakPoints: [],
-      moneyItems: [],
-      streams: [],
-      syncLogs: [],
-      errorCount: 0,
-      pushCount: 0,
-      weather: null,
-      calendarEvents: [],
-      chatMessages: loadLocalJson('mydays_chat_history', []),
-      customAvatar: localStorage.getItem('mydays_custom_avatar') || ''
-    };
-
-    const pForm = { status: '', flow: '', pain: 0, symptoms: new Set() };
-
-    let timerId = null;
-    let timerRunning = false;
-    let timerSeconds = 0;
-
-    function $(id) { return document.getElementById(id); }
-
-    function escapeHtml(val) {
-      return String(val ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function safeUrl(raw) {
-      if (!raw) return '';
-      try {
-        const u = new URL(String(raw), window.location.origin);
-        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
-      } catch {
-        return '';
-      }
-    }
-
-    function loadLocalJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function saveChatHistory() {
-      try {
-        localStorage.setItem('mydays_chat_history', JSON.stringify(state.chatMessages.slice(-30)));
-      } catch {}
-    }
-
-    function saveLocalPeriodPrefs() {
-      try {
-        localStorage.setItem('mydays_period_prefs', JSON.stringify({
-          showPeriodOnHome: Boolean(state.settings.showPeriodOnHome),
-          periodCycleDays: Number(state.settings.periodCycleDays || 28),
-          periodDurationDays: Number(state.settings.periodDurationDays || 5)
-        }));
-      } catch {}
-    }
-
-    function toast(msg, isErr = false) {
-      const el = document.createElement('div');
-      el.className = 'toast' + (isErr ? ' err' : '');
-      el.textContent = msg;
-      $('toast-wrap').appendChild(el);
-      setTimeout(() => el.remove(), isErr ? 4500 : 2800);
-    }
-
-    function detectDeviceLabel() {
-      const ua = navigator.userAgent || '';
-      if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
-      if (/iPhone/i.test(ua)) return 'iPhone';
-      if (/Windows/i.test(ua)) return 'Windows11';
-      return 'Browser';
-    }
-
-    function isIosBrowserNotStandalone() {
-      const ua = navigator.userAgent || '';
-      const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      return isIos && !isStandalone;
-    }
-
-    // タイムゾーン非依存の YYYY-MM-DD 計算
-    function parseYmdUtc(ymd) {
-      const [y, m, d] = String(ymd || state.today).slice(0, 10).split('-').map(Number);
-      return new Date(Date.UTC(y || 2026, (m || 1) - 1, d || 1));
-    }
-
-    function formatYmdUtc(dt) {
-      const y = dt.getUTCFullYear();
-      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-      const d = String(dt.getUTCDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function addDaysYmd(ymd, delta) {
-      const dt = parseYmdUtc(ymd);
-      dt.setUTCDate(dt.getUTCDate() + delta);
-      return formatYmdUtc(dt);
-    }
-
-    function diffDaysYmd(a, b) {
-      return Math.round((parseYmdUtc(b) - parseYmdUtc(a)) / 86400000);
-    }
-
-    function shiftMonth(ym, delta) {
-      const [y, m] = String(ym).split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
-      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function daysUntil(dateStr) {
-      if (!dateStr) return null;
-      const diff = diffDaysYmd(state.today, String(dateStr).slice(0, 10));
-      return isNaN(diff) ? null : diff;
-    }
-
-    function hasConnConfig() {
-      return Boolean(localStorage.getItem('mydays_api_url') && localStorage.getItem('mydays_app_token'));
-    }
-
-    function computePeriodSummaryLocal() {
-      const logs = [...state.periodLogs].sort((a, b) => a.date.localeCompare(b.date));
-      const defaultCycle = Math.max(20, Math.min(45, Number(state.settings.periodCycleDays || 28)));
-      const defaultDuration = Math.max(2, Math.min(10, Number(state.settings.periodDurationDays || 5)));
-      const periodDays = logs.filter(l => l.status === 'start' || l.status === 'period' || l.status === 'end');
-
-      let starts = periodDays.filter(l => l.status === 'start').map(l => l.date);
-      if (!starts.length && periodDays.length) {
-        periodDays.forEach((row, idx) => {
-          if (idx === 0 || diffDaysYmd(periodDays[idx - 1].date, row.date) >= 10) {
-            starts.push(row.date);
-          }
-        });
-      }
-      starts = Array.from(new Set(starts)).sort();
-
-      const cycleDiffs = [];
-      for (let i = 1; i < starts.length; i++) {
-        const diff = diffDaysYmd(starts[i - 1], starts[i]);
-        if (diff >= 15 && diff <= 60) cycleDiffs.push(diff);
-      }
-      const avgCycle = cycleDiffs.length
-        ? Math.max(20, Math.min(45, Math.round(cycleDiffs.reduce((s, n) => s + n, 0) / cycleDiffs.length)))
-        : defaultCycle;
-
-      const endDates = periodDays.filter(l => l.status === 'end').map(l => l.date).sort();
-      const durSamples = [];
-      for (let i = 0; i < starts.length; i++) {
-        const s = starts[i];
-        const nextS = starts[i + 1] || '9999-12-31';
-        const e = endDates.find(ed => ed >= s && ed < nextS && diffDaysYmd(s, ed) <= 10);
-        if (e) durSamples.push(diffDaysYmd(s, e) + 1);
-      }
-      const avgDuration = durSamples.length
-        ? Math.max(2, Math.min(10, Math.round(durSamples.reduce((s, n) => s + n, 0) / durSamples.length)))
-        : defaultDuration;
-
-      // 開始日〜終了日（または開始から推定期間）の自動塗り範囲
-      const spanSet = new Set();
-      starts.forEach((s, i) => {
-        const nextS = starts[i + 1] || '9999-12-31';
-        const e = endDates.find(ed => ed >= s && ed < nextS && diffDaysYmd(s, ed) <= 12);
-        const endDate = e || (i === starts.length - 1
-          ? (state.today >= s ? (diffDaysYmd(s, state.today) < avgDuration ? state.today : addDaysYmd(s, avgDuration - 1)) : s)
-          : s);
-        const len = Math.min(12, Math.max(0, diffDaysYmd(s, endDate)));
-        for (let d = 0; d <= len; d++) {
-          spanSet.add(addDaysYmd(s, d));
-        }
-      });
-
-      const lastStart = starts.length ? starts[starts.length - 1] : '';
-      let currentDay = null;
-      let nextPredictedStart = '';
-      const predictedDates = [];
-      const pmsDates = [];
-      let isInPeriod = false;
-
-      if (lastStart) {
-        const cd = diffDaysYmd(lastStart, state.today) + 1;
-        if (cd >= 1) currentDay = cd;
-        nextPredictedStart = addDaysYmd(lastStart, avgCycle);
-        for (let i = 0; i < avgDuration; i++) predictedDates.push(addDaysYmd(nextPredictedStart, i));
-        for (let i = 5; i >= 1; i--) pmsDates.push(addDaysYmd(nextPredictedStart, -i));
-        isInPeriod = spanSet.has(state.today);
-      }
-
-      return {
-        avgCycle,
-        avgDuration,
-        sampleCycles: cycleDiffs.length,
-        isBasedOnDefault: cycleDiffs.length === 0,
-        lastStart,
-        currentDay,
-        isInPeriod,
-        nextPredictedStart,
-        predictedDates,
-        pmsDates,
-        spanSet
-      };
-    }
-
-    function renderAvatarSvg(mode = 'normal', faceOnly = false) {
-      const vb = faceOnly ? '38 14 144 128' : '0 0 220 228';
-      const halo = `
-        <g transform="translate(110 66)" stroke="#555B6E" stroke-width="4" fill="none" stroke-linecap="round">
-          <circle r="48" opacity="0.72"/>
-          ${Array.from({ length: 12 }, (_, i) => {
-            const a = (i * 30 - 90) * Math.PI / 180;
-            return `<line x1="${(Math.cos(a) * 46).toFixed(1)}" y1="${(Math.sin(a) * 46).toFixed(1)}" x2="${(Math.cos(a) * 60).toFixed(1)}" y2="${(Math.sin(a) * 60).toFixed(1)}"/>`;
-          }).join('')}
-        </g>`;
-
-      const backHair = `
-        <path d="M58 70 C50 116 56 150 68 172 C84 180 136 180 152 172 C164 150 170 116 162 70 Z" fill="#6E2120" stroke="#3A1414" stroke-width="3"/>
-        <path d="M62 88 C52 126 58 158 72 174 M158 88 C168 126 162 158 148 174" stroke="#A63A32" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.65"/>`;
-
-      const bow = mode === 'game' ? '' : `
-        <g transform="translate(110 34)">
-          <path d="M-4 4 C-22 -14 -40 -6 -30 12 C-20 20 -6 10 -2 6 Z" fill="#3B3D4A" stroke="#22232C" stroke-width="2.5"/>
-          <path d="M4 4 C22 -14 40 -6 30 12 C20 20 6 10 2 6 Z" fill="#3B3D4A" stroke="#22232C" stroke-width="2.5"/>
-          <circle r="7" fill="#4E5163" stroke="#22232C" stroke-width="2.5"/>
-        </g>`;
-
-      const headphones = mode !== 'game' ? '' : `
-        <g>
-          <path d="M62 86 C62 32 158 32 158 86" fill="none" stroke="#F4A6BE" stroke-width="8" stroke-linecap="round"/>
-          <rect x="52" y="76" width="16" height="32" rx="7" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/>
-          <rect x="152" y="76" width="16" height="32" rx="7" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/>
-          <path d="M158 104 Q148 122 128 118" fill="none" stroke="#3A3D4A" stroke-width="3" stroke-linecap="round"/>
-        </g>`;
-
-      const face = `
-        <g>
-          <ellipse cx="66" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/>
-          <ellipse cx="154" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/>
-          <ellipse cx="110" cy="92" rx="43" ry="38" fill="#FDE4D6" stroke="#3A1414" stroke-width="3"/>
-          <path d="M67 84 C70 50 100 44 110 52 C120 44 150 50 153 84 C144 68 130 58 110 60 C90 58 76 68 67 84 Z" fill="#7D2422" stroke="#3A1414" stroke-width="2.5"/>
-          <path d="M84 78 Q92 75 99 78" fill="none" stroke="#4D1A18" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M121 78 Q128 75 136 78" fill="none" stroke="#4D1A18" stroke-width="2.5" stroke-linecap="round"/>
-          <ellipse cx="80" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/>
-          <ellipse cx="140" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/>
-          <ellipse cx="92" cy="95" rx="8.5" ry="9.5" fill="#464455"/>
-          <ellipse cx="128" cy="95" rx="8.5" ry="9.5" fill="#464455"/>
-          <circle cx="95" cy="91" r="3" fill="#fff"/>
-          <circle cx="131" cy="91" r="3" fill="#fff"/>
-          <rect x="76" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/>
-          <rect x="115" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/>
-          <line x1="105" y1="93" x2="115" y2="93" stroke="#5B3A2E" stroke-width="3"/>
-          ${mode === 'study'
-            ? '<path d="M104 114 Q110 118 116 114" fill="none" stroke="#5B3A2E" stroke-width="2.5" stroke-linecap="round"/>'
-            : '<path d="M103 112 Q110 120 117 112 Z" fill="#F28482" stroke="#5B3A2E" stroke-width="2"/>'}
-        </g>`;
-
-      let outfit = '';
-      if (!faceOnly) {
-        if (mode === 'study') {
-          outfit = `
-            <path d="M80 132 L140 132 L146 184 L74 184 Z" fill="#E8D7B9" stroke="#3A1414" stroke-width="2.8"/>
-            <path d="M97 132 L110 150 L123 132 Z" fill="#fff" stroke="#3A1414" stroke-width="2"/>
-            <path d="M107 142 L113 142 L115 164 L110 170 L105 164 Z" fill="#B64949"/>
-            <rect x="38" y="176" width="144" height="14" rx="5" fill="#D5B28D" stroke="#3A1414" stroke-width="2.5"/>
-            <rect x="128" y="148" width="38" height="32" rx="4" fill="#8B72B3" stroke="#3A1414" stroke-width="2.2"/>
-            <text x="147" y="168" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">簿記</text>
-            <rect x="52" y="160" width="26" height="20" rx="3" fill="#B4B8C5" stroke="#3A1414" stroke-width="2"/>`;
-        } else if (mode === 'relax') {
-          outfit = `
-            <path d="M74 134 C82 128 138 128 146 134 L152 178 L68 178 Z" fill="#E7CFAF" stroke="#3A1414" stroke-width="2.8"/>
-            <rect x="82" y="176" width="56" height="18" rx="4" fill="#6F89AC" stroke="#3A1414" stroke-width="2.5"/>
-            <rect x="84" y="192" width="18" height="22" rx="6" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.2"/>
-            <rect x="118" y="192" width="18" height="22" rx="6" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.2"/>
-            <circle cx="72" cy="166" r="11" fill="#C49A6C" stroke="#3A1414" stroke-width="2"/>
-            <circle cx="66" cy="157" r="4" fill="#C49A6C" stroke="#3A1414" stroke-width="1.8"/>
-            <circle cx="78" cy="157" r="4" fill="#C49A6C" stroke="#3A1414" stroke-width="1.8"/>`;
-        } else if (mode === 'game') {
-          outfit = `
-            <path d="M74 134 C82 128 138 128 146 134 L154 186 L66 186 Z" fill="#A999C8" stroke="#3A1414" stroke-width="2.8"/>
-            <rect x="80" y="162" width="60" height="28" rx="12" fill="#F4A6BE" stroke="#3A1414" stroke-width="2.5"/>
-            <circle cx="96" cy="176" r="5" fill="#fff" stroke="#3A1414" stroke-width="1.8"/>
-            <circle cx="124" cy="173" r="3" fill="#6FC4B8"/>
-            <circle cx="128" cy="179" r="3" fill="#F6BD60"/>
-            <text x="168" y="138" font-size="18" fill="#F28482">♪</text>`;
-        } else {
-          outfit = `
-            <rect x="88" y="132" width="44" height="36" rx="6" fill="#2A2B36" stroke="#181920" stroke-width="2"/>
-            <path d="M70 136 C78 129 90 130 92 136 L92 174 L68 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/>
-            <path d="M150 136 C142 129 130 130 128 136 L128 174 L152 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/>
-            <path d="M84 166 L136 166 L134 184 L86 184 Z" fill="#5D88B8" stroke="#264673" stroke-width="2.5"/>
-            <rect x="88" y="182" width="16" height="30" rx="5" fill="#fff" stroke="#3A1414" stroke-width="2"/>
-            <line x1="88" y1="190" x2="104" y2="190" stroke="#333" stroke-width="4"/>
-            <line x1="88" y1="200" x2="104" y2="200" stroke="#333" stroke-width="4"/>
-            <rect x="116" y="182" width="16" height="30" rx="5" fill="#fff" stroke="#3A1414" stroke-width="2"/>
-            <line x1="116" y1="190" x2="132" y2="190" stroke="#333" stroke-width="4"/>
-            <line x1="116" y1="200" x2="132" y2="200" stroke="#333" stroke-width="4"/>
-            <ellipse cx="95" cy="215" rx="13" ry="7" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.2"/>
-            <ellipse cx="125" cy="215" rx="13" ry="7" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.2"/>
-            <text x="42" y="128" font-size="22" fill="#F6BD60">✦</text>`;
-        }
-      }
-
-      return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${halo}${backHair}${outfit}${face}${bow}${headphones}</svg>`;
-    }
-
-    function renderDotGauge(ratio, color = 'var(--accent)') {
-      const clamped = Math.max(0, Math.min(1, Number(ratio || 0)));
-      const total = 24;
-      const lit = Math.round(clamped * total);
-      const dots = Array.from({ length: total }, (_, i) => {
-        const a = (i / total) * Math.PI * 2 - Math.PI / 2;
-        const x = 44 + Math.cos(a) * 33;
-        const y = 44 + Math.sin(a) * 33;
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i < lit ? 3.5 : 2.5}" fill="${i < lit ? color : 'var(--dot)'}"/>`;
-      }).join('');
-      const pct = Math.round(clamped * 100);
-      return `<svg class="dot-gauge" viewBox="0 0 88 88">${dots}<text x="44" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="DM Sans, sans-serif" fill="var(--ink)">${pct}%</text></svg>`;
-    }
-
-    function applyTheme(theme) {
-      const t = theme === 'night' ? 'night' : 'day';
-      state.settings.theme = t;
-      document.body.setAttribute('data-theme', t);
-      $('btn-toggle-theme').textContent = t === 'night' ? '☀' : '🌙';
-      $('partner-theme-select').value = t;
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', t === 'night' ? '#1B1D2E' : '#264673');
-    }
-
-    function renderPartner() {
-      const name = state.settings.partnerName || 'パートナー';
-      const exp = Number(state.partner.exp || 0);
-      const lv = Number(state.partner.level || Math.floor(exp / 500) + 1);
-      const inLv = exp % 500;
-      const mode = TAB_TO_MODE[state.activeTab] || 'normal';
-
-      $('partner-name-label').textContent = name;
-      $('partner-lv-label').textContent = `Lv.${lv}`;
-      $('partner-exp-label').textContent = `${inLv} / 500`;
-      $('partner-exp-fill').style.width = `${Math.min(100, (inLv / 500) * 100)}%`;
-
-      if (state.customAvatar) {
-        $('avatar-box').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
-        $('partner-fab').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
-      } else {
-        $('avatar-box').innerHTML = renderAvatarSvg(mode, false);
-        $('partner-fab').innerHTML = renderAvatarSvg(mode, true);
-      }
-    }
-
-    function renderSyncBadge() {
-      const badge = $('btn-open-sync');
-      if (!state.connected && !hasConnConfig()) {
-        badge.className = 'pill-btn sync-badge offline';
-        badge.textContent = '未接続';
-      } else if (state.errorCount > 0) {
-        badge.className = 'pill-btn sync-badge warn';
-        badge.textContent = `⚠ 要確認 ${state.errorCount}`;
-      } else {
-        badge.className = 'pill-btn sync-badge ok';
-        badge.textContent = '✓ 同期正常';
-      }
-      $('unconfigured-banner').style.display = hasConnConfig() ? 'none' : 'flex';
-    }
-
-    function renderHome() {
-      const now = new Date();
-      const wd = ['日', '月', '火', '水', '木', '金', '土'][now.getDay()];
-      $('hero-date').textContent = `${state.today} (${wd})`;
-
-      const call = state.settings.userCallName || 'あなた';
-      const lowDays = state.boki.settings.lowEnergyDays || [];
-      const isLow = lowDays.includes(now.getDay());
-      $('hero-greet').textContent = isLow
-        ? `${call}、今日は予定多めの日。低燃費モードでもOKだよ！`
-        : `${call}、おかえり！今日もペースに合わせて進めよう`;
-
-      const chips = [];
-      const trialDays = daysUntil(state.boki.settings.examDateTrial);
-      const mainDays = daysUntil(state.boki.settings.examDateMain);
-      if (trialDays !== null && trialDays >= 0) chips.push(`<span class="chip">第1回試験まで ${trialDays}日</span>`);
-      if (mainDays !== null && mainDays >= 0) chips.push(`<span class="chip accent">本命まで ${mainDays}日</span>`);
-      if (isLow) chips.push(`<span class="chip low">低燃費デー</span>`);
-      if (state.pushCount > 0) chips.push(`<span class="chip ok">通知 ${state.pushCount}端末</span>`);
-      if (state.weather && state.weather.ok) {
-        chips.push(`<span class="chip">🌤 ${escapeHtml(state.weather.areaName)}：${escapeHtml(state.weather.telop)} ${escapeHtml(state.weather.temps || '')}</span>`);
-      }
-
-      // 控えめな周期チップ（設定でON/OFF切替）
-      if (state.settings.showPeriodOnHome) {
-        const ps = computePeriodSummaryLocal();
-        if (ps.currentDay) {
-          chips.push(`<span class="chip soft-pink clickable" data-jump-tab="life" data-jump-type="log_period" title="生活タブのカレンダーを開く">周期 D${ps.currentDay}</span>`);
-        }
-      }
-
-      $('hero-chips').innerHTML = chips.join('');
-
-      const todayLogs = state.boki.recentLogs.filter(l => String(l.date).slice(0, 10) === state.today);
-      const todayMin = todayLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
-      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
-      const goal = isWeekend ? Number(state.boki.settings.weekendGoalMin || 90) : Number(state.boki.settings.weekdayGoalMin || 45);
-      $('boki-goal-label').textContent = `${isWeekend ? '休日' : '平日'}目標 ${goal}分`;
-      $('boki-today-min').textContent = String(todayMin);
-      $('gauge-boki').innerHTML = renderDotGauge(goal > 0 ? todayMin / goal : 0, 'var(--blue)');
-      $('boki-latest-text').textContent = todayLogs.length
-        ? `直近：${todayLogs[0].title}`
-        : (state.boki.recentLogs[0] ? `前回：${String(state.boki.recentLogs[0].date).slice(5, 10)} ${state.boki.recentLogs[0].title}` : '今日の記録はまだありません');
-
-      const wake = [...state.healthToday].reverse().find(h => h.type === 'wake');
-      const cond = [...state.healthToday].reverse().find(h => h.type === 'condition');
-      $('health-summary-chip').textContent = cond ? cond.value : (wake ? `起床 ${wake.value}` : '未記録');
-      $('health-today-list').textContent = state.healthToday.length
-        ? state.healthToday.slice(-3).map(h => {
-            const label = { wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' }[h.type] || h.type;
-            return `${label}: ${h.value}`;
-          }).join(' ／ ')
-        : '上のボタンかチャットでサッと記録できます';
-
-      const lowMeds = state.medications.filter(m => Number(m.stock_count) <= Number(m.alert_threshold || 0));
-      $('med-alert-badge').innerHTML = lowMeds.length ? `<span class="chip warn">残少 ${lowMeds.length}</span>` : '';
-      $('home-med-list').innerHTML = state.medications.length
-        ? state.medications.map(m => {
-            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
-            return `<div class="list-row"><div><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${m.is_prn === 'true' || m.is_prn === true ? '頓服' : '定期'}</span></div><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span></div>`;
-          }).join('')
-        : '<div class="empty-msg">Medications シートに薬を追加すると残数チェックできます</div>';
-
-      $('home-reminder-list').innerHTML = state.reminders.length
-        ? state.reminders.slice(0, 4).map(renderReminderRow).join('')
-        : '<div class="empty-msg">未完了のリマインダーはありません</div>';
-
-      $('home-stream-list').innerHTML = state.streams.length
-        ? state.streams.slice(0, 3).map(renderStreamRow).join('')
-        : '<div class="empty-msg">配信予定はまだありません</div>';
-    }
-
-    function renderReminderRow(r) {
-      return `
-        <div class="list-row" data-item-id="${escapeHtml(r.id)}">
-          <div>
-            <strong>${escapeHtml(r.title)}</strong>
-            <span class="card-sub">${escapeHtml(String(r.due_at || '').replace('T', ' ').slice(0, 16))}</span>
-          </div>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            <button class="btn sage sm" data-toggle-reminder="${escapeHtml(r.id)}">完了</button>
-            <button class="btn ghost sm" style="color:var(--danger);border-color:var(--danger);" data-delete-reminder="${escapeHtml(r.id)}">削除</button>
-          </div>
-        </div>`;
-    }
-
-    function renderStreamRow(s) {
-      const href = safeUrl(s.url);
-      const link = href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">開く ↗</a>` : '';
-      return `
-        <div class="list-row" data-item-id="${escapeHtml(s.id)}">
-          <div>
-            <strong>${s.platform === 'x' ? '𝕏' : '▶'} ${escapeHtml(s.title)}</strong>
-            <span class="card-sub">${escapeHtml(s.channel_name || '')} ${escapeHtml(String(s.start_at || '').replace('T', ' ').slice(0, 16))}</span>
-          </div>
-          ${link}
-        </div>`;
-    }
-
-    function renderStudy() {
-      $('boki-conn-label').textContent = state.boki.connected ? '簿記ログ_DB 接続中' : '簿記ログ_DB 未接続';
-      if (!$('boki-date').value) $('boki-date').value = state.today;
-
-      $('weakpoints-list').innerHTML = state.weakPoints.length
-        ? state.weakPoints.map(w => `
-            <div class="list-row" data-item-id="${escapeHtml(w.id)}">
-              <div>
-                <strong>${escapeHtml(w.question)}</strong>
-                <div class="card-sub">${escapeHtml(w.answer_summary)}</div>
-              </div>
-              <span class="chip">${escapeHtml(String(w.next_review_date || '').slice(5, 10))}復習</span>
-            </div>`).join('')
-        : '<div class="empty-msg">チャットで簿記の質問をすると自動でここに保存されます</div>';
-
-      $('boki-logs-list').innerHTML = state.boki.recentLogs.length
-        ? state.boki.recentLogs.map(l => `
-            <div class="list-row" data-item-id="${escapeHtml(l.sync_id)}">
-              <div>
-                <strong>${escapeHtml(l.title)}</strong>
-                <span class="card-sub">${escapeHtml(String(l.date).slice(0, 10))} ／ ${escapeHtml(l.subject)} ${l.memo ? '／ ' + escapeHtml(l.memo) : ''}</span>
-              </div>
-              <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-                ${l.weak === true || String(l.weak).toUpperCase() === 'TRUE' ? '<span class="chip warn">苦手</span>' : ''}
-                <span class="chip">${escapeHtml(l.minutes)}分</span>
-              </div>
-            </div>`).join('')
-        : '<div class="empty-msg">接続後に直近ログが表示されます</div>';
-
-      renderUnits();
-    }
-
-    function renderUnits() {
-      const q = ($('unit-filter').value || '').trim().toLowerCase();
-      const filtered = state.boki.units.filter(u =>
-        !q || `${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)
-      ).slice(0, 40);
-
-      $('units-list').innerHTML = filtered.length
-        ? filtered.map(u => {
-            const done = u.completed === true || String(u.completed).toUpperCase() === 'TRUE';
-            const weak = u.weak === true || String(u.weak).toUpperCase() === 'TRUE';
-            return `<div class="list-row"><div><strong>${escapeHtml(u.book_name)} ${escapeHtml(u.chapter)} ${escapeHtml(u.title)}</strong><span class="card-sub">${escapeHtml(u.memo || (u.last_studied ? '最終: ' + String(u.last_studied).slice(0, 10) : '未着手'))}</span></div><div style="display:flex;gap:4px;flex-shrink:0;">${weak ? '<span class="chip warn">苦手</span>' : ''}<span class="chip ${done ? 'ok' : ''}">${done ? '済' : '未'}</span></div></div>`;
-          }).join('')
-        : '<div class="empty-msg">該当する単元はありません</div>';
-    }
-
-    function renderSchedule() {
-      if (!$('reminder-due-at').value) {
-        const d = new Date(Date.now() + 3600000);
-        $('reminder-due-at').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      }
-
-      const bySub = {};
-      let total = 0;
-      state.boki.recentLogs.forEach(l => {
-        const m = Number(l.minutes || 0);
-        total += m;
-        bySub[l.subject || 'その他'] = (bySub[l.subject || 'その他'] || 0) + m;
-      });
-      $('study-summary-box').innerHTML = state.boki.recentLogs.length
-        ? `<div class="list-row"><strong>直近${state.boki.recentLogs.length}件の合計</strong><span class="chip accent">${total}分 (${(total / 60).toFixed(1)}h)</span></div>`
-          + Object.entries(bySub).map(([k, v]) => `<div class="list-row"><span>${escapeHtml(k)}</span><span class="chip">${v}分</span></div>`).join('')
-        : '<div class="empty-msg">接続後に直近ログを集計します</div>';
-
-      $('schedule-calendar-list').innerHTML = state.calendarEvents.length
-        ? state.calendarEvents.map(ev => `
-            <div class="list-row">
-              <div>
-                <strong>${escapeHtml(ev.title)}</strong>
-                <span class="card-sub">${ev.isAllDay ? escapeHtml(String(ev.start).slice(0, 10)) + '（終日）' : escapeHtml(String(ev.start).replace('T', ' ').slice(5, 16))} ${ev.location ? '／ ' + escapeHtml(ev.location) : ''}</span>
-              </div>
-            </div>`).join('')
-        : '<div class="empty-msg">今後7日間の予定はありません</div>';
-
-      $('schedule-reminder-list').innerHTML = state.reminders.length
-        ? state.reminders.map(renderReminderRow).join('')
-        : '<div class="empty-msg">未完了のリマインダーはありません</div>';
-    }
-
-    // ====== Phase 3A: 生理管理カレンダー描画 ======
-    function buildHealthByDateMap() {
-      const map = new Map();
-      const source = state.healthHistory.length ? state.healthHistory : state.healthToday.map(h => ({
-        date: String(h.date || h.created_at || state.today).slice(0, 10),
-        type: h.type,
-        value: h.value,
-        memo: h.memo || '',
-        created_at: h.created_at || ''
-      }));
-      source.forEach(h => {
-        const d = String(h.date || '').slice(0, 10);
-        if (!d) return;
-        if (!map.has(d)) map.set(d, []);
-        map.get(d).push(h);
-      });
-      return map;
-    }
-
-    function syncPeriodFormState() {
-      document.querySelectorAll('#p-status-pills .p-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.pStatus === pForm.status);
-      });
-      document.querySelectorAll('#p-flow-pills .p-pill').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.pFlow === pForm.flow);
-      });
-      document.querySelectorAll('#p-pain-pills .p-pill').forEach(btn => {
-        btn.classList.toggle('active', Number(btn.dataset.pPain) === Number(pForm.pain));
-      });
-      document.querySelectorAll('#p-sym-pills .p-pill').forEach(btn => {
-        btn.classList.toggle('active', pForm.symptoms.has(btn.dataset.pSym));
-      });
-    }
-
-    function loadSelectedDateIntoPeriodForm(ymd) {
-      const rec = state.periodLogs.find(l => l.date === ymd);
-      const dt = parseYmdUtc(ymd);
-      const wd = ['日', '月', '火', '水', '木', '金', '土'][dt.getUTCDay()];
-      $('p-selected-label').textContent = `${ymd} (${wd})`;
-
-      if (rec) {
-        const parts = [
-          STATUS_LABEL[rec.status] || '',
-          rec.flow ? `量:${FLOW_LABEL[rec.flow] || rec.flow}` : '',
-          rec.pain > 0 ? `痛み:${rec.pain}` : ''
-        ].filter(Boolean);
-        $('p-selected-status-hint').textContent = parts.length ? parts.join(' ／ ') : '記録あり';
-        pForm.status = rec.status || '';
-        pForm.flow = rec.flow || '';
-        pForm.pain = Number(rec.pain || 0);
-        pForm.symptoms = new Set();
-        const extra = [];
-        String(rec.symptoms || '').split(/[、,／/]/).map(s => s.trim()).filter(Boolean).forEach(s => {
-          if (KNOWN_SYMPTOMS.includes(s)) pForm.symptoms.add(s);
-          else extra.push(s);
-        });
-        $('p-symptoms-extra').value = extra.join(', ');
-        $('p-memo').value = rec.memo || '';
-        $('btn-p-delete').style.display = 'inline-flex';
-      } else {
-        $('p-selected-status-hint').textContent = '新規入力';
-        pForm.status = '';
-        pForm.flow = '';
-        pForm.pain = 0;
-        pForm.symptoms = new Set();
-        $('p-symptoms-extra').value = '';
-        $('p-memo').value = '';
-        $('btn-p-delete').style.display = 'none';
-      }
-      syncPeriodFormState();
-
-      // 選択日の HealthLogs オーバーレイ表示
-      const healthMap = buildHealthByDateMap();
-      const hItems = healthMap.get(ymd) || [];
-      if (hItems.length) {
-        $('p-health-overlay').innerHTML = `<span class="card-sub" style="font-weight:700;">HealthLogs：</span>`
-          + hItems.map(h => {
-            const label = { wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' }[h.type] || h.type;
-            const dotCls = h.type === 'prn' ? 'prn' : (h.type === 'condition' ? 'cond' : '');
-            return `<span class="chip">${dotCls ? `<span class="p-dot ${dotCls}"></span>` : ''}${escapeHtml(label)}: ${escapeHtml(h.value)}</span>`;
-          }).join('');
-      } else {
-        $('p-health-overlay').innerHTML = '<span class="card-sub">この日の体調・頓服ログはありません</span>';
-      }
-    }
-
-    function renderPeriodCalendar() {
-      const summary = computePeriodSummaryLocal();
-      const chips = [];
-      chips.push(`<span class="chip">平均周期 ${summary.avgCycle}日${summary.isBasedOnDefault ? '（初期値）' : ''}</span>`);
-      chips.push(`<span class="chip">平均期間 ${summary.avgDuration}日</span>`);
-      if (summary.currentDay) {
-        chips.push(`<span class="chip soft-pink">周期 D${summary.currentDay}</span>`);
-      }
-      if (summary.nextPredictedStart) {
-        const diff = diffDaysYmd(state.today, summary.nextPredictedStart);
-        const tail = diff > 0 ? `あと${diff}日` : (diff === 0 ? '本日目安' : `目安+${Math.abs(diff)}日`);
-        chips.push(`<span class="chip accent">次回目安 ${summary.nextPredictedStart.slice(5)}（${tail}）</span>`);
-      }
-      $('p-summary-row').innerHTML = chips.join('');
-
-      const [yr, mo] = state.periodViewMonth.split('-').map(Number);
-      $('p-month-label').textContent = `${yr}年 ${mo}月`;
-
-      const firstDow = new Date(Date.UTC(yr, mo - 1, 1)).getUTCDay();
-      const daysInMonth = new Date(Date.UTC(yr, mo, 0)).getUTCDate();
-
-      const logMap = new Map(state.periodLogs.map(l => [l.date, l]));
-      const predSet = new Set(summary.predictedDates);
-      const pmsSet = new Set(summary.pmsDates);
-      const healthMap = buildHealthByDateMap();
-
-      const cells = [];
-      for (let i = 0; i < firstDow; i++) {
-        cells.push('<div class="p-cal-cell is-empty"></div>');
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const ymd = `${yr}-${String(mo).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const rec = logMap.get(ymd);
-        const hList = healthMap.get(ymd) || [];
-        const hasCond = hList.some(h => h.type === 'condition');
-        const hasPrn = hList.some(h => h.type === 'prn');
-        const isLoggedPeriod = rec && (rec.status === 'start' || rec.status === 'period' || rec.status === 'end');
-
-        const classes = ['p-cal-cell'];
-        if (isLoggedPeriod) classes.push('is-period');
-        else if (summary.spanSet.has(ymd)) classes.push('is-period-span');
-        else if (predSet.has(ymd)) classes.push('is-predicted');
-        else if (pmsSet.has(ymd)) classes.push('is-pms');
-        if (ymd === state.today) classes.push('is-today');
-        if (ymd === state.selectedPeriodDate) classes.push('is-selected');
-
-        let mid = '';
-        if (rec) {
-          const badge = rec.status === 'start' ? '<span class="p-mini-tag">始</span>'
-            : (rec.status === 'end' ? '<span class="p-mini-tag">終</span>' : '');
-          const flow = FLOW_ICON[rec.flow] || '';
-          mid = `${badge}${flow}`;
-        }
-
-        const dots = [];
-        if (hasCond) dots.push('<span class="p-dot cond" title="体調ログあり"></span>');
-        if (hasPrn) dots.push('<span class="p-dot prn" title="頓服ログあり"></span>');
-
-        cells.push(`
-          <button type="button" class="${classes.join(' ')}" data-p-date="${ymd}" aria-label="${ymd}">
-            <span class="p-day-num">${day}</span>
-            <span class="p-cal-mid">${mid}</span>
-            <span class="p-dots">${dots.join('')}</span>
-          </button>`);
-      }
-
-      $('p-cal-grid').innerHTML = cells.join('');
-      loadSelectedDateIntoPeriodForm(state.selectedPeriodDate);
-
-      // 直近履歴（最新6件）
-      const recent = [...state.periodLogs].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
-      $('p-recent-list').innerHTML = recent.length
-        ? recent.map(r => {
-            const detail = [
-              r.flow ? `量:${FLOW_LABEL[r.flow] || r.flow}` : '',
-              r.pain > 0 ? `痛み:${r.pain}` : '',
-              r.symptoms || '',
-              r.memo || ''
-            ].filter(Boolean).join(' ／ ');
-            return `
-              <div class="list-row" style="cursor:pointer;" data-p-jump="${escapeHtml(r.date)}">
-                <div>
-                  <strong>${escapeHtml(r.date)} ${escapeHtml(STATUS_LABEL[r.status] || 'メモ')}</strong>
-                  <span class="card-sub">${escapeHtml(detail || '—')}</span>
-                </div>
-                <span class="chip ${r.status === 'start' ? 'accent' : ''}">${escapeHtml(STATUS_LABEL[r.status] || 'メモ')}</span>
-              </div>`;
-          }).join('')
-        : '<div class="empty-msg">カレンダーの日付をタップして記録を始められます</div>';
-    }
-
-    function renderLife() {
-      renderPeriodCalendar();
-
-      $('life-med-list').innerHTML = state.medications.length
-        ? state.medications.map(m => {
-            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
-            return `<div class="list-row"><div><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${escapeHtml(m.memo || '')}</span></div><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span></div>`;
-          }).join('')
-        : '<div class="empty-msg">Medications シートに薬を追加すると表示されます</div>';
-
-      $('life-health-list').innerHTML = state.healthToday.length
-        ? state.healthToday.map(h => `<div class="list-row"><div><strong>${escapeHtml(({ wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' })[h.type] || h.type)}：${escapeHtml(h.value)}</strong><span class="card-sub">${escapeHtml(h.memo || String(h.created_at || '').slice(11, 16))}</span></div></div>`).join('')
-        : '<div class="empty-msg">今日の記録はまだありません</div>';
-
-      const totalWish = state.moneyItems.filter(i => i.type === 'wishlist').reduce((s, i) => s + Number(i.amount || 0), 0);
-      const totalSub = state.moneyItems.filter(i => i.type === 'sub').reduce((s, i) => s + Number(i.amount || 0), 0);
-      $('money-total-label').textContent = state.moneyItems.length ? `固定費 ¥${totalSub.toLocaleString()} ／ 欲しい物 ¥${totalWish.toLocaleString()}` : '';
-      $('money-items-list').innerHTML = state.moneyItems.length
-        ? state.moneyItems.map(i => `<div class="list-row" data-item-id="${escapeHtml(i.id)}"><div><strong>${escapeHtml(i.title)}</strong><span class="card-sub">${escapeHtml(i.type)} ／ ${escapeHtml(i.category || 'その他')} ${i.next_date ? '／ ' + escapeHtml(String(i.next_date).slice(0, 10)) : ''}</span></div><span class="chip">¥${Number(i.amount || 0).toLocaleString()}</span></div>`).join('')
-        : '<div class="empty-msg">サブスク・欲しいものリストは空です</div>';
-    }
-
-    function renderHobby() {
-      $('hobby-stream-list').innerHTML = state.streams.length
-        ? state.streams.map(renderStreamRow).join('')
-        : '<div class="empty-msg">配信予定はまだありません</div>';
-    }
-
-    function renderChat() {
-      const box = $('chat-scroll');
-      if (!state.chatMessages.length) {
-        box.innerHTML = `<div class="msg-bubble ai">${escapeHtml(state.settings.partnerName || 'パートナー')}だよ！\n「簿記30分やった」「頓服飲んだ」「おはよう」「今日生理きた」みたいに話しかけると、裏で記録してホームにも反映するね。</div>`;
-        return;
-      }
-      box.innerHTML = state.chatMessages.map(m => {
-        const cls = m.role === 'user' ? 'user' : (m.role === 'error' ? 'error' : 'ai');
-        const actionsHtml = (m.actions && m.actions.length)
-          ? `<div class="action-cards">${m.actions.map(a => `
-              <div class="action-chip-card ${a.status === 'undone' ? 'undone' : ''}">
-                <span>${a.status === 'undone' ? '↺ 取消済：' : '✓ '}${escapeHtml(a.summary)}</span>
-                ${a.status === 'undone' ? '' : `
-                  <div class="action-chip-actions">
-                    <button class="btn sm ghost" data-jump-tab="${escapeHtml(a.target_tab || 'home')}" data-jump-type="${escapeHtml(a.action_type || '')}">確認する</button>
-                    <button class="btn sm ghost" data-undo-action="${escapeHtml(a.action_id)}">元に戻す</button>
-                  </div>`}
-              </div>`).join('')}</div>`
-          : '';
-        return `<div class="msg-bubble ${cls}">${escapeHtml(m.text)}${actionsHtml}</div>`;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function renderSyncModal() {
-      const notionSync = state.boki.syncState.NOTION_LAST_SYNC || '未取得';
-      const notionErr = state.boki.syncState.LAST_NOTION_ERROR || 'なし';
-      $('sync-meta-text').textContent = `簿記ログ_DB Notion最終同期: ${notionSync} ／ エラー: ${notionErr}`;
-      $('sync-logs-list').innerHTML = state.syncLogs.length
-        ? state.syncLogs.map(l => `
-            <div class="list-row">
-              <div>
-                <strong>[${escapeHtml(l.service)}] ${escapeHtml(l.summary)}</strong>
-                <div class="card-sub">${escapeHtml(String(l.created_at || '').replace('T', ' ').slice(0, 16))} ${l.error_detail ? '／ ' + escapeHtml(l.error_detail) : ''}</div>
-              </div>
-              <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-                <span class="chip ${l.status === 'error' ? 'warn' : (l.status === 'resolved' ? 'ok' : '')}">${escapeHtml(l.status)}</span>
-                ${l.status === 'error' ? `<button class="btn sm ghost" data-clear-sync="${escapeHtml(l.id)}">解決</button>` : ''}
-              </div>
-            </div>`).join('')
-        : '<div class="empty-msg">同期ログはありません</div>';
-    }
-
-    function renderAll() {
-      applyTheme(state.settings.theme);
-      renderSyncBadge();
-      renderPartner();
-      renderHome();
-      renderStudy();
-      renderSchedule();
-      renderLife();
-      renderHobby();
-      renderChat();
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll('.tab-btn, .bnav-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.tab === tab);
-      });
-      document.querySelectorAll('.section-view').forEach(s => {
-        s.classList.toggle('active', s.id === 'view-' + tab);
-      });
-      $('main-pane').scrollTop = 0;
-      renderPartner();
-    }
-
-    function openModal(id) { $(id).classList.add('open'); }
-    function closeModal(id) { $(id).classList.remove('open'); }
-
-    function setDrawer(open) {
-      $('partner-pane').classList.toggle('drawer-open', open);
-      $('drawer-backdrop').classList.toggle('open', open);
-    }
-
-    function jumpAndHighlight(tab, actionType) {
-      setDrawer(false);
-      switchTab(tab);
-      const cardMap = {
-        add_boki_log: 'card-boki-today',
-        save_boki_question: 'card-weakpoints',
-        log_health: 'card-health-today',
-        log_period: 'card-period-calendar',
-        add_reminder: 'card-reminders',
-        delete_reminder: 'card-reminders',
-        add_money_item: 'card-money',
-        extract_stream: 'card-streams'
-      };
-      const el = $(cardMap[actionType] || 'card-hero');
-      if (el) {
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.classList.remove('flash-highlight');
-          void el.offsetWidth;
-          el.classList.add('flash-highlight');
-          setTimeout(() => el.classList.remove('flash-highlight'), 2000);
-        }, 80);
-      }
-    }
-
-    async function bootstrap(silent = false) {
-      if (!hasConnConfig()) {
-        state.connected = false;
-        renderAll();
-        return;
-      }
-      try {
-        const res = await apiCall('bootstrap');
-        if (!res.ok) throw new Error(res.error || 'bootstrap失敗');
-        state.connected = true;
-        state.today = res.today || state.today;
-
-        const rs = res.settings || {};
-        const localP = loadLocalJson('mydays_period_prefs', {});
-        state.settings = {
-          ...state.settings,
-          ...rs,
-          showPeriodOnHome: rs.showPeriodOnHome !== undefined && rs.showPeriodOnHome !== ''
-            ? (String(rs.showPeriodOnHome).toLowerCase() !== 'false' && rs.showPeriodOnHome !== false)
-            : (localP.showPeriodOnHome !== undefined ? Boolean(localP.showPeriodOnHome) : state.settings.showPeriodOnHome),
-          periodCycleDays: rs.periodCycleDays ? Number(rs.periodCycleDays) : Number(localP.periodCycleDays || state.settings.periodCycleDays || 28),
-          periodDurationDays: rs.periodDurationDays ? Number(rs.periodDurationDays) : Number(localP.periodDurationDays || state.settings.periodDurationDays || 5)
-        };
-
-        state.partner = res.partner || state.partner;
-        state.boki = res.boki || state.boki;
-        state.healthToday = res.healthToday || [];
-        state.healthHistory = res.healthHistory || [];
-        state.periodLogs = res.periodLogs || [];
-        state.periodSummary = res.periodSummary || null;
-        state.medications = res.medications || [];
-        state.reminders = res.reminders || [];
-        state.weakPoints = res.weakPoints || [];
-        state.moneyItems = res.moneyItems || [];
-        state.streams = res.streams || [];
-        state.syncLogs = res.syncLogs || [];
-        state.errorCount = Number(res.errorCount || 0);
-        state.pushCount = Number(res.pushCount || 0);
-        state.weather = res.weather || null;
-        state.calendarEvents = res.calendarEvents || [];
-        renderAll();
-        if (!silent) toast('最新データを同期しました');
-      } catch (err) {
-        state.connected = false;
-        toast('同期エラー: ' + err.message, true);
-        renderSyncBadge();
-      }
-    }
-
-    async function sendChat(text) {
-      const msg = text.trim();
-      if (!msg || $('chat-send-btn').disabled) return;
-      if (!hasConnConfig()) {
-        toast('先に ⚙ 設定から GAS URL と APP_TOKEN を登録してください', true);
-        openModal('modal-settings');
-        return;
-      }
-      state.chatMessages.push({ role: 'user', text: msg });
-      renderChat();
-      $('chat-input').value = '';
-      $('chat-send-btn').disabled = true;
-      $('partner-speech').textContent = 'うーん、確認してるよ…';
-
-      try {
-        const res = await apiCall('chat', { message: msg });
-        if (!res.ok) throw new Error(res.error || '送信エラー');
-        state.chatMessages.push({ role: 'ai', text: res.reply || '了解だよ！', actions: res.actions || [] });
-        saveChatHistory();
-        if (res.partner) state.partner = res.partner;
-        $('partner-speech').textContent = (res.reply || '').slice(0, 72) + ((res.reply || '').length > 72 ? '…' : '');
-        renderChat();
-        renderPartner();
-        if (res.actions && res.actions.length) {
-          toast(`${res.actions.length}件をウィジェットへ反映しました`);
-          await bootstrap(true);
-        }
-      } catch (err) {
-        state.chatMessages.push({ role: 'error', text: 'エラー: ' + err.message });
-        saveChatHistory();
-        $('partner-speech').textContent = 'うまく送れなかったみたい…少し待つか設定を見てみてね。';
-        renderChat();
-      } finally {
-        $('chat-send-btn').disabled = false;
-      }
-    }
-
-    async function undoAction(actionId) {
-      try {
-        const res = await apiCall('undo', { action_id: actionId });
-        if (!res.ok) throw new Error(res.error || '取消エラー');
-        state.chatMessages.forEach(m => {
-          (m.actions || []).forEach(a => {
-            if (a.action_id === actionId) a.status = 'undone';
-          });
-        });
-        saveChatHistory();
-        if (res.partner) state.partner = res.partner;
-        toast('元に戻しました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('元に戻せませんでした: ' + err.message, true);
-      }
-    }
-
-    function formatTimer(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${m}:${s}`;
-    }
-
-    function updateTimerUI() {
-      const mode = $('timer-mode').value;
-      const showSec = mode === 'pomo' ? Math.max(0, 25 * 60 - timerSeconds) : timerSeconds;
-      $('timer-display').textContent = formatTimer(showSec);
-      $('btn-timer-toggle').textContent = timerRunning ? '⏸ 一時停止' : '▶ 開始';
-    }
-
-    function toggleTimer() {
-      if (timerRunning) {
-        clearInterval(timerId);
-        timerRunning = false;
-      } else {
-        timerRunning = true;
-        timerId = setInterval(() => {
-          timerSeconds++;
-          if ($('timer-mode').value === 'pomo' && timerSeconds >= 25 * 60) {
-            clearInterval(timerId);
-            timerRunning = false;
-            toast('ポモドーロ25分おつかれさま！「記録する」で保存できます');
-          }
-          updateTimerUI();
-        }, 1000);
-      }
-      updateTimerUI();
-    }
-
-    async function saveTimerLog() {
-      const btn = $('btn-timer-save');
-      if (btn.disabled) return;
-      const minutes = Math.max(1, Math.round(timerSeconds / 60));
-      const title = $('timer-title').value.trim() || 'タイマー学習';
-      if (timerSeconds < 10 && !confirm('1分未満ですが1分として記録しますか？')) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('add_boki_log', { title, minutes, subject: '商業簿記・会計学', date: state.today });
-        if (!res.ok) throw new Error(res.error || '記録エラー');
-        clearInterval(timerId);
-        timerRunning = false;
-        timerSeconds = 0;
-        $('timer-title').value = '';
-        updateTimerUI();
-        toast(`${title}（${minutes}分）を記録しました`);
-        await bootstrap(true);
-      } catch (err) {
-        toast('記録エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function runSearch() {
-      const q = ($('search-input').value || '').trim().toLowerCase();
-      if (!q) {
-        $('search-results').innerHTML = '<div class="empty-msg">キーワードを入力してください</div>';
-        return;
-      }
-      const hits = [];
-      state.boki.recentLogs.forEach(l => {
-        if (`${l.title} ${l.subject} ${l.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '簿記ログ', title: l.title, sub: `${String(l.date).slice(0, 10)} / ${l.minutes}分` });
-      });
-      state.boki.units.forEach(u => {
-        if (`${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '単元', title: `${u.book_name} ${u.chapter} ${u.title}`, sub: u.memo || '' });
-      });
-      state.weakPoints.forEach(w => {
-        if (`${w.question} ${w.answer_summary}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '苦手', title: w.question, sub: w.answer_summary });
-      });
-      state.reminders.forEach(r => {
-        if (String(r.title).toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'リマインダー', title: r.title, sub: String(r.due_at || '').replace('T', ' ').slice(0, 16) });
-      });
-      state.calendarEvents.forEach(ev => {
-        if (`${ev.title} ${ev.location}`.toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'カレンダー', title: ev.title, sub: String(ev.start || '').replace('T', ' ').slice(0, 16) });
-      });
-      state.periodLogs.forEach(p => {
-        if (`${p.date} ${STATUS_LABEL[p.status] || ''} ${FLOW_LABEL[p.flow] || ''} ${p.symptoms} ${p.memo}`.toLowerCase().includes(q)) {
-          hits.push({ tab: 'life', tag: '体調記録', title: `${p.date} ${STATUS_LABEL[p.status] || 'メモ'}`, sub: `${p.symptoms} ${p.memo}`.trim() });
-        }
-      });
-      state.moneyItems.forEach(m => {
-        if (`${m.title} ${m.category} ${m.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: 'お金', title: m.title, sub: `¥${Number(m.amount || 0).toLocaleString()}` });
-      });
-      state.streams.forEach(s => {
-        if (`${s.title} ${s.channel_name}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: '配信', title: s.title, sub: s.channel_name || '' });
-      });
-
-      $('search-results').innerHTML = hits.length
-        ? hits.slice(0, 30).map(h => `<div class="list-row" style="cursor:pointer;" data-search-tab="${h.tab}"><div><strong>${escapeHtml(h.title)}</strong><span class="card-sub">${escapeHtml(h.sub)}</span></div><span class="chip">${h.tag}</span></div>`).join('')
-        : '<div class="empty-msg">一致する項目はありません</div>';
-    }
-
-    document.addEventListener('click', async (e) => {
-      const tabEl = e.target.closest('[data-tab]');
-      if (tabEl) { switchTab(tabEl.dataset.tab); return; }
-
-      const gotoEl = e.target.closest('[data-goto-tab]');
-      if (gotoEl) { switchTab(gotoEl.dataset.gotoTab); return; }
-
-      const closeEl = e.target.closest('[data-close-modal]');
-      if (closeEl) { closeModal(closeEl.dataset.closeModal); return; }
-
-      const overlay = e.target.classList.contains('modal-overlay') ? e.target : null;
-      if (overlay) { overlay.classList.remove('open'); return; }
-
-      // Phase 3A: カレンダー操作
-      const pDateBtn = e.target.closest('[data-p-date]');
-      if (pDateBtn) {
-        state.selectedPeriodDate = pDateBtn.dataset.pDate;
-        renderPeriodCalendar();
-        return;
-      }
-
-      const pJumpBtn = e.target.closest('[data-p-jump]');
-      if (pJumpBtn) {
-        const ymd = pJumpBtn.dataset.pJump;
-        state.selectedPeriodDate = ymd;
-        state.periodViewMonth = ymd.slice(0, 7);
-        renderPeriodCalendar();
-        $('p-editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        return;
-      }
-
-      const pStatusBtn = e.target.closest('[data-p-status]');
-      if (pStatusBtn) { pForm.status = pStatusBtn.dataset.pStatus; syncPeriodFormState(); return; }
-
-      const pFlowBtn = e.target.closest('[data-p-flow]');
-      if (pFlowBtn) { pForm.flow = pFlowBtn.dataset.pFlow; syncPeriodFormState(); return; }
-
-      const pPainBtn = e.target.closest('[data-p-pain]');
-      if (pPainBtn) { pForm.pain = Number(pPainBtn.dataset.pPain); syncPeriodFormState(); return; }
-
-      const pSymBtn = e.target.closest('[data-p-sym]');
-      if (pSymBtn) {
-        const sym = pSymBtn.dataset.pSym;
-        if (pForm.symptoms.has(sym)) pForm.symptoms.delete(sym);
-        else pForm.symptoms.add(sym);
-        syncPeriodFormState();
-        return;
-      }
-
-      const healthBtn = e.target.closest('[data-health]');
-      if (healthBtn) {
-        if (healthBtn.disabled) return;
-        healthBtn.disabled = true;
-        const [type, rawVal] = healthBtn.dataset.health.split(':');
-        const value = rawVal === 'now' ? new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }) : rawVal;
-        try {
-          const res = await apiCall('log_health', { type, value });
-          if (!res.ok) throw new Error(res.error || '記録エラー');
-          toast(res.summary || '記録しました');
-          await bootstrap(true);
-        } catch (err) {
-          toast('記録エラー: ' + err.message, true);
-        } finally {
-          healthBtn.disabled = false;
-        }
-        return;
-      }
-
-      const remBtn = e.target.closest('[data-toggle-reminder]');
-      if (remBtn) {
-        if (remBtn.disabled) return;
-        remBtn.disabled = true;
-        try {
-          const res = await apiCall('toggle_reminder', { id: remBtn.dataset.toggleReminder, done: true });
-          if (!res.ok) throw new Error(res.error || '更新エラー');
-          toast('完了！+10 EXP');
-          await bootstrap(true);
-        } catch (err) {
-          toast('更新エラー: ' + err.message, true);
-          remBtn.disabled = false;
-        }
-        return;
-      }
-
-      const delRemBtn = e.target.closest('[data-delete-reminder]');
-      if (delRemBtn) {
-        if (delRemBtn.disabled) return;
-        if (!confirm('このリマインダーを削除しますか？')) return;
-        delRemBtn.disabled = true;
-        try {
-          const res = await apiCall('delete_reminder', { id: delRemBtn.dataset.deleteReminder });
-          if (!res.ok) throw new Error(res.error || '削除エラー');
-          toast('リマインダーを削除しました');
-          await bootstrap(true);
-        } catch (err) {
-          toast('削除エラー: ' + err.message, true);
-          delRemBtn.disabled = false;
-        }
-        return;
-      }
-
-      const undoBtn = e.target.closest('[data-undo-action]');
-      if (undoBtn) {
-        if (undoBtn.disabled) return;
-        undoBtn.disabled = true;
-        try { await undoAction(undoBtn.dataset.undoAction); }
-        finally { undoBtn.disabled = false; }
-        return;
-      }
-
-      const jumpBtn = e.target.closest('[data-jump-tab]');
-      if (jumpBtn) { jumpAndHighlight(jumpBtn.dataset.jumpTab, jumpBtn.dataset.jumpType); return; }
-
-      const promptBtn = e.target.closest('[data-prompt]');
-      if (promptBtn) { sendChat(promptBtn.dataset.prompt); return; }
-
-      const clearSyncBtn = e.target.closest('[data-clear-sync]');
-      if (clearSyncBtn) {
-        await apiCall('clear_sync_error', { id: clearSyncBtn.dataset.clearSync });
-        const logsRes = await apiCall('get_sync_logs');
-        if (logsRes.ok) {
-          state.syncLogs = logsRes.syncLogs || [];
-          state.errorCount = Number(logsRes.errorCount || 0);
-          renderSyncBadge();
-          renderSyncModal();
-        }
-        return;
-      }
-
-      const searchJump = e.target.closest('[data-search-tab]');
-      if (searchJump) {
-        closeModal('modal-search');
-        switchTab(searchJump.dataset.searchTab);
-      }
-    });
-
-    // Phase 3A: カレンダー月移動・保存・削除
-    $('btn-p-prev').addEventListener('click', () => {
-      state.periodViewMonth = shiftMonth(state.periodViewMonth, -1);
-      renderPeriodCalendar();
-    });
-    $('btn-p-next').addEventListener('click', () => {
-      state.periodViewMonth = shiftMonth(state.periodViewMonth, 1);
-      renderPeriodCalendar();
-    });
-    $('btn-p-today').addEventListener('click', () => {
-      state.periodViewMonth = state.today.slice(0, 7);
-      state.selectedPeriodDate = state.today;
-      renderPeriodCalendar();
-    });
-
-    $('form-period').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = $('btn-p-save');
-      if (btn.disabled) return;
-      if (!hasConnConfig()) {
-        toast('先に ⚙ 設定から GAS URL と APP_TOKEN を登録してください', true);
-        return;
-      }
-      const extra = $('p-symptoms-extra').value
-        .split(/[、,／/]/)
-        .map(s => s.trim())
-        .filter(Boolean);
-      const symptoms = Array.from(new Set([...Array.from(pForm.symptoms), ...extra])).join(', ');
-      const payload = {
-        date: state.selectedPeriodDate,
-        status: pForm.status,
-        flow: pForm.flow,
-        pain: Number(pForm.pain || 0),
-        symptoms,
-        memo: $('p-memo').value.trim()
-      };
-      btn.disabled = true;
-      try {
-        const res = await apiCall('upsert_period', payload);
-        if (!res.ok) throw new Error(res.error || '保存エラー');
-        toast(`${state.selectedPeriodDate} の記録を保存しました`);
-        await bootstrap(true);
-      } catch (err) {
-        toast('保存エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('btn-p-delete').addEventListener('click', async () => {
-      const btn = $('btn-p-delete');
-      if (btn.disabled) return;
-      if (!confirm(`${state.selectedPeriodDate} の記録を削除しますか？`)) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('delete_period', { date: state.selectedPeriodDate });
-        if (!res.ok) throw new Error(res.error || '削除エラー');
-        toast(`${state.selectedPeriodDate} の記録を削除しました`);
-        await bootstrap(true);
-      } catch (err) {
-        toast('削除エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('btn-toggle-theme').addEventListener('click', async () => {
-      const next = state.settings.theme === 'night' ? 'day' : 'night';
-      applyTheme(next);
-      if (hasConnConfig()) {
-        try { await apiCall('save_settings', { theme: next }); } catch {}
-      }
-    });
-
-    $('btn-open-settings').addEventListener('click', openSettingsModal);
-    $('btn-banner-settings').addEventListener('click', openSettingsModal);
-    function openSettingsModal() {
-      $('set-api-url').value = localStorage.getItem('mydays_api_url') || '';
-      $('set-app-token').value = localStorage.getItem('mydays_app_token') || '';
-      $('set-device-label').value = localStorage.getItem('mydays_device_label') || detectDeviceLabel();
-      $('pref-quiet-start').value = state.settings.quietStart || '23:30';
-      $('pref-quiet-end').value = state.settings.quietEnd || '07:00';
-      $('pref-area-code').value = state.settings.weatherAreaCode || '016000';
-      $('pref-show-period-home').checked = Boolean(state.settings.showPeriodOnHome);
-      $('pref-period-cycle').value = String(state.settings.periodCycleDays || 28);
-      $('pref-period-duration').value = String(state.settings.periodDurationDays || 5);
-      if (isIosBrowserNotStandalone()) {
-        $('push-status-text').textContent = '⚠ 現在は通常Safariタブです。共有ボタン→「ホーム画面に追加」から起動したアプリ内で通知をオンにしてください。';
-      } else {
-        $('push-status-text').textContent = localStorage.getItem('mydays_fcm_token')
-          ? '✓ この端末は Web Push 登録済みです。'
-          : '通知ボタンで権限を許可すると、この端末へ Web Push が届きます。';
-      }
-      openModal('modal-settings');
-    }
-
-    $('btn-open-partner-modal').addEventListener('click', openPartnerModal);
-    $('btn-open-partner-from-home').addEventListener('click', openPartnerModal);
-    function openPartnerModal() {
-      $('partner-name-input').value = state.settings.partnerName || '';
-      $('user-call-input').value = state.settings.userCallName || '';
-      $('partner-theme-select').value = state.settings.theme || 'day';
-      openModal('modal-partner');
-    }
-
-    $('btn-open-sync').addEventListener('click', () => { renderSyncModal(); openModal('modal-sync'); });
-    $('btn-reload-synclogs').addEventListener('click', async () => {
-      if (!hasConnConfig()) return;
-      const res = await apiCall('get_sync_logs');
-      if (res.ok) {
-        state.syncLogs = res.syncLogs || [];
-        state.errorCount = Number(res.errorCount || 0);
-        renderSyncBadge();
-        renderSyncModal();
-      }
-    });
-
-    $('btn-open-search').addEventListener('click', () => { openModal('modal-search'); setTimeout(() => $('search-input').focus(), 50); });
-    $('search-input').addEventListener('input', runSearch);
-    $('unit-filter').addEventListener('input', renderUnits);
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        openModal('modal-search');
-        setTimeout(() => $('search-input').focus(), 50);
-      }
-    });
-
-    $('partner-fab').addEventListener('click', () => setDrawer(true));
-    $('btn-close-drawer').addEventListener('click', () => setDrawer(false));
-    $('drawer-backdrop').addEventListener('click', () => setDrawer(false));
-    $('btn-refresh').addEventListener('click', () => bootstrap(false));
-
-    $('btn-fetch-yt').addEventListener('click', async () => {
-      const btn = $('btn-fetch-yt');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('fetch_youtube_rss');
-        if (!res.ok) throw new Error(res.error || '取得エラー');
-        toast(`YouTube ${res.channels}ch から ${res.added}件 新規取得しました`);
-        await bootstrap(true);
-      } catch (err) {
-        toast('YouTube取得エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chat-input').value); });
-
-    $('btn-quick-boki-15').addEventListener('click', async () => {
-      const btn = $('btn-quick-boki-15');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('add_boki_log', { title: 'クイック学習', minutes: 15, subject: '商業簿記・会計学', date: state.today });
-        if (!res.ok) throw new Error(res.error || '記録エラー');
-        toast('＋15分を記録しました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('記録エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('btn-quick-prn').addEventListener('click', async () => {
-      const btn = $('btn-quick-prn');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('log_health', { type: 'prn', value: '頓服薬' });
-        if (!res.ok) throw new Error(res.error || '記録エラー');
-        toast(res.summary || '頓服を記録しました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('記録エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('timer-mode').addEventListener('change', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
-    $('btn-timer-toggle').addEventListener('click', toggleTimer);
-    $('btn-timer-reset').addEventListener('click', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
-    $('btn-timer-save').addEventListener('click', saveTimerLog);
-
-    $('form-boki-log').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn && submitBtn.disabled) return;
-      if (submitBtn) submitBtn.disabled = true;
-      const fd = new FormData(e.target);
-      try {
-        const res = await apiCall('add_boki_log', {
-          date: fd.get('date') || state.today,
-          subject: fd.get('subject'),
-          title: fd.get('title'),
-          minutes: Number(fd.get('minutes') || 0),
-          memo: fd.get('memo') || '',
-          weak: fd.get('weak') === 'on'
-        });
-        if (!res.ok) throw new Error(res.error || '保存エラー');
-        e.target.reset();
-        $('boki-date').value = state.today;
-        toast('簿記ログを保存しました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('保存エラー: ' + err.message, true);
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    });
-
-    $('form-reminder').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = e.target.querySelector('button[type="submit"]');
-      if (submitBtn && submitBtn.disabled) return;
-      if (submitBtn) submitBtn.disabled = true;
-      const fd = new FormData(e.target);
-      try {
-        const res = await apiCall('add_reminder', { title: fd.get('title'), due_at: fd.get('due_at') });
-        if (!res.ok) throw new Error(res.error || '登録エラー');
-        e.target.reset();
-        toast('リマインダーを登録しました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('登録エラー: ' + err.message, true);
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
-    });
-
-    $('form-connection').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const url = $('set-api-url').value.trim();
-      const token = $('set-app-token').value.trim();
-      const label = $('set-device-label').value.trim() || detectDeviceLabel();
-      if (!url || !token) { toast('URLとAPP_TOKENの両方を入力してください', true); return; }
-      localStorage.setItem('mydays_api_url', url);
-      localStorage.setItem('mydays_app_token', token);
-      localStorage.setItem('mydays_device_label', label);
-      await bootstrap(false);
-      if (state.connected) closeModal('modal-settings');
-    });
-
-    $('btn-clear-conn').addEventListener('click', () => {
-      localStorage.removeItem('mydays_api_url');
-      localStorage.removeItem('mydays_app_token');
-      state.connected = false;
-      renderSyncBadge();
-      toast('接続情報をクリアしました');
-    });
-
-    $('btn-enable-push').addEventListener('click', async () => {
-      const btn = $('btn-enable-push');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        if (!window.firebase) throw new Error('Firebase SDK が読み込まれていません（index.htmlのバージョン表記を確認してください）');
-        const label = localStorage.getItem('mydays_device_label') || detectDeviceLabel();
-        const res = await enableWebPush(label);
-        if (!res.ok) throw new Error(res.error || '登録エラー');
-        $('push-status-text').textContent = '✓ この端末の Web Push を有効化しました！';
-        toast('Web Push をオンにしました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('通知登録エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('btn-test-push').addEventListener('click', async () => {
-      const btn = $('btn-test-push');
-      if (btn.disabled) return;
-      btn.disabled = true;
-      try {
-        const res = await apiCall('test_push', {
-          title: `${state.settings.partnerName || 'My Days'} からのテスト通知`,
-          body: 'Web Push の接続バッチリだよ！'
-        });
-        toast(`送信完了: 成功${res.sent || 0} / 失敗${res.failed || 0} / 対象${res.total || 0}`);
-      } catch (err) {
-        toast('テスト送信エラー: ' + err.message, true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    $('btn-disable-push').addEventListener('click', async () => {
-      const fcmToken = localStorage.getItem('mydays_fcm_token');
-      if (!fcmToken) return toast('登録済みトークンがありません');
-      try {
-        await apiCall('unregister_push', { fcm_token: fcmToken });
-        localStorage.removeItem('mydays_fcm_token');
-        $('push-status-text').textContent = '通知をオフにしました。';
-        toast('通知をオフにしました');
-        await bootstrap(true);
-      } catch (err) {
-        toast('解除エラー: ' + err.message, true);
-      }
-    });
-
-    $('form-app-prefs').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const patch = {
-        quietStart: $('pref-quiet-start').value,
-        quietEnd: $('pref-quiet-end').value,
-        weatherAreaCode: $('pref-area-code').value.trim() || '016000',
-        showPeriodOnHome: $('pref-show-period-home').checked,
-        periodCycleDays: Math.max(20, Math.min(45, Number($('pref-period-cycle').value || 28))),
-        periodDurationDays: Math.max(2, Math.min(10, Number($('pref-period-duration').value || 5)))
-      };
-      state.settings = { ...state.settings, ...patch };
-      saveLocalPeriodPrefs();
-      renderHome();
-      renderPeriodCalendar();
-
-      try {
-        const res = await apiCall('save_settings', {
-          quietStart: patch.quietStart,
-          quietEnd: patch.quietEnd,
-          weatherAreaCode: patch.weatherAreaCode,
-          showPeriodOnHome: String(patch.showPeriodOnHome),
-          periodCycleDays: String(patch.periodCycleDays),
-          periodDurationDays: String(patch.periodDurationDays)
-        });
-        if (!res.ok) throw new Error(res.error || '保存エラー');
-        toast('通知・環境設定を保存しました');
-      } catch (err) {
-        toast('保存エラー: ' + err.message, true);
-      }
-    });
-
-    $('form-partner').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const patch = {
-        partnerName: $('partner-name-input').value.trim() || 'パートナー',
-        userCallName: $('user-call-input').value.trim() || 'あなた',
-        theme: $('partner-theme-select').value
-      };
-      state.settings = { ...state.settings, ...patch };
-      applyTheme(patch.theme);
-      renderPartner();
-      if (hasConnConfig()) {
-        try {
-          const res = await apiCall('save_settings', patch);
-          if (!res.ok) throw new Error(res.error || '保存エラー');
-          toast('パートナー設定を保存しました');
-        } catch (err) {
-          toast('保存エラー: ' + err.message, true);
-        }
-      }
-      closeModal('modal-partner');
-    });
-
-    $('avatar-upload').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        toast('2MB以下の透過PNGを選んでください', true);
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          localStorage.setItem('mydays_custom_avatar', String(reader.result));
-          state.customAvatar = String(reader.result);
-          renderPartner();
-          toast('立ち絵を差し替えました');
-        } catch {
-          toast('容量上限のため保存できませんでした', true);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    $('btn-reset-avatar').addEventListener('click', () => {
-      localStorage.removeItem('mydays_custom_avatar');
-      state.customAvatar = '';
-      renderPartner();
-      toast('SVG立ち絵に戻しました');
-    });
-
-    renderAll();
-    updateTimerUI();
-    bootstrap(true);
-  </script>
-</body>
-</html>
+          <div class="field"><label>パートナーの名前</label><input type="text" class="input" id="partner-name-input"></div>
+          <div class="field"><label>
