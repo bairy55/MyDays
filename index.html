@@ -1064,10 +1064,10 @@
 
     function computePeriodSummaryLocal() {
       const logs = [...state.periodLogs].sort((a, b) => a.date.localeCompare(b.date));
-      const defC = Math.max(20, Math.min(45, Number(state.settings.periodCycleDays || 28)));
-      const defD = Math.max(2, Math.min(10, Number(state.settings.periodDurationDays || 5)));
-      const actD = Math.max(14, Math.min(84, Number(state.settings.pillActiveDays || 21)));
-      const brkD = Math.max(0, Math.min(14, Number(state.settings.pillBreakDays || 7)));
+      const defC = Math.max(20, Math.min(120, Number(state.settings.periodCycleDays || 60)));
+      const defD = Math.max(2, Math.min(14, Number(state.settings.periodDurationDays || 10)));
+      const actD = Math.max(14, Math.min(120, Number(state.settings.pillActiveDays || 60)));
+      const brkD = Math.max(0, Math.min(7, Number(state.settings.pillBreakDays || 4)));
 
       const pDays = logs.filter(l => l.status === 'start' || l.status === 'period' || l.status === 'end');
       let starts = pDays.filter(l => l.status === 'start').map(l => l.date);
@@ -1078,9 +1078,9 @@
       const cDiffs = [];
       for (let i = 1; i < starts.length; i++) {
         const df = diffDaysYmd(starts[i - 1], starts[i]);
-        if (df >= 15 && df <= 60) cDiffs.push(df);
+        if (df >= 15 && df <= 120) cDiffs.push(df);
       }
-      const avgCycle = cDiffs.length ? Math.max(20, Math.min(45, Math.round(cDiffs.reduce((s, n) => s + n, 0) / cDiffs.length))) : defC;
+      const avgCycle = cDiffs.length ? Math.max(20, Math.min(120, Math.round(cDiffs.reduce((s, n) => s + n, 0) / cDiffs.length))) : defC;
       const ends = pDays.filter(l => l.status === 'end').map(l => l.date).sort(), dSamp = [];
       starts.forEach((s, i) => {
         const e = ends.find(ed => ed >= s && ed < (starts[i + 1] || '9999-12-31') && diffDaysYmd(s, ed) <= 10);
