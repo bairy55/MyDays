@@ -109,7 +109,6 @@
       overflow: hidden;
     }
 
-    /* 上部バー */
     .topbar {
       grid-column: 1 / -1;
       display: flex;
@@ -203,7 +202,6 @@
     .sync-badge.offline { background: var(--yellow-soft); color: #946200; border-color: #C79229; }
     [data-theme="night"] .sync-badge.offline { color: var(--yellow); }
 
-    /* メインスペース */
     .main-pane {
       overflow-y: auto;
       padding: 14px 14px calc(86px + env(safe-area-inset-bottom));
@@ -286,7 +284,6 @@
       50% { transform: scale(1.015); box-shadow: 0 0 0 4px rgba(242,132,130,0.45); }
     }
 
-    /* ヒーローカード */
     .hero-inner {
       display: flex;
       flex-wrap: wrap;
@@ -315,7 +312,6 @@
     .chip.accent { background: var(--accent); color: #fff; }
     .chip.low { background: var(--yellow); color: #264673; }
 
-    /* 円形ドットゲージ */
     .gauge-row {
       display: flex;
       align-items: center;
@@ -335,7 +331,6 @@
       line-height: 1.1;
     }
 
-    /* タイマー */
     .timer-display {
       font-family: 'DM Sans', monospace;
       font-size: 32px;
@@ -345,7 +340,6 @@
       padding: 8px 0;
     }
 
-    /* ボタン群 */
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .btn {
@@ -370,7 +364,6 @@
     .btn.sm { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* フォーム */
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 3px; color: var(--ink-soft); }
     .input, .select, .textarea {
@@ -385,7 +378,6 @@
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
 
-    /* リスト項目 */
     .item-list { display: flex; flex-direction: column; gap: 8px; }
     .list-row {
       background: var(--surface-2);
@@ -401,7 +393,6 @@
     .list-row strong { display: block; font-size: 13px; }
     .empty-msg { font-size: 12.5px; color: var(--ink-soft); padding: 10px 2px; text-align: center; }
 
-    /* 常駐AIパートナー＆チャット列 */
     .partner-pane {
       position: fixed;
       left: 0;
@@ -584,7 +575,6 @@
     }
     .chat-input-bar input { flex: 1; }
 
-    /* ボトムナビ（iPhone / iPad縦） */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -620,7 +610,6 @@
     }
     .bnav-ico { font-size: 16px; line-height: 1.2; }
 
-    /* 右下FAB（スマホ・iPad縦のみ） */
     .partner-fab {
       position: fixed;
       right: 14px;
@@ -642,8 +631,6 @@
 
     .drawer-close-btn { display: inline-flex; }
 
-    /* ====== レスポンシブ切替 ====== */
-    /* Windows 11 / デスクトップ（1024px〜）：2カラム固定 */
     @media (min-width: 1024px) {
       .app-shell { grid-template-columns: 1fr 360px; }
       .nav-tabs { display: flex; }
@@ -662,7 +649,6 @@
       .chat-input-bar { padding-bottom: 10px; }
     }
 
-    /* iPad 横向き（768〜1023px landscape）：コンパクト2カラム */
     @media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
       .app-shell { grid-template-columns: 1fr 300px; }
       .nav-tabs { display: flex; }
@@ -682,7 +668,6 @@
       .chat-input-bar { padding-bottom: 10px; }
     }
 
-    /* モーダル */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -716,7 +701,6 @@
       font-size: 15px;
     }
 
-    /* トースト */
     .toast-wrap {
       position: fixed;
       top: 66px;
@@ -792,7 +776,6 @@
             </div>
           </div>
 
-          <!-- 今日の簿記 -->
           <div class="card" id="card-boki-today">
             <div class="card-title">
               <span>📘 今日の簿記</span>
@@ -811,7 +794,6 @@
             </div>
           </div>
 
-          <!-- 勉強時間タイマー -->
           <div class="card blue" id="card-timer">
             <div class="card-title">
               <span>⏱ 勉強タイマー</span>
@@ -831,7 +813,6 @@
             </div>
           </div>
 
-          <!-- 睡眠＆体調 -->
           <div class="card" id="card-health-today">
             <div class="card-title">
               <span>🌤 睡眠・体調チェック</span>
@@ -850,7 +831,6 @@
             <div class="card-sub" id="health-today-list" style="margin-top:8px;"></div>
           </div>
 
-          <!-- お薬・頓服 -->
           <div class="card coral" id="card-meds">
             <div class="card-title">
               <span>💊 お薬・頓服管理</span>
@@ -865,7 +845,6 @@
             </div>
           </div>
 
-          <!-- リマインダー -->
           <div class="card" id="card-reminders">
             <div class="card-title">
               <span>⏰ 未完了リマインダー</span>
@@ -876,7 +855,6 @@
             </div>
           </div>
 
-          <!-- 直近の配信 -->
           <div class="card sage" id="card-streams">
             <div class="card-title">
               <span>📺 直近の配信予定</span>
@@ -1049,7 +1027,7 @@
       </section>
     </main>
 
-    <!-- 右：常駐AIパートナー＆チャット（スマホ・iPad縦はドロワー） -->
+    <!-- 右：常駐AIパートナー＆チャット -->
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <aside class="partner-pane" id="partner-pane" aria-label="AIパートナー">
       <div class="partner-stage">
@@ -1236,7 +1214,6 @@
   <script type="module">
     import { apiCall, enableWebPush } from './push-client.js';
 
-    // ====== 状態管理 ======
     const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game' };
     const state = {
       connected: false,
@@ -1262,7 +1239,6 @@
     let timerRunning = false;
     let timerSeconds = 0;
 
-    // ====== ユーティリティ ======
     function $(id) { return document.getElementById(id); }
 
     function escapeHtml(val) {
@@ -1334,7 +1310,6 @@
       return Boolean(localStorage.getItem('mydays_api_url') && localStorage.getItem('mydays_app_token'));
     }
 
-    // ====== カスタムSVG立ち絵（赤茶ロングウェーブ・黒リボン・メガネ・トゲ輪っか準拠） ======
     function renderAvatarSvg(mode = 'normal', faceOnly = false) {
       const vb = faceOnly ? '38 14 144 128' : '0 0 220 228';
       const halo = `
@@ -1370,23 +1345,18 @@
           <ellipse cx="66" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/>
           <ellipse cx="154" cy="96" rx="8" ry="10" fill="#FDE4D6" stroke="#3A1414" stroke-width="2.5"/>
           <ellipse cx="110" cy="92" rx="43" ry="38" fill="#FDE4D6" stroke="#3A1414" stroke-width="3"/>
-          <!-- 前髪分け目 -->
           <path d="M67 84 C70 50 100 44 110 52 C120 44 150 50 153 84 C144 68 130 58 110 60 C90 58 76 68 67 84 Z" fill="#7D2422" stroke="#3A1414" stroke-width="2.5"/>
-          <!-- 眉・チーク -->
           <path d="M84 78 Q92 75 99 78" fill="none" stroke="#4D1A18" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M121 78 Q128 75 136 78" fill="none" stroke="#4D1A18" stroke-width="2.5" stroke-linecap="round"/>
           <ellipse cx="80" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/>
           <ellipse cx="140" cy="103" rx="7" ry="4" fill="#F7A9A8" opacity="0.55"/>
-          <!-- 目 -->
           <ellipse cx="92" cy="95" rx="8.5" ry="9.5" fill="#464455"/>
           <ellipse cx="128" cy="95" rx="8.5" ry="9.5" fill="#464455"/>
           <circle cx="95" cy="91" r="3" fill="#fff"/>
           <circle cx="131" cy="91" r="3" fill="#fff"/>
-          <!-- ボストンメガネ -->
           <rect x="76" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/>
           <rect x="115" y="83" width="29" height="23" rx="9" fill="rgba(255,255,255,0.16)" stroke="#5B3A2E" stroke-width="3"/>
           <line x1="105" y1="93" x2="115" y2="93" stroke="#5B3A2E" stroke-width="3"/>
-          <!-- 口 -->
           ${mode === 'study'
             ? '<path d="M104 114 Q110 118 116 114" fill="none" stroke="#5B3A2E" stroke-width="2.5" stroke-linecap="round"/>'
             : '<path d="M103 112 Q110 120 117 112 Z" fill="#F28482" stroke="#5B3A2E" stroke-width="2"/>'}
@@ -1421,7 +1391,931 @@
             <circle cx="128" cy="179" r="3" fill="#F6BD60"/>
             <text x="168" y="138" font-size="18" fill="#F28482">♪</text>`;
         } else {
-          // 通常：ピンクカーディガン＋黒インナー＋デニム＋白黒ボーダーニーハイ＋ピンクスリッパ
           outfit = `
             <rect x="88" y="132" width="44" height="36" rx="6" fill="#2A2B36" stroke="#181920" stroke-width="2"/>
-            <path d="M70 136 C78 129 90 130 92 136 L92 174 L68 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.
+            <path d="M70 136 C78 129 90 130 92 136 L92 174 L68 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/>
+            <path d="M150 136 C142 129 130 130 128 136 L128 174 L152 172 Z" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.5"/>
+            <path d="M84 166 L136 166 L134 184 L86 184 Z" fill="#5D88B8" stroke="#264673" stroke-width="2.5"/>
+            <rect x="88" y="182" width="16" height="30" rx="5" fill="#fff" stroke="#3A1414" stroke-width="2"/>
+            <line x1="88" y1="190" x2="104" y2="190" stroke="#333" stroke-width="4"/>
+            <line x1="88" y1="200" x2="104" y2="200" stroke="#333" stroke-width="4"/>
+            <rect x="116" y="182" width="16" height="30" rx="5" fill="#fff" stroke="#3A1414" stroke-width="2"/>
+            <line x1="116" y1="190" x2="132" y2="190" stroke="#333" stroke-width="4"/>
+            <line x1="116" y1="200" x2="132" y2="200" stroke="#333" stroke-width="4"/>
+            <ellipse cx="95" cy="215" rx="13" ry="7" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.2"/>
+            <ellipse cx="125" cy="215" rx="13" ry="7" fill="#F6AEC4" stroke="#3A1414" stroke-width="2.2"/>
+            <text x="42" y="128" font-size="22" fill="#F6BD60">✦</text>`;
+        }
+      }
+
+      return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${halo}${backHair}${outfit}${face}${bow}${headphones}</svg>`;
+    }
+
+    function renderDotGauge(ratio, color = 'var(--accent)') {
+      const clamped = Math.max(0, Math.min(1, Number(ratio || 0)));
+      const total = 24;
+      const lit = Math.round(clamped * total);
+      const dots = Array.from({ length: total }, (_, i) => {
+        const a = (i / total) * Math.PI * 2 - Math.PI / 2;
+        const x = 44 + Math.cos(a) * 33;
+        const y = 44 + Math.sin(a) * 33;
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i < lit ? 3.5 : 2.5}" fill="${i < lit ? color : 'var(--dot)'}"/>`;
+      }).join('');
+      const pct = Math.round(clamped * 100);
+      return `<svg class="dot-gauge" viewBox="0 0 88 88">${dots}<text x="44" y="49" text-anchor="middle" font-size="16" font-weight="700" font-family="DM Sans, sans-serif" fill="var(--ink)">${pct}%</text></svg>`;
+    }
+
+    function applyTheme(theme) {
+      const t = theme === 'night' ? 'night' : 'day';
+      state.settings.theme = t;
+      document.body.setAttribute('data-theme', t);
+      $('btn-toggle-theme').textContent = t === 'night' ? '☀' : '🌙';
+      $('partner-theme-select').value = t;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t === 'night' ? '#1B1D2E' : '#264673');
+    }
+
+    function renderPartner() {
+      const name = state.settings.partnerName || 'パートナー';
+      const exp = Number(state.partner.exp || 0);
+      const lv = Number(state.partner.level || Math.floor(exp / 500) + 1);
+      const inLv = exp % 500;
+      const mode = TAB_TO_MODE[state.activeTab] || 'normal';
+
+      $('partner-name-label').textContent = name;
+      $('partner-lv-label').textContent = `Lv.${lv}`;
+      $('partner-exp-label').textContent = `${inLv} / 500`;
+      $('partner-exp-fill').style.width = `${Math.min(100, (inLv / 500) * 100)}%`;
+
+      if (state.customAvatar) {
+        $('avatar-box').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
+        $('partner-fab').innerHTML = `<img src="${escapeHtml(state.customAvatar)}" alt="${escapeHtml(name)}">`;
+      } else {
+        $('avatar-box').innerHTML = renderAvatarSvg(mode, false);
+        $('partner-fab').innerHTML = renderAvatarSvg(mode, true);
+      }
+    }
+
+    function renderSyncBadge() {
+      const badge = $('btn-open-sync');
+      if (!state.connected && !hasConnConfig()) {
+        badge.className = 'pill-btn sync-badge offline';
+        badge.textContent = '未接続';
+      } else if (state.errorCount > 0) {
+        badge.className = 'pill-btn sync-badge warn';
+        badge.textContent = `⚠ 要確認 ${state.errorCount}`;
+      } else {
+        badge.className = 'pill-btn sync-badge ok';
+        badge.textContent = '✓ 同期正常';
+      }
+      $('unconfigured-banner').style.display = hasConnConfig() ? 'none' : 'flex';
+    }
+
+    function renderHome() {
+      const now = new Date();
+      const wd = ['日', '月', '火', '水', '木', '金', '土'][now.getDay()];
+      $('hero-date').textContent = `${state.today} (${wd})`;
+
+      const call = state.settings.userCallName || 'あなた';
+      const lowDays = state.boki.settings.lowEnergyDays || [];
+      const isLow = lowDays.includes(now.getDay());
+      $('hero-greet').textContent = isLow
+        ? `${call}、今日は予定多めの日。低燃費モードでもOKだよ！`
+        : `${call}、おかえり！今日もペースに合わせて進めよう`;
+
+      const chips = [];
+      const trialDays = daysUntil(state.boki.settings.examDateTrial);
+      const mainDays = daysUntil(state.boki.settings.examDateMain);
+      if (trialDays !== null && trialDays >= 0) chips.push(`<span class="chip">第1回試験まで ${trialDays}日</span>`);
+      if (mainDays !== null && mainDays >= 0) chips.push(`<span class="chip accent">本命まで ${mainDays}日</span>`);
+      if (isLow) chips.push(`<span class="chip low">低燃費デー</span>`);
+      if (state.pushCount > 0) chips.push(`<span class="chip ok">通知 ${state.pushCount}端末</span>`);
+      $('hero-chips').innerHTML = chips.join('');
+
+      const todayLogs = state.boki.recentLogs.filter(l => String(l.date).slice(0, 10) === state.today);
+      const todayMin = todayLogs.reduce((s, l) => s + Number(l.minutes || 0), 0);
+      const isWeekend = now.getDay() === 0 || now.getDay() === 6;
+      const goal = isWeekend ? Number(state.boki.settings.weekendGoalMin || 90) : Number(state.boki.settings.weekdayGoalMin || 45);
+      $('boki-goal-label').textContent = `${isWeekend ? '休日' : '平日'}目標 ${goal}分`;
+      $('boki-today-min').textContent = String(todayMin);
+      $('gauge-boki').innerHTML = renderDotGauge(goal > 0 ? todayMin / goal : 0, 'var(--blue)');
+      $('boki-latest-text').textContent = todayLogs.length
+        ? `直近：${todayLogs[0].title}`
+        : (state.boki.recentLogs[0] ? `前回：${String(state.boki.recentLogs[0].date).slice(5, 10)} ${state.boki.recentLogs[0].title}` : '今日の記録はまだありません');
+
+      const wake = [...state.healthToday].reverse().find(h => h.type === 'wake');
+      const cond = [...state.healthToday].reverse().find(h => h.type === 'condition');
+      $('health-summary-chip').textContent = cond ? cond.value : (wake ? `起床 ${wake.value}` : '未記録');
+      $('health-today-list').textContent = state.healthToday.length
+        ? state.healthToday.slice(-3).map(h => {
+            const label = { wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' }[h.type] || h.type;
+            return `${label}: ${h.value}`;
+          }).join(' ／ ')
+        : '上のボタンかチャットでサッと記録できます';
+
+      const lowMeds = state.medications.filter(m => Number(m.stock_count) <= Number(m.alert_threshold || 0));
+      $('med-alert-badge').innerHTML = lowMeds.length ? `<span class="chip warn">残少 ${lowMeds.length}</span>` : '';
+      $('home-med-list').innerHTML = state.medications.length
+        ? state.medications.map(m => {
+            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
+            return `<div class="list-row"><div><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${m.is_prn === 'true' || m.is_prn === true ? '頓服' : '定期'}</span></div><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span></div>`;
+          }).join('')
+        : '<div class="empty-msg">Medications シートに薬を追加すると残数チェックできます</div>';
+
+      $('home-reminder-list').innerHTML = state.reminders.length
+        ? state.reminders.slice(0, 4).map(renderReminderRow).join('')
+        : '<div class="empty-msg">未完了のリマインダーはありません</div>';
+
+      $('home-stream-list').innerHTML = state.streams.length
+        ? state.streams.slice(0, 3).map(renderStreamRow).join('')
+        : '<div class="empty-msg">配信予定はまだありません</div>';
+    }
+
+    function renderReminderRow(r) {
+      return `
+        <div class="list-row" data-item-id="${escapeHtml(r.id)}">
+          <div>
+            <strong>${escapeHtml(r.title)}</strong>
+            <span class="card-sub">${escapeHtml(String(r.due_at || '').replace('T', ' ').slice(0, 16))}</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button class="btn sage sm" data-toggle-reminder="${escapeHtml(r.id)}">完了</button>
+            <button class="btn ghost sm" style="color:var(--danger);border-color:var(--danger);" data-delete-reminder="${escapeHtml(r.id)}">削除</button>
+          </div>
+        </div>`;
+    }
+
+    function renderStreamRow(s) {
+      const href = safeUrl(s.url);
+      const link = href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">開く ↗</a>` : '';
+      return `
+        <div class="list-row" data-item-id="${escapeHtml(s.id)}">
+          <div>
+            <strong>${s.platform === 'x' ? '𝕏' : '▶'} ${escapeHtml(s.title)}</strong>
+            <span class="card-sub">${escapeHtml(s.channel_name || '')} ${escapeHtml(String(s.start_at || '').replace('T', ' ').slice(0, 16))}</span>
+          </div>
+          ${link}
+        </div>`;
+    }
+
+    function renderStudy() {
+      $('boki-conn-label').textContent = state.boki.connected ? '簿記ログ_DB 接続中' : '簿記ログ_DB 未接続';
+      if (!$('boki-date').value) $('boki-date').value = state.today;
+
+      $('weakpoints-list').innerHTML = state.weakPoints.length
+        ? state.weakPoints.map(w => `
+            <div class="list-row" data-item-id="${escapeHtml(w.id)}">
+              <div>
+                <strong>${escapeHtml(w.question)}</strong>
+                <div class="card-sub">${escapeHtml(w.answer_summary)}</div>
+              </div>
+              <span class="chip">${escapeHtml(String(w.next_review_date || '').slice(5, 10))}復習</span>
+            </div>`).join('')
+        : '<div class="empty-msg">チャットで簿記の質問をすると自動でここに保存されます</div>';
+
+      $('boki-logs-list').innerHTML = state.boki.recentLogs.length
+        ? state.boki.recentLogs.map(l => `
+            <div class="list-row" data-item-id="${escapeHtml(l.sync_id)}">
+              <div>
+                <strong>${escapeHtml(l.title)}</strong>
+                <span class="card-sub">${escapeHtml(String(l.date).slice(0, 10))} ／ ${escapeHtml(l.subject)} ${l.memo ? '／ ' + escapeHtml(l.memo) : ''}</span>
+              </div>
+              <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+                ${l.weak === true || String(l.weak).toUpperCase() === 'TRUE' ? '<span class="chip warn">苦手</span>' : ''}
+                <span class="chip">${escapeHtml(l.minutes)}分</span>
+              </div>
+            </div>`).join('')
+        : '<div class="empty-msg">接続後に直近ログが表示されます</div>';
+
+      renderUnits();
+    }
+
+    function renderUnits() {
+      const q = ($('unit-filter').value || '').trim().toLowerCase();
+      const filtered = state.boki.units.filter(u =>
+        !q || `${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)
+      ).slice(0, 40);
+
+      $('units-list').innerHTML = filtered.length
+        ? filtered.map(u => {
+            const done = u.completed === true || String(u.completed).toUpperCase() === 'TRUE';
+            const weak = u.weak === true || String(u.weak).toUpperCase() === 'TRUE';
+            return `<div class="list-row"><div><strong>${escapeHtml(u.book_name)} ${escapeHtml(u.chapter)} ${escapeHtml(u.title)}</strong><span class="card-sub">${escapeHtml(u.memo || (u.last_studied ? '最終: ' + String(u.last_studied).slice(0, 10) : '未着手'))}</span></div><div style="display:flex;gap:4px;flex-shrink:0;">${weak ? '<span class="chip warn">苦手</span>' : ''}<span class="chip ${done ? 'ok' : ''}">${done ? '済' : '未'}</span></div></div>`;
+          }).join('')
+        : '<div class="empty-msg">該当する単元はありません</div>';
+    }
+
+    function renderSchedule() {
+      if (!$('reminder-due-at').value) {
+        const d = new Date(Date.now() + 3600000);
+        $('reminder-due-at').value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      }
+
+      const bySub = {};
+      let total = 0;
+      state.boki.recentLogs.forEach(l => {
+        const m = Number(l.minutes || 0);
+        total += m;
+        bySub[l.subject || 'その他'] = (bySub[l.subject || 'その他'] || 0) + m;
+      });
+      $('study-summary-box').innerHTML = state.boki.recentLogs.length
+        ? `<div class="list-row"><strong>直近${state.boki.recentLogs.length}件の合計</strong><span class="chip accent">${total}分 (${(total / 60).toFixed(1)}h)</span></div>`
+          + Object.entries(bySub).map(([k, v]) => `<div class="list-row"><span>${escapeHtml(k)}</span><span class="chip">${v}分</span></div>`).join('')
+        : '<div class="empty-msg">接続後に直近ログを集計します</div>';
+
+      $('schedule-reminder-list').innerHTML = state.reminders.length
+        ? state.reminders.map(renderReminderRow).join('')
+        : '<div class="empty-msg">未完了のリマインダーはありません</div>';
+    }
+
+    function renderLife() {
+      $('life-med-list').innerHTML = state.medications.length
+        ? state.medications.map(m => {
+            const warn = Number(m.stock_count) <= Number(m.alert_threshold || 0);
+            return `<div class="list-row"><div><strong>${escapeHtml(m.name)}</strong><span class="card-sub">${escapeHtml(m.memo || '')}</span></div><span class="chip ${warn ? 'warn' : ''}">残 ${escapeHtml(m.stock_count)}${escapeHtml(m.unit || '')}</span></div>`;
+          }).join('')
+        : '<div class="empty-msg">Medications シートに薬を追加すると表示されます</div>';
+
+      $('life-health-list').innerHTML = state.healthToday.length
+        ? state.healthToday.map(h => `<div class="list-row"><div><strong>${escapeHtml(({ wake: '起床', sleep_start: '就寝', condition: '体調', prn: '頓服' })[h.type] || h.type)}：${escapeHtml(h.value)}</strong><span class="card-sub">${escapeHtml(h.memo || String(h.created_at || '').slice(11, 16))}</span></div></div>`).join('')
+        : '<div class="empty-msg">今日の記録はまだありません</div>';
+
+      const totalWish = state.moneyItems.filter(i => i.type === 'wishlist').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const totalSub = state.moneyItems.filter(i => i.type === 'sub').reduce((s, i) => s + Number(i.amount || 0), 0);
+      $('money-total-label').textContent = state.moneyItems.length ? `固定費 ¥${totalSub.toLocaleString()} ／ 欲しい物 ¥${totalWish.toLocaleString()}` : '';
+      $('money-items-list').innerHTML = state.moneyItems.length
+        ? state.moneyItems.map(i => `<div class="list-row" data-item-id="${escapeHtml(i.id)}"><div><strong>${escapeHtml(i.title)}</strong><span class="card-sub">${escapeHtml(i.type)} ／ ${escapeHtml(i.category || 'その他')} ${i.next_date ? '／ ' + escapeHtml(String(i.next_date).slice(0, 10)) : ''}</span></div><span class="chip">¥${Number(i.amount || 0).toLocaleString()}</span></div>`).join('')
+        : '<div class="empty-msg">サブスク・欲しいものリストは空です</div>';
+    }
+
+    function renderHobby() {
+      $('hobby-stream-list').innerHTML = state.streams.length
+        ? state.streams.map(renderStreamRow).join('')
+        : '<div class="empty-msg">配信予定はまだありません</div>';
+    }
+
+    function renderChat() {
+      const box = $('chat-scroll');
+      if (!state.chatMessages.length) {
+        box.innerHTML = `<div class="msg-bubble ai">${escapeHtml(state.settings.partnerName || 'パートナー')}だよ！\n「簿記30分やった」「頓服飲んだ」「おはよう」「リップ欲しい 3500円」みたいに話しかけると、裏で記録してホームにも反映するね。</div>`;
+        return;
+      }
+      box.innerHTML = state.chatMessages.map(m => {
+        const cls = m.role === 'user' ? 'user' : (m.role === 'error' ? 'error' : 'ai');
+        const actionsHtml = (m.actions && m.actions.length)
+          ? `<div class="action-cards">${m.actions.map(a => `
+              <div class="action-chip-card ${a.status === 'undone' ? 'undone' : ''}">
+                <span>${a.status === 'undone' ? '↺ 取消済：' : '✓ '}${escapeHtml(a.summary)}</span>
+                ${a.status === 'undone' ? '' : `
+                  <div class="action-chip-actions">
+                    <button class="btn sm ghost" data-jump-tab="${escapeHtml(a.target_tab || 'home')}" data-jump-type="${escapeHtml(a.action_type || '')}">確認する</button>
+                    <button class="btn sm ghost" data-undo-action="${escapeHtml(a.action_id)}">元に戻す</button>
+                  </div>`}
+              </div>`).join('')}</div>`
+          : '';
+        return `<div class="msg-bubble ${cls}">${escapeHtml(m.text)}${actionsHtml}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSyncModal() {
+      const notionSync = state.boki.syncState.NOTION_LAST_SYNC || '未取得';
+      const notionErr = state.boki.syncState.LAST_NOTION_ERROR || 'なし';
+      $('sync-meta-text').textContent = `簿記ログ_DB Notion最終同期: ${notionSync} ／ エラー: ${notionErr}`;
+      $('sync-logs-list').innerHTML = state.syncLogs.length
+        ? state.syncLogs.map(l => `
+            <div class="list-row">
+              <div>
+                <strong>[${escapeHtml(l.service)}] ${escapeHtml(l.summary)}</strong>
+                <div class="card-sub">${escapeHtml(String(l.created_at || '').replace('T', ' ').slice(0, 16))} ${l.error_detail ? '／ ' + escapeHtml(l.error_detail) : ''}</div>
+              </div>
+              <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+                <span class="chip ${l.status === 'error' ? 'warn' : (l.status === 'resolved' ? 'ok' : '')}">${escapeHtml(l.status)}</span>
+                ${l.status === 'error' ? `<button class="btn sm ghost" data-clear-sync="${escapeHtml(l.id)}">解決</button>` : ''}
+              </div>
+            </div>`).join('')
+        : '<div class="empty-msg">同期ログはありません</div>';
+    }
+
+    function renderAll() {
+      applyTheme(state.settings.theme);
+      renderSyncBadge();
+      renderPartner();
+      renderHome();
+      renderStudy();
+      renderSchedule();
+      renderLife();
+      renderHobby();
+      renderChat();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn, .bnav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.section-view').forEach(s => {
+        s.classList.toggle('active', s.id === 'view-' + tab);
+      });
+      $('main-pane').scrollTop = 0;
+      renderPartner();
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function setDrawer(open) {
+      $('partner-pane').classList.toggle('drawer-open', open);
+      $('drawer-backdrop').classList.toggle('open', open);
+    }
+
+    function jumpAndHighlight(tab, actionType) {
+      setDrawer(false);
+      switchTab(tab);
+      const cardMap = {
+        add_boki_log: 'card-boki-today',
+        save_boki_question: 'card-weakpoints',
+        log_health: 'card-health-today',
+        add_reminder: 'card-reminders',
+        delete_reminder: 'card-reminders',
+        add_money_item: 'card-money',
+        extract_stream: 'card-streams'
+      };
+      const el = $(cardMap[actionType] || 'card-hero');
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.remove('flash-highlight');
+          void el.offsetWidth;
+          el.classList.add('flash-highlight');
+          setTimeout(() => el.classList.remove('flash-highlight'), 2000);
+        }, 80);
+      }
+    }
+
+    async function bootstrap(silent = false) {
+      if (!hasConnConfig()) {
+        state.connected = false;
+        renderAll();
+        return;
+      }
+      try {
+        const res = await apiCall('bootstrap');
+        if (!res.ok) throw new Error(res.error || 'bootstrap失敗');
+        state.connected = true;
+        state.today = res.today || state.today;
+        state.settings = { ...state.settings, ...(res.settings || {}) };
+        state.partner = res.partner || state.partner;
+        state.boki = res.boki || state.boki;
+        state.healthToday = res.healthToday || [];
+        state.medications = res.medications || [];
+        state.reminders = res.reminders || [];
+        state.weakPoints = res.weakPoints || [];
+        state.moneyItems = res.moneyItems || [];
+        state.streams = res.streams || [];
+        state.syncLogs = res.syncLogs || [];
+        state.errorCount = Number(res.errorCount || 0);
+        state.pushCount = Number(res.pushCount || 0);
+        renderAll();
+        if (!silent) toast('最新データを同期しました');
+      } catch (err) {
+        state.connected = false;
+        toast('同期エラー: ' + err.message, true);
+        renderSyncBadge();
+      }
+    }
+
+    async function sendChat(text) {
+      const msg = text.trim();
+      if (!msg || $('chat-send-btn').disabled) return;
+      if (!hasConnConfig()) {
+        toast('先に ⚙ 設定から GAS URL と APP_TOKEN を登録してください', true);
+        openModal('modal-settings');
+        return;
+      }
+      state.chatMessages.push({ role: 'user', text: msg });
+      renderChat();
+      $('chat-input').value = '';
+      $('chat-send-btn').disabled = true;
+      $('partner-speech').textContent = 'うーん、確認してるよ…';
+
+      try {
+        const res = await apiCall('chat', { message: msg });
+        if (!res.ok) throw new Error(res.error || '送信エラー');
+        state.chatMessages.push({ role: 'ai', text: res.reply || '了解だよ！', actions: res.actions || [] });
+        saveChatHistory();
+        if (res.partner) state.partner = res.partner;
+        $('partner-speech').textContent = (res.reply || '').slice(0, 72) + ((res.reply || '').length > 72 ? '…' : '');
+        renderChat();
+        renderPartner();
+        if (res.actions && res.actions.length) {
+          toast(`${res.actions.length}件をウィジェットへ反映しました`);
+          await bootstrap(true);
+        }
+      } catch (err) {
+        state.chatMessages.push({ role: 'error', text: 'エラー: ' + err.message });
+        saveChatHistory();
+        $('partner-speech').textContent = 'うまく送れなかったみたい…少し待つか設定を見てみてね。';
+        renderChat();
+      } finally {
+        $('chat-send-btn').disabled = false;
+      }
+    }
+
+    async function undoAction(actionId) {
+      try {
+        const res = await apiCall('undo', { action_id: actionId });
+        if (!res.ok) throw new Error(res.error || '取消エラー');
+        state.chatMessages.forEach(m => {
+          (m.actions || []).forEach(a => {
+            if (a.action_id === actionId) a.status = 'undone';
+          });
+        });
+        saveChatHistory();
+        if (res.partner) state.partner = res.partner;
+        toast('元に戻しました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('元に戻せませんでした: ' + err.message, true);
+      }
+    }
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const mode = $('timer-mode').value;
+      const showSec = mode === 'pomo' ? Math.max(0, 25 * 60 - timerSeconds) : timerSeconds;
+      $('timer-display').textContent = formatTimer(showSec);
+      $('btn-timer-toggle').textContent = timerRunning ? '⏸ 一時停止' : '▶ 開始';
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerId);
+        timerRunning = false;
+      } else {
+        timerRunning = true;
+        timerId = setInterval(() => {
+          timerSeconds++;
+          if ($('timer-mode').value === 'pomo' && timerSeconds >= 25 * 60) {
+            clearInterval(timerId);
+            timerRunning = false;
+            toast('ポモドーロ25分おつかれさま！「記録する」で保存できます');
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    async function saveTimerLog() {
+      const btn = $('btn-timer-save');
+      if (btn.disabled) return;
+      const minutes = Math.max(1, Math.round(timerSeconds / 60));
+      const title = $('timer-title').value.trim() || 'タイマー学習';
+      if (timerSeconds < 10 && !confirm('1分未満ですが1分として記録しますか？')) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('add_boki_log', { title, minutes, subject: '商業簿記・会計学', date: state.today });
+        if (!res.ok) throw new Error(res.error || '記録エラー');
+        clearInterval(timerId);
+        timerRunning = false;
+        timerSeconds = 0;
+        $('timer-title').value = '';
+        updateTimerUI();
+        toast(`${title}（${minutes}分）を記録しました`);
+        await bootstrap(true);
+      } catch (err) {
+        toast('記録エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function runSearch() {
+      const q = ($('search-input').value || '').trim().toLowerCase();
+      if (!q) {
+        $('search-results').innerHTML = '<div class="empty-msg">キーワードを入力してください</div>';
+        return;
+      }
+      const hits = [];
+      state.boki.recentLogs.forEach(l => {
+        if (`${l.title} ${l.subject} ${l.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '簿記ログ', title: l.title, sub: `${String(l.date).slice(0, 10)} / ${l.minutes}分` });
+      });
+      state.boki.units.forEach(u => {
+        if (`${u.book_name} ${u.chapter} ${u.title} ${u.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '単元', title: `${u.book_name} ${u.chapter} ${u.title}`, sub: u.memo || '' });
+      });
+      state.weakPoints.forEach(w => {
+        if (`${w.question} ${w.answer_summary}`.toLowerCase().includes(q)) hits.push({ tab: 'study', tag: '苦手', title: w.question, sub: w.answer_summary });
+      });
+      state.reminders.forEach(r => {
+        if (String(r.title).toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'リマインダー', title: r.title, sub: String(r.due_at || '').replace('T', ' ').slice(0, 16) });
+      });
+      state.moneyItems.forEach(m => {
+        if (`${m.title} ${m.category} ${m.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: 'お金', title: m.title, sub: `¥${Number(m.amount || 0).toLocaleString()}` });
+      });
+      state.streams.forEach(s => {
+        if (`${s.title} ${s.channel_name}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: '配信', title: s.title, sub: s.channel_name || '' });
+      });
+
+      $('search-results').innerHTML = hits.length
+        ? hits.slice(0, 30).map(h => `<div class="list-row" style="cursor:pointer;" data-search-tab="${h.tab}"><div><strong>${escapeHtml(h.title)}</strong><span class="card-sub">${escapeHtml(h.sub)}</span></div><span class="chip">${h.tag}</span></div>`).join('')
+        : '<div class="empty-msg">一致する項目はありません</div>';
+    }
+
+    document.addEventListener('click', async (e) => {
+      const tabEl = e.target.closest('[data-tab]');
+      if (tabEl) { switchTab(tabEl.dataset.tab); return; }
+
+      const gotoEl = e.target.closest('[data-goto-tab]');
+      if (gotoEl) { switchTab(gotoEl.dataset.gotoTab); return; }
+
+      const closeEl = e.target.closest('[data-close-modal]');
+      if (closeEl) { closeModal(closeEl.dataset.closeModal); return; }
+
+      const overlay = e.target.classList.contains('modal-overlay') ? e.target : null;
+      if (overlay) { overlay.classList.remove('open'); return; }
+
+      const healthBtn = e.target.closest('[data-health]');
+      if (healthBtn) {
+        if (healthBtn.disabled) return;
+        healthBtn.disabled = true;
+        const [type, rawVal] = healthBtn.dataset.health.split(':');
+        const value = rawVal === 'now' ? new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' }) : rawVal;
+        try {
+          const res = await apiCall('log_health', { type, value });
+          if (!res.ok) throw new Error(res.error || '記録エラー');
+          toast(res.summary || '記録しました');
+          await bootstrap(true);
+        } catch (err) {
+          toast('記録エラー: ' + err.message, true);
+        } finally {
+          healthBtn.disabled = false;
+        }
+        return;
+      }
+
+      const remBtn = e.target.closest('[data-toggle-reminder]');
+      if (remBtn) {
+        if (remBtn.disabled) return;
+        remBtn.disabled = true;
+        try {
+          const res = await apiCall('toggle_reminder', { id: remBtn.dataset.toggleReminder, done: true });
+          if (!res.ok) throw new Error(res.error || '更新エラー');
+          toast('完了！+10 EXP');
+          await bootstrap(true);
+        } catch (err) {
+          toast('更新エラー: ' + err.message, true);
+          remBtn.disabled = false;
+        }
+        return;
+      }
+
+      const delRemBtn = e.target.closest('[data-delete-reminder]');
+      if (delRemBtn) {
+        if (delRemBtn.disabled) return;
+        if (!confirm('このリマインダーを削除しますか？')) return;
+        delRemBtn.disabled = true;
+        try {
+          const res = await apiCall('delete_reminder', { id: delRemBtn.dataset.deleteReminder });
+          if (!res.ok) throw new Error(res.error || '削除エラー');
+          toast('リマインダーを削除しました');
+          await bootstrap(true);
+        } catch (err) {
+          toast('削除エラー: ' + err.message, true);
+          delRemBtn.disabled = false;
+        }
+        return;
+      }
+
+      const undoBtn = e.target.closest('[data-undo-action]');
+      if (undoBtn) {
+        if (undoBtn.disabled) return;
+        undoBtn.disabled = true;
+        try { await undoAction(undoBtn.dataset.undoAction); }
+        finally { undoBtn.disabled = false; }
+        return;
+      }
+
+      const jumpBtn = e.target.closest('[data-jump-tab]');
+      if (jumpBtn) { jumpAndHighlight(jumpBtn.dataset.jumpTab, jumpBtn.dataset.jumpType); return; }
+
+      const promptBtn = e.target.closest('[data-prompt]');
+      if (promptBtn) { sendChat(promptBtn.dataset.prompt); return; }
+
+      const clearSyncBtn = e.target.closest('[data-clear-sync]');
+      if (clearSyncBtn) {
+        await apiCall('clear_sync_error', { id: clearSyncBtn.dataset.clearSync });
+        const logsRes = await apiCall('get_sync_logs');
+        if (logsRes.ok) {
+          state.syncLogs = logsRes.syncLogs || [];
+          state.errorCount = Number(logsRes.errorCount || 0);
+          renderSyncBadge();
+          renderSyncModal();
+        }
+        return;
+      }
+
+      const searchJump = e.target.closest('[data-search-tab]');
+      if (searchJump) {
+        closeModal('modal-search');
+        switchTab(searchJump.dataset.searchTab);
+      }
+    });
+
+    $('btn-toggle-theme').addEventListener('click', async () => {
+      const next = state.settings.theme === 'night' ? 'day' : 'night';
+      applyTheme(next);
+      if (hasConnConfig()) {
+        try { await apiCall('save_settings', { theme: next }); } catch {}
+      }
+    });
+
+    $('btn-open-settings').addEventListener('click', openSettingsModal);
+    $('btn-banner-settings').addEventListener('click', openSettingsModal);
+    function openSettingsModal() {
+      $('set-api-url').value = localStorage.getItem('mydays_api_url') || '';
+      $('set-app-token').value = localStorage.getItem('mydays_app_token') || '';
+      $('set-device-label').value = localStorage.getItem('mydays_device_label') || detectDeviceLabel();
+      $('pref-quiet-start').value = state.settings.quietStart || '23:30';
+      $('pref-quiet-end').value = state.settings.quietEnd || '07:00';
+      $('pref-area-code').value = state.settings.weatherAreaCode || '016000';
+      if (isIosBrowserNotStandalone()) {
+        $('push-status-text').textContent = '⚠ 現在は通常Safariタブです。共有ボタン→「ホーム画面に追加」から起動したアプリ内で通知をオンにしてください。';
+      } else {
+        $('push-status-text').textContent = localStorage.getItem('mydays_fcm_token')
+          ? '✓ この端末は Web Push 登録済みです。'
+          : '通知ボタンで権限を許可すると、この端末へ Web Push が届きます。';
+      }
+      openModal('modal-settings');
+    }
+
+    $('btn-open-partner-modal').addEventListener('click', openPartnerModal);
+    $('btn-open-partner-from-home').addEventListener('click', openPartnerModal);
+    function openPartnerModal() {
+      $('partner-name-input').value = state.settings.partnerName || '';
+      $('user-call-input').value = state.settings.userCallName || '';
+      $('partner-theme-select').value = state.settings.theme || 'day';
+      openModal('modal-partner');
+    }
+
+    $('btn-open-sync').addEventListener('click', () => { renderSyncModal(); openModal('modal-sync'); });
+    $('btn-reload-synclogs').addEventListener('click', async () => {
+      if (!hasConnConfig()) return;
+      const res = await apiCall('get_sync_logs');
+      if (res.ok) {
+        state.syncLogs = res.syncLogs || [];
+        state.errorCount = Number(res.errorCount || 0);
+        renderSyncBadge();
+        renderSyncModal();
+      }
+    });
+
+    $('btn-open-search').addEventListener('click', () => { openModal('modal-search'); setTimeout(() => $('search-input').focus(), 50); });
+    $('search-input').addEventListener('input', runSearch);
+    $('unit-filter').addEventListener('input', renderUnits);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openModal('modal-search');
+        setTimeout(() => $('search-input').focus(), 50);
+      }
+    });
+
+    $('partner-fab').addEventListener('click', () => setDrawer(true));
+    $('btn-close-drawer').addEventListener('click', () => setDrawer(false));
+    $('drawer-backdrop').addEventListener('click', () => setDrawer(false));
+    $('btn-refresh').addEventListener('click', () => bootstrap(false));
+
+    $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chat-input').value); });
+
+    $('btn-quick-boki-15').addEventListener('click', async () => {
+      const btn = $('btn-quick-boki-15');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('add_boki_log', { title: 'クイック学習', minutes: 15, subject: '商業簿記・会計学', date: state.today });
+        if (!res.ok) throw new Error(res.error || '記録エラー');
+        toast('＋15分を記録しました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('記録エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-quick-prn').addEventListener('click', async () => {
+      const btn = $('btn-quick-prn');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('log_health', { type: 'prn', value: '頓服薬' });
+        if (!res.ok) throw new Error(res.error || '記録エラー');
+        toast(res.summary || '頓服を記録しました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('記録エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('timer-mode').addEventListener('change', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
+    $('btn-timer-toggle').addEventListener('click', toggleTimer);
+    $('btn-timer-reset').addEventListener('click', () => { clearInterval(timerId); timerRunning = false; timerSeconds = 0; updateTimerUI(); });
+    $('btn-timer-save').addEventListener('click', saveTimerLog);
+
+    $('form-boki-log').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
+      const fd = new FormData(e.target);
+      try {
+        const res = await apiCall('add_boki_log', {
+          date: fd.get('date') || state.today,
+          subject: fd.get('subject'),
+          title: fd.get('title'),
+          minutes: Number(fd.get('minutes') || 0),
+          memo: fd.get('memo') || '',
+          weak: fd.get('weak') === 'on'
+        });
+        if (!res.ok) throw new Error(res.error || '保存エラー');
+        e.target.reset();
+        $('boki-date').value = state.today;
+        toast('簿記ログを保存しました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('保存エラー: ' + err.message, true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    $('form-reminder').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn && submitBtn.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
+      const fd = new FormData(e.target);
+      try {
+        const res = await apiCall('add_reminder', { title: fd.get('title'), due_at: fd.get('due_at') });
+        if (!res.ok) throw new Error(res.error || '登録エラー');
+        e.target.reset();
+        toast('リマインダーを登録しました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('登録エラー: ' + err.message, true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    $('form-connection').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = $('set-api-url').value.trim();
+      const token = $('set-app-token').value.trim();
+      const label = $('set-device-label').value.trim() || detectDeviceLabel();
+      if (!url || !token) { toast('URLとAPP_TOKENの両方を入力してください', true); return; }
+      localStorage.setItem('mydays_api_url', url);
+      localStorage.setItem('mydays_app_token', token);
+      localStorage.setItem('mydays_device_label', label);
+      await bootstrap(false);
+      if (state.connected) closeModal('modal-settings');
+    });
+
+    $('btn-clear-conn').addEventListener('click', () => {
+      localStorage.removeItem('mydays_api_url');
+      localStorage.removeItem('mydays_app_token');
+      state.connected = false;
+      renderSyncBadge();
+      toast('接続情報をクリアしました');
+    });
+
+    $('btn-enable-push').addEventListener('click', async () => {
+      const btn = $('btn-enable-push');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        if (!window.firebase) throw new Error('Firebase SDK が読み込まれていません（index.htmlのバージョン表記を確認してください）');
+        const label = localStorage.getItem('mydays_device_label') || detectDeviceLabel();
+        const res = await enableWebPush(label);
+        if (!res.ok) throw new Error(res.error || '登録エラー');
+        $('push-status-text').textContent = '✓ この端末の Web Push を有効化しました！';
+        toast('Web Push をオンにしました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('通知登録エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-test-push').addEventListener('click', async () => {
+      const btn = $('btn-test-push');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('test_push', {
+          title: `${state.settings.partnerName || 'My Days'} からのテスト通知`,
+          body: 'Web Push の接続バッチリだよ！'
+        });
+        toast(`送信完了: 成功${res.sent || 0} / 失敗${res.failed || 0} / 対象${res.total || 0}`);
+      } catch (err) {
+        toast('テスト送信エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    $('btn-disable-push').addEventListener('click', async () => {
+      const fcmToken = localStorage.getItem('mydays_fcm_token');
+      if (!fcmToken) return toast('登録済みトークンがありません');
+      try {
+        await apiCall('unregister_push', { fcm_token: fcmToken });
+        localStorage.removeItem('mydays_fcm_token');
+        $('push-status-text').textContent = '通知をオフにしました。';
+        toast('通知をオフにしました');
+        await bootstrap(true);
+      } catch (err) {
+        toast('解除エラー: ' + err.message, true);
+      }
+    });
+
+    $('form-app-prefs').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiCall('save_settings', {
+          quietStart: $('pref-quiet-start').value,
+          quietEnd: $('pref-quiet-end').value,
+          weatherAreaCode: $('pref-area-code').value.trim() || '016000'
+        });
+        if (!res.ok) throw new Error(res.error || '保存エラー');
+        state.settings = { ...state.settings, ...(res.settings || {}) };
+        toast('通知・環境設定を保存しました');
+      } catch (err) {
+        toast('保存エラー: ' + err.message, true);
+      }
+    });
+
+    $('form-partner').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const patch = {
+        partnerName: $('partner-name-input').value.trim() || 'パートナー',
+        userCallName: $('user-call-input').value.trim() || 'あなた',
+        theme: $('partner-theme-select').value
+      };
+      state.settings = { ...state.settings, ...patch };
+      applyTheme(patch.theme);
+      renderPartner();
+      if (hasConnConfig()) {
+        try {
+          const res = await apiCall('save_settings', patch);
+          if (!res.ok) throw new Error(res.error || '保存エラー');
+          toast('パートナー設定を保存しました');
+        } catch (err) {
+          toast('保存エラー: ' + err.message, true);
+        }
+      }
+      closeModal('modal-partner');
+    });
+
+    $('avatar-upload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        toast('2MB以下の透過PNGを選んでください', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          localStorage.setItem('mydays_custom_avatar', String(reader.result));
+          state.customAvatar = String(reader.result);
+          renderPartner();
+          toast('立ち絵を差し替えました');
+        } catch {
+          toast('容量上限のため保存できませんでした', true);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btn-reset-avatar').addEventListener('click', () => {
+      localStorage.removeItem('mydays_custom_avatar');
+      state.customAvatar = '';
+      renderPartner();
+      toast('SVG立ち絵に戻しました');
+    });
+
+    renderAll();
+    updateTimerUI();
+    bootstrap(true);
+  </script>
+</body>
+</html>
