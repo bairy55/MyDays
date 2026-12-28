@@ -967,6 +967,13 @@
             </div>
           </div>
 
+          <div class="card span-2 blue">
+            <div class="card-title"><span>📅 Googleカレンダー（今後7日間）</span></div>
+            <div class="item-list" id="schedule-calendar-list">
+              <div class="empty-msg">予定はありません</div>
+            </div>
+          </div>
+
           <div class="card span-2">
             <div class="card-title"><span>✅ 未完了リマインダー一覧</span></div>
             <div class="item-list" id="schedule-reminder-list">
@@ -1012,7 +1019,10 @@
         <h2 class="view-heading"><span>🎮 趣味・配信</span></h2>
         <div class="card-grid">
           <div class="card span-2 sage">
-            <div class="card-title"><span>📺 配信スケジュール（YouTube / X）</span></div>
+            <div class="card-title">
+              <span>📺 配信スケジュール（YouTube / X）</span>
+              <button class="btn sm" id="btn-fetch-yt">↻ YouTube取得</button>
+            </div>
             <div class="card-sub" style="margin-bottom:8px;">チャットに配信ツイート文や YouTube URL をそのまま貼り付けて送ると抽出・登録されます。</div>
             <div class="item-list" id="hobby-stream-list">
               <div class="empty-msg">配信予定はまだありません</div>
@@ -1020,7 +1030,7 @@
           </div>
 
           <div class="card span-2">
-            <div class="card-title"><span>🧩 拡張スロット（Phase 2・3 準備中）</span></div>
+            <div class="card-title"><span>🧩 拡張スロット（Phase 3 準備中）</span></div>
             <div class="card-sub">共通 <code>Collections</code> シートに本・ゲーム・コスメ・ネイル・服・取扱説明書を順次接続予定です。</div>
           </div>
         </div>
@@ -1231,6 +1241,8 @@
       syncLogs: [],
       errorCount: 0,
       pushCount: 0,
+      weather: null,
+      calendarEvents: [],
       chatMessages: loadLocalJson('mydays_chat_history', []),
       customAvatar: localStorage.getItem('mydays_custom_avatar') || ''
     };
@@ -1490,6 +1502,9 @@
       if (mainDays !== null && mainDays >= 0) chips.push(`<span class="chip accent">本命まで ${mainDays}日</span>`);
       if (isLow) chips.push(`<span class="chip low">低燃費デー</span>`);
       if (state.pushCount > 0) chips.push(`<span class="chip ok">通知 ${state.pushCount}端末</span>`);
+      if (state.weather && state.weather.ok) {
+        chips.push(`<span class="chip">🌤 ${escapeHtml(state.weather.areaName)}：${escapeHtml(state.weather.telop)} ${escapeHtml(state.weather.temps || '')}</span>`);
+      }
       $('hero-chips').innerHTML = chips.join('');
 
       const todayLogs = state.boki.recentLogs.filter(l => String(l.date).slice(0, 10) === state.today);
@@ -1622,6 +1637,16 @@
         ? `<div class="list-row"><strong>直近${state.boki.recentLogs.length}件の合計</strong><span class="chip accent">${total}分 (${(total / 60).toFixed(1)}h)</span></div>`
           + Object.entries(bySub).map(([k, v]) => `<div class="list-row"><span>${escapeHtml(k)}</span><span class="chip">${v}分</span></div>`).join('')
         : '<div class="empty-msg">接続後に直近ログを集計します</div>';
+
+      $('schedule-calendar-list').innerHTML = state.calendarEvents.length
+        ? state.calendarEvents.map(ev => `
+            <div class="list-row">
+              <div>
+                <strong>${escapeHtml(ev.title)}</strong>
+                <span class="card-sub">${ev.isAllDay ? escapeHtml(String(ev.start).slice(0, 10)) + '（終日）' : escapeHtml(String(ev.start).replace('T', ' ').slice(5, 16))} ${ev.location ? '／ ' + escapeHtml(ev.location) : ''}</span>
+              </div>
+            </div>`).join('')
+        : '<div class="empty-msg">今後7日間の予定はありません</div>';
 
       $('schedule-reminder-list').innerHTML = state.reminders.length
         ? state.reminders.map(renderReminderRow).join('')
@@ -1776,6 +1801,8 @@
         state.syncLogs = res.syncLogs || [];
         state.errorCount = Number(res.errorCount || 0);
         state.pushCount = Number(res.pushCount || 0);
+        state.weather = res.weather || null;
+        state.calendarEvents = res.calendarEvents || [];
         renderAll();
         if (!silent) toast('最新データを同期しました');
       } catch (err) {
@@ -1914,6 +1941,9 @@
       });
       state.reminders.forEach(r => {
         if (String(r.title).toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'リマインダー', title: r.title, sub: String(r.due_at || '').replace('T', ' ').slice(0, 16) });
+      });
+      state.calendarEvents.forEach(ev => {
+        if (`${ev.title} ${ev.location}`.toLowerCase().includes(q)) hits.push({ tab: 'schedule', tag: 'カレンダー', title: ev.title, sub: String(ev.start || '').replace('T', ' ').slice(0, 16) });
       });
       state.moneyItems.forEach(m => {
         if (`${m.title} ${m.category} ${m.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: 'お金', title: m.title, sub: `¥${Number(m.amount || 0).toLocaleString()}` });
@@ -2090,6 +2120,22 @@
     $('btn-close-drawer').addEventListener('click', () => setDrawer(false));
     $('drawer-backdrop').addEventListener('click', () => setDrawer(false));
     $('btn-refresh').addEventListener('click', () => bootstrap(false));
+
+    $('btn-fetch-yt').addEventListener('click', async () => {
+      const btn = $('btn-fetch-yt');
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await apiCall('fetch_youtube_rss');
+        if (!res.ok) throw new Error(res.error || '取得エラー');
+        toast(`YouTube ${res.channels}ch から ${res.added}件 新規取得しました`);
+        await bootstrap(true);
+      } catch (err) {
+        toast('YouTube取得エラー: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     $('chat-form').addEventListener('submit', (e) => { e.preventDefault(); sendChat($('chat-input').value); });
 
