@@ -1,0 +1,13 @@
+{
+  "name": "My Days Space",
+  "short_name": "My Days",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF4E6",
+  "theme_color": "#264673",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
