@@ -6,7 +6,8 @@ const MYDAYS_FIREBASE_CONFIG = {
   messagingSenderId: 'YOUR_SENDER_ID',
   appId: 'YOUR_APP_ID'
 };
-const MYDAYS_VAPID_KEY = 'YOUR_PUBLIC_VAPID_KEY';
+const MYDAYS_VAPID_KEY = BFsckDdP4surAIO7w-y2qcBPG0uWWmaehDUQQfzmj78lJc1f9ltebdBpyAENteBKAXv40aXLOE4LicKPFnwqq7M
+;
 
 // GAS Web App 呼び出し共通関数（CORSプリフライト回避のため text/plain を使用）
 export async function apiCall(action, payload = {}, clientReqId = null) {
