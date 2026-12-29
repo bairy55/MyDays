@@ -271,6 +271,28 @@
     .toast.err { background: var(--danger); color: #fff; border-color: #8f2222; }
     .hide-sm { display: inline; }
     @media (max-width: 600px) { .hide-sm { display: none; } }
+
+    /* 睡眠分析ウィジェット */
+    .sleep-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .sleep-stat-box { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 8px; text-align: center; }
+    .sleep-stat-box .lbl { font-size: 10.5px; color: var(--ink-soft); font-weight: 700; }
+    .sleep-stat-box .val { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .sleep-chart-wrap { position: relative; padding: 10px 4px 2px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface); overflow-x: auto; }
+    .sleep-goal-line { position: absolute; left: 4px; right: 4px; border-top: 1.5px dashed var(--accent-strong); pointer-events: none; z-index: 1; }
+    .sleep-goal-tag { position: absolute; right: 6px; top: -15px; font-size: 9.5px; font-weight: 700; color: var(--accent-strong); background: var(--surface); padding: 0 3px; border-radius: 4px; }
+    .sleep-bars { display: flex; align-items: flex-end; gap: 4px; height: 124px; min-width: 100%; position: relative; z-index: 2; }
+    .sleep-col { flex: 1; min-width: 22px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; }
+    .sleep-bar-val { font-size: 9px; font-family: 'DM Sans', sans-serif; font-weight: 700; color: var(--ink-soft); line-height: 1; }
+    .sleep-bar { width: 100%; max-width: 28px; border-radius: 6px 6px 2px 2px; border: 1.5px solid var(--border); background: var(--blue); min-height: 3px; transition: height 0.25s; }
+    .sleep-bar.empty { background: transparent; border-style: dashed; border-color: var(--dot); }
+    .sleep-bar.c-good { background: var(--sage); }
+    .sleep-bar.c-normal { background: var(--blue); }
+    .sleep-bar.c-sleepy { background: var(--yellow); }
+    .sleep-bar.c-bad { background: var(--accent); }
+    .sleep-col-lbl { font-size: 9.5px; color: var(--ink-soft); font-family: 'DM Sans', sans-serif; line-height: 1.1; white-space: nowrap; }
+    .sleep-col-marks { display: flex; gap: 2px; min-height: 7px; align-items: center; justify-content: center; }
+    .sleep-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 11px; color: var(--ink-soft); margin-top: 8px; align-items: center; }
+    .sleep-sw { width: 10px; height: 10px; border-radius: 3px; border: 1.2px solid var(--border); display: inline-block; }
   </style>
 </head>
 <body data-theme="day">
@@ -481,6 +503,28 @@
       <section class="section-view" id="view-life">
         <h2 class="view-heading"><span>💊 生活・お金</span></h2>
         <div class="card-grid">
+          <!-- 睡眠分析ウィジェット -->
+          <div class="card span-2 blue" id="card-sleep-analytics">
+            <div class="card-title">
+              <span>🛌 睡眠分析＆体調の傾向</span>
+              <div class="p-pill-group" id="sleep-range-pills">
+                <button type="button" class="p-pill active" data-sleep-days="7">7日</button>
+                <button type="button" class="p-pill" data-sleep-days="14">14日</button>
+                <button type="button" class="p-pill" data-sleep-days="30">30日</button>
+              </div>
+            </div>
+            <div class="sleep-stats" id="sleep-stats"></div>
+            <div class="sleep-chart-wrap" id="sleep-chart-wrap"></div>
+            <div class="sleep-legend">
+              <span class="p-legend-item"><span class="sleep-sw" style="background:var(--sage);"></span>元気</span>
+              <span class="p-legend-item"><span class="sleep-sw" style="background:var(--blue);"></span>ふつう/未記録</span>
+              <span class="p-legend-item"><span class="sleep-sw" style="background:var(--yellow);"></span>ねむい</span>
+              <span class="p-legend-item"><span class="sleep-sw" style="background:var(--accent);"></span>しんどい</span>
+              <span class="p-legend-item"><span class="p-dot prn"></span>頓服あり</span>
+              <span class="p-legend-item"><span class="p-dot" style="background:var(--accent-strong);"></span>生理記録あり</span>
+            </div>
+            <div class="card-sub" id="sleep-cond-summary" style="margin-top:8px;"></div>
+          </div>
           <!-- 生理管理＋ピル休薬カレンダー -->
           <div class="card span-2" id="card-period-calendar">
             <div class="card-title"><span>🌸 生理・ピル休薬カレンダー</span><span class="card-sub">※予測・日程は入力記録に基づく目安</span></div>
@@ -1002,7 +1046,155 @@
       calendarEvents: [],
       chatMessages: loadLocalJson('mydays_chat_history', []),
       customAvatar: localStorage.getItem('mydays_custom_avatar') || ''
+      sleepRangeDays: 7,
     };
+
+    // ====== 睡眠分析（日付またぎペアリング＆体調比較） ======
+    function parseHmToMin(rawVal, fallbackIso) {
+      const m = String(rawVal || '').match(/(\d{1,2}):(\d{2})/);
+      if (m) return Number(m[1]) * 60 + Number(m[2]);
+      const m2 = String(fallbackIso || '').match(/T(\d{2}):(\d{2})/);
+      if (m2) return Number(m2[1]) * 60 + Number(m2[2]);
+      return null;
+    }
+
+    function fmtMinToHm(min) {
+      if (min === null || isNaN(min)) return '—';
+      const norm = ((Math.round(min) % 1440) + 1440) % 1440;
+      return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+    }
+
+    function fmtDurMin(min) {
+      if (!min || min <= 0) return '—';
+      const h = Math.floor(min / 60);
+      const m = Math.round(min % 60);
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function buildSleepSeries(days) {
+      const all = (state.healthHistory && state.healthHistory.length) ? state.healthHistory : state.healthToday;
+      const byDate = buildHealthByDateMap();
+      const periodSet = new Set(state.periodLogs.filter(p => p.status === 'start' || p.status === 'period' || p.status === 'end').map(p => p.date));
+
+      const sleepStarts = [];
+      const wakes = [];
+      all.forEach(h => {
+        const d = String(h.date || h.created_at || state.today).slice(0, 10);
+        const hm = parseHmToMin(h.value, h.created_at);
+        if (!d || hm === null) return;
+        const ts = parseYmdUtc(d).getTime() + hm * 60000;
+        if (h.type === 'sleep_start') sleepStarts.push({ date: d, hm, ts });
+        if (h.type === 'wake') wakes.push({ date: d, hm, ts });
+      });
+
+      const out = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const ymd = addDaysYmd(state.today, -i);
+        const dayWakes = wakes.filter(w => w.date === ymd).sort((a, b) => a.ts - b.ts);
+        const wake = dayWakes.length ? dayWakes[0] : null;
+        let sleepMin = null;
+        let bedHm = null;
+        let wakeHm = wake ? wake.hm : null;
+
+        if (wake) {
+          // 起床時刻より前 1〜16時間以内の最も近い sleep_start をペアリング
+          const cand = sleepStarts
+            .filter(s => s.ts < wake.ts && (wake.ts - s.ts) >= 60 * 60000 && (wake.ts - s.ts) <= 16 * 3600000)
+            .sort((a, b) => b.ts - a.ts)[0];
+          if (cand) {
+            sleepMin = Math.round((wake.ts - cand.ts) / 60000);
+            bedHm = cand.hm;
+          }
+        }
+
+        const hDay = byDate.get(ymd) || [];
+        const cond = [...hDay].reverse().find(x => x.type === 'condition');
+        const hasPrn = hDay.some(x => x.type === 'prn');
+        const hasPeriod = periodSet.has(ymd);
+        out.push({
+          date: ymd,
+          label: ymd.slice(5).replace('-', '/'),
+          sleepMin,
+          bedHm,
+          wakeHm,
+          condition: cond ? cond.value : '',
+          hasPrn,
+          hasPeriod
+        });
+      }
+      return out;
+    }
+
+    function condToClass(cond) {
+      if (/元気|良|good|絶好調/i.test(cond)) return 'c-good';
+      if (/ねむ|眠|tired/i.test(cond)) return 'c-sleepy';
+      if (/しんど|だる|悪|つら|痛/i.test(cond)) return 'c-bad';
+      return 'c-normal';
+    }
+
+    function renderSleepAnalytics() {
+      const wrap = $('sleep-chart-wrap');
+      if (!wrap) return;
+      const days = state.sleepRangeDays || 7;
+      document.querySelectorAll('#sleep-range-pills .p-pill').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.sleepDays) === days);
+      });
+
+      const series = buildSleepSeries(days);
+      const valid = series.filter(d => d.sleepMin !== null);
+      const avgSleep = valid.length ? valid.reduce((s, d) => s + d.sleepMin, 0) / valid.length : 0;
+
+      // 就寝時刻の平均（深夜0〜6時は +1440 分として連続扱い）
+      const bedList = valid.filter(d => d.bedHm !== null).map(d => d.bedHm < 720 ? d.bedHm + 1440 : d.bedHm);
+      const avgBed = bedList.length ? bedList.reduce((s, n) => s + n, 0) / bedList.length : null;
+      const wakeList = valid.filter(d => d.wakeHm !== null).map(d => d.wakeHm);
+      const avgWake = wakeList.length ? wakeList.reduce((s, n) => s + n, 0) / wakeList.length : null;
+
+      $('sleep-stats').innerHTML = `
+        <div class="sleep-stat-box"><div class="lbl">平均睡眠 (${valid.length}/${days}日)</div><div class="val">${fmtDurMin(avgSleep)}</div></div>
+        <div class="sleep-stat-box"><div class="lbl">平均就寝</div><div class="val">${fmtMinToHm(avgBed)}</div></div>
+        <div class="sleep-stat-box"><div class="lbl">平均起床</div><div class="val">${fmtMinToHm(avgWake)}</div></div>
+      `;
+
+      const goalMin = 420; // 7時間ライン
+      const maxMin = Math.max(540, ...valid.map(d => d.sleepMin));
+      const chartH = 92;
+      const goalBottom = Math.round((goalMin / maxMin) * chartH) + 22;
+
+      const barsHtml = series.map(d => {
+        const hPx = d.sleepMin !== null ? Math.max(4, Math.round((d.sleepMin / maxMin) * chartH)) : 4;
+        const hrsText = d.sleepMin !== null ? (d.sleepMin / 60).toFixed(1) : '';
+        const tip = `${d.date} / 睡眠:${fmtDurMin(d.sleepMin)} / 体調:${d.condition || '未記録'}${d.hasPrn ? ' / 頓服あり' : ''}`;
+        const marks = [
+          d.hasPrn ? '<span class="p-dot prn"></span>' : '',
+          d.hasPeriod ? '<span class="p-dot" style="background:var(--accent-strong);"></span>' : ''
+        ].join('');
+        return `
+          <div class="sleep-col" title="${escapeHtml(tip)}">
+            <span class="sleep-bar-val">${hrsText}</span>
+            <div class="sleep-bar ${d.sleepMin === null ? 'empty' : condToClass(d.condition)}" style="height:${hPx}px;"></div>
+            <span class="sleep-col-marks">${marks}</span>
+            <span class="sleep-col-lbl">${days <= 14 ? d.label : d.date.slice(8)}</span>
+          </div>`;
+      }).join('');
+
+      wrap.innerHTML = `
+        <div class="sleep-goal-line" style="bottom:${goalBottom}px;"><span class="sleep-goal-tag">目標7h</span></div>
+        <div class="sleep-bars">${barsHtml}</div>
+      `;
+
+      // 体調別の平均睡眠時間
+      const byCond = {};
+      valid.forEach(d => {
+        const k = d.condition || '未記録';
+        if (!byCond[k]) byCond[k] = [];
+        byCond[k].push(d.sleepMin);
+      });
+      const condParts = Object.entries(byCond).map(([k, arr]) => `${k}: ${fmtDurMin(arr.reduce((s, n) => s + n, 0) / arr.length)}（${arr.length}日）`);
+      $('sleep-cond-summary').textContent = condParts.length
+        ? `体調別の平均睡眠 → ${condParts.join(' ／ ')}`
+        : 'ホームで「おやすみ」「おはよう」と体調を記録すると、ここに傾向が出ます。';
+    }
 
     const pForm = { pill_status: '', status: '', flow: '', pain: 0, symptoms: new Set() };
     let timerId = null, timerRunning = false, timerSeconds = 0;
@@ -1479,6 +1671,7 @@
 
     function renderLife() {
       renderPeriodCalendar();
+      renderSleepAnalytics();
 
       $('life-med-list').innerHTML = state.medications.length
         ? state.medications.map(m => {
@@ -1751,6 +1944,12 @@
         state.colCatFilter = t.closest('[data-col-cat]').dataset.colCat;
         document.querySelectorAll('#col-cat-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.colCat === state.colCatFilter));
         renderHobby(); return;
+      }
+
+      if (t.closest('[data-sleep-days]')) {
+        state.sleepRangeDays = Number(t.closest('[data-sleep-days]').dataset.sleepDays) || 7;
+        renderSleepAnalytics();
+        return;
       }
 
       const healthBtn = t.closest('[data-health]');
