@@ -653,6 +653,26 @@
             <div class="item-list" id="money-items-list"><div class="empty-msg">データはありません</div></div>
           </div>
 
+          <div class="card span-2 pill-tint" id="card-collection-recs">
+            <div class="card-title">
+              <span>✨ 未所持のおすすめ（Collections 傾向）</span>
+              <div class="btn-row">
+                <span class="card-sub" id="rec-updated-label"></span>
+                <select class="select" id="rec-cat-select" style="width:auto;padding:3px 8px;font-size:11.5px;">
+                  <option value="all">全カテゴリ</option>
+                  <option value="book">本</option>
+                  <option value="game">ゲーム</option>
+                  <option value="cosme">コスメ</option>
+                  <option value="nail">ネイル</option>
+                  <option value="clothes">服</option>
+                  <option value="other">その他</option>
+                </select>
+                <button class="btn sm primary" id="btn-recommend-collections" data-fetch-recs="1">✨ 未所持のおすすめ</button>
+              </div>
+            </div>
+            <div class="item-list" id="collection-recs-list"><div class="empty-msg">「✨ 未所持のおすすめ」を押すと、Collections の評価・タグ傾向から未所持アイテムを3〜5件提案します</div></div>
+          </div>
+
           <div class="card span-2 yellow" id="card-manuals">
             <div class="card-title">
               <span>📄 取扱説明書・保証管理（Manuals）</span>
@@ -696,6 +716,16 @@
               <input type="text" class="input" id="col-filter" placeholder="タイトル・タグ検索..." style="max-width:190px;padding:4px 8px;font-size:12px;">
             </div>
             <div class="item-list" id="collections-list"><div class="empty-msg">＋ 追加 またはチャットから登録できます</div></div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1.5px dashed var(--border);" id="hobby-recs-box">
+              <div class="card-title" style="margin-bottom:6px;">
+                <span style="font-size:13px;">✨ 未所持のおすすめ</span>
+                <div class="btn-row">
+                  <span class="card-sub" id="hobby-rec-updated-label"></span>
+                  <button class="btn xs primary" id="btn-recommend-collections-hobby" data-fetch-recs="1">✨ おすすめ更新</button>
+                </div>
+              </div>
+              <div class="item-list" id="hobby-collection-recs-list"><div class="empty-msg">おすすめを取得すると、生活・お金タブと共通キャッシュでここに表示されます</div></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1137,6 +1167,7 @@
       weather: null,
       calendarEvents: [],
       chatMessages: loadLocalJson('mydays_chat_history', []),
+      collectionRecs: loadLocalJson('mydays_collection_recs', { items: [], updatedAt: '', modelUsed: '' }),
       customAvatar: localStorage.getItem('mydays_custom_avatar') || '',
       sleepRangeDays: 7
     };
@@ -1314,6 +1345,14 @@
 
     function saveChatHistory() {
       try { localStorage.setItem('mydays_chat_history', JSON.stringify(state.chatMessages.slice(-30))); } catch {}
+    }
+
+    function saveCollectionRecsCache() {
+      try { localStorage.setItem('mydays_collection_recs', JSON.stringify(state.collectionRecs || { items: [], updatedAt: '', modelUsed: '' })); } catch {}
+    }
+
+    function normRecTitle(s) {
+      return String(s || '').toLowerCase().replace(/[\s　・\-_'"「」『』()（）\[\]]+/g, '').trim();
     }
 
     function saveLocalPeriodPrefs() {
@@ -1797,6 +1836,66 @@
             return `<div class="list-row"><div class="row-main"><strong>${escapeHtml(mn.title)} ${mn.model_no ? `(${escapeHtml(mn.model_no)})` : ''}</strong><span class="card-sub">${escapeHtml(mn.category || 'その他')} ${mn.purchase_date ? '／ 購入 ' + escapeHtml(String(mn.purchase_date).slice(0, 10)) : ''} ${mn.tags ? '／ ' + escapeHtml(mn.tags) : ''} ${mn.memo ? '／ ' + escapeHtml(mn.memo) : ''}</span></div><div class="row-side">${wChip}${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">説明書↗</a>` : ''}<button class="btn xs ghost" data-manual-edit="${escapeHtml(mn.id)}">編集</button><button class="btn xs danger" data-manual-del="${escapeHtml(mn.id)}">削除</button></div></div>`;
           }).join('')
         : '<div class="empty-msg">家電・ガジェットの型番や保証期限を登録できます</div>';
+      renderCollectionRecs();
+    }
+
+    function renderCollectionRecs() {
+      const cache = state.collectionRecs || { items: [], updatedAt: '' };
+      const items = Array.isArray(cache.items) ? cache.items : [];
+      const owned = new Set(state.collections.map(c => normRecTitle(c.title)).filter(Boolean));
+      const metaText = cache.updatedAt ? `キャッシュ: ${cache.updatedAt}` : '';
+      if ($('rec-updated-label')) $('rec-updated-label').textContent = metaText;
+      if ($('hobby-rec-updated-label')) $('hobby-rec-updated-label').textContent = metaText;
+
+      const html = items.length
+        ? items.map((it, idx) => {
+            const added = Boolean(it._added) || owned.has(normRecTitle(it.title));
+            const sub = [it.brand_or_platform, it.tags ? `#${it.tags}` : '', it.reason].filter(Boolean).join(' ／ ');
+            return `<div class="list-row" style="${added ? 'opacity:0.72;' : ''}">
+              <div class="row-main">
+                <strong>[${escapeHtml(COL_CAT_LABEL[it.category] || it.category || 'その他')}] ${escapeHtml(it.title)}</strong>
+                <span class="card-sub">${escapeHtml(sub)}</span>
+              </div>
+              <div class="row-side">
+                ${added
+                  ? '<button class="btn xs ghost" disabled>✓ 追加済</button>'
+                  : `<button class="btn xs sage" data-rec-add="${idx}">＋ 欲しいもの(want)に追加</button>`}
+              </div>
+            </div>`;
+          }).join('')
+        : '';
+
+      if ($('collection-recs-list')) {
+        $('collection-recs-list').innerHTML = html || '<div class="empty-msg">「✨ 未所持のおすすめ」を押すと、Collections の評価・タグ傾向から未所持アイテムを3〜5件提案します</div>';
+      }
+      if ($('hobby-collection-recs-list')) {
+        $('hobby-collection-recs-list').innerHTML = html || '<div class="empty-msg">おすすめを取得すると、生活・お金タブと共通キャッシュでここに表示されます</div>';
+      }
+    }
+
+    async function fetchCollectionRecs() {
+      if (!hasConnConfig()) return toast('先に ⚙ 設定を登録してください', true);
+      const btns = Array.from(document.querySelectorAll('[data-fetch-recs]'));
+      if (btns.some(b => b.disabled)) return;
+      const prevLabels = btns.map(b => b.textContent);
+      btns.forEach(b => { b.disabled = true; b.textContent = '✨ 取得中...'; });
+      try {
+        const category = $('rec-cat-select') ? $('rec-cat-select').value : 'all';
+        const r = await apiCall('recommend_collections', { category });
+        if (!r.ok) throw new Error(r.error || 'おすすめ取得エラー');
+        state.collectionRecs = {
+          items: Array.isArray(r.items) ? r.items : [],
+          updatedAt: r.updatedAt || state.today,
+          modelUsed: r.modelUsed || ''
+        };
+        saveCollectionRecsCache();
+        renderCollectionRecs();
+        toast(state.collectionRecs.items.length ? `✨ 未所持のおすすめを ${state.collectionRecs.items.length}件 取得しました` : '条件に合う未所持のおすすめが見つかりませんでした');
+      } catch (err) {
+        toast('おすすめ取得エラー: ' + err.message, true);
+      } finally {
+        btns.forEach((b, i) => { b.disabled = false; b.textContent = prevLabels[i]; });
+      }
     }
 
     function renderHobby() {
@@ -1812,6 +1911,7 @@
             return `<div class="list-row"><div class="row-main"><strong>[${escapeHtml(COL_CAT_LABEL[c.category] || c.category)}] ${escapeHtml(c.title)} ${stars ? `<span style="color:var(--yellow);">${stars}</span>` : ''}</strong><span class="card-sub">${escapeHtml(c.brand_or_platform || '')} ${c.price !== '' && c.price !== undefined ? `／ ¥${Number(c.price).toLocaleString()}` : ''} ${c.tags ? '／ ' + escapeHtml(c.tags) : ''} ${c.memo ? '／ ' + escapeHtml(c.memo) : ''}</span></div><div class="row-side"><span class="chip">${escapeHtml(COL_STATUS_LABEL[c.status] || c.status)}</span>${href ? `<a class="btn xs ghost" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}<button class="btn xs ghost" data-col-edit="${escapeHtml(c.id)}">編集</button><button class="btn xs danger" data-col-del="${escapeHtml(c.id)}">削除</button></div></div>`;
           }).join('')
         : '<div class="empty-msg">該当するコレクションはありません</div>';
+      renderCollectionRecs();
     }
 
     function nextGoalNo(year) {
@@ -2202,6 +2302,35 @@
       }
       if (t.closest('[data-goal-edit]')) { const g = state.yearlyGoals.find(x => x.id === t.closest('[data-goal-edit]').dataset.goalEdit); if (g) openGoalModal(g); return; }
       if (t.closest('[data-goal-del]') && confirm('この目標を削除しますか？')) { const r = await apiCall('delete_yearly_goal', { id: t.closest('[data-goal-del]').dataset.goalDel }); if (!r.ok) return toast(r.error, true); toast('目標を削除しました'); await bootstrap(true); return; }
+
+      if (t.closest('[data-fetch-recs]')) { await fetchCollectionRecs(); return; }
+      const recAddBtn = t.closest('[data-rec-add]');
+      if (recAddBtn && !recAddBtn.disabled) {
+        const idx = Number(recAddBtn.dataset.recAdd);
+        const item = state.collectionRecs && Array.isArray(state.collectionRecs.items) ? state.collectionRecs.items[idx] : null;
+        if (!item) return;
+        recAddBtn.disabled = true;
+        try {
+          const r = await apiCall('upsert_collection', {
+            category: item.category || 'other',
+            status: 'want',
+            title: item.title,
+            brand_or_platform: item.brand_or_platform || '',
+            tags: item.tags || '',
+            memo: item.reason ? ('AIおすすめ: ' + item.reason) : 'AIおすすめ'
+          });
+          if (!r.ok) throw new Error(r.error || '追加エラー');
+          item._added = true;
+          saveCollectionRecsCache();
+          renderCollectionRecs();
+          toast(`「${item.title}」を欲しいもの(want)に追加しました`);
+          await bootstrap(true);
+        } catch (err) {
+          recAddBtn.disabled = false;
+          toast('追加エラー: ' + err.message, true);
+        }
+        return;
+      }
 
       const undoBtn = t.closest('[data-undo-action]');
       if (undoBtn && !undoBtn.disabled) { undoBtn.disabled = true; try { await undoAction(undoBtn.dataset.undoAction); } finally { undoBtn.disabled = false; } return; }
