@@ -235,9 +235,9 @@
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; height: calc(60px + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom); background: var(--header-bg); border-top: 2px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); z-index: 25;
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; z-index: 25;
     }
-    .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+    .bnav-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; font-weight: 700; color: var(--ink-soft); cursor: pointer; min-width: 0; padding: 0 2px; white-space: nowrap; }
     .bnav-btn.active { color: var(--ink); }
     .bnav-btn.active .bnav-ico { background: var(--yellow); border: 1.5px solid var(--border); border-radius: 10px; padding: 1px 10px; }
     .bnav-ico { font-size: 16px; line-height: 1.2; }
@@ -298,7 +298,10 @@
     body.hide-study #card-boki-today,
     body.hide-study #card-timer,
     body.hide-study [data-prompt="簿記30分やった"] { display: none !important; }
-    body.hide-study .bottom-nav { grid-template-columns: repeat(4, 1fr); }
+    .goal-progress-bar { height: 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); overflow: hidden; margin: 8px 0; }
+    .goal-progress-fill { height: 100%; background: linear-gradient(90deg, var(--sage), var(--yellow)); transition: width 0.25s; }
+    .goal-no { display: inline-grid; place-items: center; min-width: 36px; padding: 1px 6px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--yellow-soft); font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; color: var(--ink); margin-right: 4px; }
+    .goal-no.done { background: var(--sage-soft); color: var(--ok); }
   </style>
 </head>
 <body data-theme="day">
@@ -311,6 +314,7 @@
         <button class="tab-btn" data-tab="schedule">📅 予定・まとめ</button>
         <button class="tab-btn" data-tab="life">💊 生活・お金</button>
         <button class="tab-btn" data-tab="hobby">🎮 趣味・配信</button>
+        <button class="tab-btn" data-tab="goals">🎯 目標100</button>
       </nav>
       <div class="top-actions">
         <button class="pill-btn" id="btn-open-search" title="横断検索 (Ctrl+K)">🔍 <span class="hide-sm">検索</span></button>
@@ -695,6 +699,52 @@
           </div>
         </div>
       </section>
+
+      <!-- 6. 目標100 -->
+      <section class="section-view" id="view-goals">
+        <h2 class="view-heading">
+          <span>🎯 目標100</span>
+          <div class="btn-row">
+            <select class="select" id="goal-year-select" style="width:auto;padding:4px 10px;font-size:12.5px;"></select>
+            <button class="btn sm primary" id="btn-add-goal">＋ 目標を追加</button>
+          </div>
+        </h2>
+        <div class="card-grid">
+          <div class="card span-2 yellow" id="card-goals-progress">
+            <div class="card-title">
+              <span>📊 <span id="goal-progress-year">2027</span>年の達成進捗</span>
+              <span class="card-sub" id="goal-progress-text">0 / 100 達成（0%）</span>
+            </div>
+            <div class="goal-progress-bar"><div class="goal-progress-fill" id="goal-progress-fill" style="width:0%;"></div></div>
+            <div class="chip-row" id="goal-progress-chips"></div>
+          </div>
+
+          <div class="card span-2" id="card-goals-list">
+            <div class="btn-row" style="justify-content:space-between;margin-bottom:8px;">
+              <div class="p-pill-group" id="goal-cat-pills">
+                <button type="button" class="p-pill active" data-goal-cat="all">すべて</button>
+                <button type="button" class="p-pill" data-goal-cat="health">健康</button>
+                <button type="button" class="p-pill" data-goal-cat="study">学習・仕事</button>
+                <button type="button" class="p-pill" data-goal-cat="money">お金</button>
+                <button type="button" class="p-pill" data-goal-cat="hobby">趣味・推し</button>
+                <button type="button" class="p-pill" data-goal-cat="travel">旅行・体験</button>
+                <button type="button" class="p-pill" data-goal-cat="life">生活・人間関係</button>
+                <button type="button" class="p-pill" data-goal-cat="other">その他</button>
+              </div>
+              <div class="btn-row">
+                <select class="select" id="goal-status-filter" style="width:auto;padding:4px 8px;font-size:12px;">
+                  <option value="all">すべて</option>
+                  <option value="todo">未達成</option>
+                  <option value="doing">進行中</option>
+                  <option value="done">達成</option>
+                </select>
+                <input type="text" class="input" id="goal-filter" placeholder="キーワード検索..." style="max-width:170px;padding:4px 8px;font-size:12px;">
+              </div>
+            </div>
+            <div class="item-list" id="goals-list"><div class="empty-msg">「＋ 目標を追加」から 2027年の目標（1〜100番）を登録できます</div></div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- 右：常駐AIパートナー＆チャット -->
@@ -740,6 +790,7 @@
     <button class="bnav-btn" data-tab="schedule"><span class="bnav-ico">📅</span><span>予定</span></button>
     <button class="bnav-btn" data-tab="life"><span class="bnav-ico">💊</span><span>生活</span></button>
     <button class="bnav-btn" data-tab="hobby"><span class="bnav-ico">🎮</span><span>趣味</span></button>
+    <button class="bnav-btn" data-tab="goals"><span class="bnav-ico">🎯</span><span>目標100</span></button>
   </nav>
   <button class="partner-fab" id="partner-fab" aria-label="AIパートナーを開く"></button>
 
@@ -1001,10 +1052,31 @@
     </div>
   </div>
 
+  <!-- モーダル：目標100 追加・編集 -->
+  <div class="modal-overlay" id="modal-goal">
+    <div class="modal-box">
+      <div class="modal-head"><span id="modal-goal-title">🎯 目標を追加</span><button class="btn ghost sm" data-close-modal="modal-goal">✕</button></div>
+      <form id="form-goal">
+        <input type="hidden" id="goal-id">
+        <div class="form-grid">
+          <div class="field"><label>年（西暦）</label><input type="number" class="input" id="goal-year" min="2020" max="2099" value="2027" required></div>
+          <div class="field"><label>番号（1〜100・空欄で自動採番）</label><input type="number" class="input" id="goal-no" min="1" max="100" placeholder="自動採番"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>カテゴリ</label><select class="select" id="goal-category"><option value="health">健康</option><option value="study">学習・仕事</option><option value="money">お金</option><option value="hobby">趣味・推し</option><option value="travel">旅行・体験</option><option value="life">生活・人間関係</option><option value="other">その他</option></select></div>
+          <div class="field"><label>ステータス</label><select class="select" id="goal-status"><option value="todo">未達成</option><option value="doing">進行中</option><option value="done">達成</option></select></div>
+        </div>
+        <div class="field"><label>目標タイトル</label><input type="text" class="input" id="goal-title" required placeholder="例：簿記1級の本試験を受ける"></div>
+        <div class="field"><label>メモ</label><input type="text" class="input" id="goal-memo" placeholder="具体的な条件や補足など"></div>
+        <button type="submit" class="btn primary">保存する</button>
+      </form>
+    </div>
+  </div>
+
   <script type="module">
     import { apiCall, enableWebPush } from './push-client.js';
 
-    const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game' };
+    const TAB_TO_MODE = { home: 'normal', study: 'study', schedule: 'study', life: 'relax', hobby: 'game', goals: 'normal' };
     const KNOWN_SYMPTOMS = ['腹痛', '腰痛', '頭痛', '眠気', 'だるさ', 'イライラ', 'むくみ', '吐き気', '食欲増'];
     const FLOW_LABEL = { '': 'なし', spotting: 'ごく少量', light: '少ない', normal: 'ふつう', heavy: '多い' };
     const FLOW_ICON = { '': '', spotting: '·', light: '💧', normal: '💧💧', heavy: '💧💧💧' };
@@ -1013,6 +1085,8 @@
     const COL_CAT_LABEL = { book: '本', game: 'ゲーム', cosme: 'コスメ', nail: 'ネイル', clothes: '服', other: 'その他' };
     const COL_STATUS_LABEL = { want: '気になる', active: '進行中', done: '完了', dropped: '保留' };
     const MONEY_TYPE_LABEL = { wishlist: '欲しいもの', sub: 'サブスク', purchase: '購入済' };
+    const GOAL_CAT_LABEL = { health: '健康', study: '学習・仕事', money: 'お金', hobby: '趣味・推し', travel: '旅行・体験', life: '生活・人間関係', other: 'その他' };
+    const GOAL_STATUS_LABEL = { todo: '未達成', doing: '進行中', done: '達成' };
 
     const todayInit = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
     const localPeriodPrefs = loadLocalJson('mydays_period_prefs', {});
@@ -1051,6 +1125,10 @@
       streams: [],
       collections: [],
       manuals: [],
+      yearlyGoals: [],
+      goalYear: '2027',
+      goalCatFilter: 'all',
+      goalStatusFilter: 'all',
       colCatFilter: 'all',
       streamUnwatchedOnly: false,
       syncLogs: [],
@@ -1736,6 +1814,65 @@
         : '<div class="empty-msg">該当するコレクションはありません</div>';
     }
 
+    function nextGoalNo(year) {
+      const y = String(year || '2027');
+      const used = new Set(state.yearlyGoals.filter(g => String(g.year || '') === y).map(g => Number(g.no)));
+      for (let i = 1; i <= 100; i++) { if (!used.has(i)) return i; }
+      return '';
+    }
+
+    function renderGoals() {
+      const years = Array.from(new Set(['2027', state.goalYear, ...state.yearlyGoals.map(g => String(g.year || '').trim()).filter(Boolean)])).sort((a, b) => b.localeCompare(a));
+      const sel = $('goal-year-select');
+      sel.innerHTML = years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}年</option>`).join('');
+      sel.value = state.goalYear;
+
+      const yearGoals = state.yearlyGoals
+        .filter(g => String(g.year || '2027') === state.goalYear)
+        .sort((a, b) => Number(a.no || 999) - Number(b.no || 999));
+      const regCount = yearGoals.length;
+      const doneCount = yearGoals.filter(g => g.status === 'done').length;
+      const doingCount = yearGoals.filter(g => g.status === 'doing').length;
+      const pct = Math.min(100, Math.round((doneCount / 100) * 100));
+
+      $('goal-progress-year').textContent = state.goalYear;
+      $('goal-progress-text').textContent = `${doneCount} / 100 達成（${pct}%）`;
+      $('goal-progress-fill').style.width = `${pct}%`;
+      $('goal-progress-chips').innerHTML = [
+        `<span class="chip">登録済 ${regCount} / 100</span>`,
+        `<span class="chip ok">達成 ${doneCount}件</span>`,
+        `<span class="chip low">進行中 ${doingCount}件</span>`,
+        `<span class="chip">残り登録枠 ${Math.max(0, 100 - regCount)}件</span>`
+      ].join('');
+
+      const q = ($('goal-filter').value || '').trim().toLowerCase();
+      const filtered = yearGoals.filter(g =>
+        (state.goalCatFilter === 'all' || g.category === state.goalCatFilter) &&
+        (state.goalStatusFilter === 'all' || (g.status || 'todo') === state.goalStatusFilter) &&
+        (!q || `${g.no} ${g.title} ${GOAL_CAT_LABEL[g.category] || g.category} ${g.memo}`.toLowerCase().includes(q))
+      );
+
+      $('goals-list').innerHTML = filtered.length
+        ? filtered.map(g => {
+            const done = g.status === 'done';
+            const doing = g.status === 'doing';
+            const noStr = String(Number(g.no || 0)).padStart(2, '0');
+            return `<div class="list-row" style="${done ? 'opacity:0.72;' : ''}">
+              <div class="row-main">
+                <strong><span class="goal-no ${done ? 'done' : ''}">#${escapeHtml(noStr)}</span><span style="${done ? 'text-decoration:line-through;' : ''}">${escapeHtml(g.title)}</span></strong>
+                <span class="card-sub">${escapeHtml(GOAL_CAT_LABEL[g.category] || g.category || 'その他')} ／ ${escapeHtml(GOAL_STATUS_LABEL[g.status] || '未達成')}${g.completed_at ? ' ／ 達成 ' + escapeHtml(String(g.completed_at).slice(0, 10)) : ''}${g.memo ? ' ／ ' + escapeHtml(g.memo) : ''}</span>
+              </div>
+              <div class="row-side">
+                ${doing ? '<span class="chip low">進行中</span>' : ''}
+                <button class="btn xs ${done ? 'ghost' : 'sage'}" data-goal-toggle="${escapeHtml(g.id)}" data-goal-next="${done ? 'todo' : 'done'}">${done ? '戻す' : '✓ 達成'}</button>
+                <button class="btn xs ghost" data-goal-edit="${escapeHtml(g.id)}">編集</button>
+                <button class="btn xs danger" data-goal-del="${escapeHtml(g.id)}">削除</button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<div class="empty-msg">${regCount ? '条件に一致する目標はありません' : `「＋ 目標を追加」から ${escapeHtml(state.goalYear)}年の目標（1〜100番）を登録できます`}</div>`;
+    }
+
     function renderChat() {
       const box = $('chat-scroll');
       if (!state.chatMessages.length) {
@@ -1765,7 +1902,7 @@
       document.body.classList.toggle('hide-study', !show);
       if (!show && state.activeTab === 'study') switchTab('home');
     }
-    function renderAll() { applyTheme(state.settings.theme); applyStudyTabVisibility(); renderSyncBadge(); renderPartner(); renderHome(); renderStudy(); renderSchedule(); renderLife(); renderHobby(); renderChat(); }
+    function renderAll() { applyTheme(state.settings.theme); applyStudyTabVisibility(); renderSyncBadge(); renderPartner(); renderHome(); renderStudy(); renderSchedule(); renderLife(); renderHobby(); renderGoals(); renderChat(); }
     function switchTab(tab) {
       if (tab === 'study' && state.settings.showStudyTab === false) tab = 'home';
       state.activeTab = tab;
@@ -1815,6 +1952,7 @@
         state.streams = res.streams || [];
         state.collections = res.collections || [];
         state.manuals = res.manuals || [];
+        state.yearlyGoals = res.yearlyGoals || [];
         state.syncLogs = res.syncLogs || [];
         state.errorCount = Number(res.errorCount || 0);
         state.pushCount = Number(res.pushCount || 0);
@@ -1910,6 +2048,7 @@
       state.manuals.forEach(mn => { if (`${mn.title} ${mn.model_no} ${mn.category} ${mn.tags} ${mn.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'life', tag: '取説', title: mn.title, sub: mn.model_no || mn.category || '' }); });
       state.streams.forEach(s => { if (`${s.title} ${s.channel_name}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: '配信', title: s.title, sub: s.channel_name || '' }); });
       state.collections.forEach(c => { if (`${c.title} ${c.brand_or_platform} ${c.tags} ${c.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'hobby', tag: COL_CAT_LABEL[c.category] || 'コレクション', title: c.title, sub: c.brand_or_platform || '' }); });
+      state.yearlyGoals.forEach(g => { if (`${g.year} #${g.no} ${g.title} ${GOAL_CAT_LABEL[g.category] || ''} ${g.memo}`.toLowerCase().includes(q)) hits.push({ tab: 'goals', tag: `目標100(${g.year})`, title: `#${String(Number(g.no || 0)).padStart(2, '0')} ${g.title}`, sub: `${GOAL_CAT_LABEL[g.category] || 'その他'} ／ ${GOAL_STATUS_LABEL[g.status] || '未達成'}` }); });
       $('search-results').innerHTML = hits.length
         ? hits.slice(0, 30).map(h => `<div class="list-row" style="cursor:pointer;" data-search-tab="${h.tab}"><div class="row-main"><strong>${escapeHtml(h.title)}</strong><span class="card-sub">${escapeHtml(h.sub)}</span></div><span class="chip">${escapeHtml(h.tag)}</span></div>`).join('')
         : '<div class="empty-msg">一致する項目はありません</div>';
@@ -1952,6 +2091,18 @@
       $('manual-url').value = mn ? (mn.drive_url || '') : ''; $('manual-memo').value = mn ? (mn.memo || '') : '';
       openModal('modal-manual');
     }
+    function openGoalModal(g = null) {
+      const y = g ? String(g.year || '2027') : (state.goalYear || '2027');
+      $('modal-goal-title').textContent = g ? `🎯 目標 #${g.no} を編集` : '🎯 目標を追加';
+      $('goal-id').value = g ? g.id : '';
+      $('goal-year').value = y;
+      $('goal-no').value = g ? String(g.no || '') : String(nextGoalNo(y));
+      $('goal-category').value = g ? (g.category || 'other') : (state.goalCatFilter === 'all' ? 'health' : state.goalCatFilter);
+      $('goal-status').value = g ? (g.status || 'todo') : 'todo';
+      $('goal-title').value = g ? (g.title || '') : '';
+      $('goal-memo').value = g ? (g.memo || '') : '';
+      openModal('modal-goal');
+    }
 
     document.addEventListener('click', async (e) => {
       const t = e.target;
@@ -1972,6 +2123,11 @@
         state.colCatFilter = t.closest('[data-col-cat]').dataset.colCat;
         document.querySelectorAll('#col-cat-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.colCat === state.colCatFilter));
         renderHobby(); return;
+      }
+      if (t.closest('[data-goal-cat]')) {
+        state.goalCatFilter = t.closest('[data-goal-cat]').dataset.goalCat;
+        document.querySelectorAll('#goal-cat-pills .p-pill').forEach(b => b.classList.toggle('active', b.dataset.goalCat === state.goalCatFilter));
+        renderGoals(); return;
       }
 
       if (t.closest('[data-sleep-days]')) {
@@ -2037,6 +2193,16 @@
       if (t.closest('[data-manual-edit]')) { const mn = state.manuals.find(x => x.id === t.closest('[data-manual-edit]').dataset.manualEdit); if (mn) openManualModal(mn); return; }
       if (t.closest('[data-manual-del]') && confirm('この取扱説明書を削除しますか？')) { await apiCall('delete_manual', { id: t.closest('[data-manual-del]').dataset.manualDel }); toast('削除しました'); await bootstrap(true); return; }
 
+      if (t.closest('[data-goal-toggle]')) {
+        const b = t.closest('[data-goal-toggle]');
+        const r = await apiCall('upsert_yearly_goal', { id: b.dataset.goalToggle, status: b.dataset.goalNext });
+        if (!r.ok) return toast(r.error, true);
+        toast(b.dataset.goalNext === 'done' ? '🎯 目標を達成にしました！' : '未達成に戻しました');
+        await bootstrap(true); return;
+      }
+      if (t.closest('[data-goal-edit]')) { const g = state.yearlyGoals.find(x => x.id === t.closest('[data-goal-edit]').dataset.goalEdit); if (g) openGoalModal(g); return; }
+      if (t.closest('[data-goal-del]') && confirm('この目標を削除しますか？')) { const r = await apiCall('delete_yearly_goal', { id: t.closest('[data-goal-del]').dataset.goalDel }); if (!r.ok) return toast(r.error, true); toast('目標を削除しました'); await bootstrap(true); return; }
+
       const undoBtn = t.closest('[data-undo-action]');
       if (undoBtn && !undoBtn.disabled) { undoBtn.disabled = true; try { await undoAction(undoBtn.dataset.undoAction); } finally { undoBtn.disabled = false; } return; }
       if (t.closest('[data-jump-tab]')) { const j = t.closest('[data-jump-tab]'); jumpAndHighlight(j.dataset.jumpTab, j.dataset.jumpType); return; }
@@ -2055,6 +2221,10 @@
     $('btn-add-money').addEventListener('click', () => openMoneyModal(null));
     $('btn-add-collection').addEventListener('click', () => openColModal(null));
     $('btn-add-manual').addEventListener('click', () => openManualModal(null));
+    $('btn-add-goal').addEventListener('click', () => openGoalModal(null));
+    $('goal-year-select').addEventListener('change', (e) => { state.goalYear = e.target.value || '2027'; renderGoals(); });
+    $('goal-status-filter').addEventListener('change', (e) => { state.goalStatusFilter = e.target.value || 'all'; renderGoals(); });
+    $('goal-filter').addEventListener('input', renderGoals);
     $('btn-toggle-stream-filter').addEventListener('click', () => { state.streamUnwatchedOnly = !state.streamUnwatchedOnly; renderHobby(); });
     $('btn-sync-external').addEventListener('click', () => runExternalSync($('btn-sync-external')));
     $('btn-sync-from-modal').addEventListener('click', () => runExternalSync($('btn-sync-from-modal')));
@@ -2083,6 +2253,15 @@
       const r = await apiCall('upsert_manual', { id: $('manual-id').value, title: $('manual-title').value.trim(), category: $('manual-category').value.trim(), model_no: $('manual-model').value.trim(), tags: $('manual-tags').value.trim(), purchase_date: $('manual-purchase').value, warranty_until: $('manual-warranty').value, drive_url: $('manual-url').value.trim(), memo: $('manual-memo').value.trim() });
       if (!r.ok) return toast(r.error, true);
       closeModal('modal-manual'); toast('取扱説明書を保存しました'); await bootstrap(true);
+    });
+    $('form-goal').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const noVal = $('goal-no').value.trim();
+      const yearVal = $('goal-year').value.trim() || '2027';
+      const r = await apiCall('upsert_yearly_goal', { id: $('goal-id').value, year: yearVal, no: noVal === '' ? '' : Number(noVal), category: $('goal-category').value, status: $('goal-status').value, title: $('goal-title').value.trim(), memo: $('goal-memo').value.trim() });
+      if (!r.ok) return toast(r.error, true);
+      state.goalYear = yearVal;
+      closeModal('modal-goal'); toast('目標を保存しました'); await bootstrap(true);
     });
 
     $('btn-p-prev').addEventListener('click', () => { state.periodViewMonth = shiftMonth(state.periodViewMonth, -1); renderPeriodCalendar(); });
